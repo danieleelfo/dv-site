@@ -1,9 +1,6 @@
 // ============================================================
-// 3 selettori modello (Super-Leles / Leles / Reviewer) sincronizzati
-// col server via comando "modelli"; nuovo ordine sezioni (Comandi, Sessione,
-// Pagine, Audio, Test); restyling (titolo gradient, ombre, hover lift).
-// Test2.jsx = sandbox della nuova Console admin (copia di LeleAdmin.jsx, su /test2).
-// Quando va bene si copia in LeleAdmin.jsx (la versione ufficiale su /leles).
+// LeleAdmin.jsx = Console Admin ufficiale.
+// Basata sulla versione Test7 approvata e verificata su mobile.
 // ============================================================
 
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -213,7 +210,14 @@ function getAudioChatId() {
 
 const extractFilename = (value) => {
   if (!value || typeof value !== 'string') return null
-  return value.split(/[/\\]/).pop() || null
+  const raw = value.trim().split(/[?#]/)[0]
+  const filename = raw.split(/[/\\]/).pop() || ''
+  if (!filename) return null
+  try {
+    return decodeURIComponent(filename)
+  } catch {
+    return filename
+  }
 }
 
 const audioText = (data) => {
@@ -299,7 +303,7 @@ const timeLabel = (ts) =>
     second: '2-digit',
   })
 
-export default function Test2() {
+export default function LeleAdmin() {
   const { t } = useTranslation()
   const [idToken, setIdToken] = useState(() => {
     try {
@@ -783,6 +787,8 @@ export default function Test2() {
   const [audioReplyAgent, setAudioReplyAgent] = useState('')
   const [audioError, setAudioError] = useState('')
   const [audioBusy, setAudioBusy] = useState(false)
+  const [audioDownloading, setAudioDownloading] = useState(false)
+  const [audioDownloadError, setAudioDownloadError] = useState('')
   const [copiedAudioReply, setCopiedAudioReply] = useState(false)
   const [wantsStoryImage, setWantsStoryImage] = useState(false)
   const [storyImageBusy, setStoryImageBusy] = useState(false)
@@ -880,7 +886,9 @@ export default function Test2() {
 
   function applyAudioReply(data, agent) {
     const replyText = audioText(data)
-    const replyFile = extractFilename(data.audio_filename) || extractFilename(data.audio_path)
+    const replyFile = [data.audio_filename, data.audio_path, data.audio]
+      .map(extractFilename)
+      .find(Boolean) || null
     setAudioReply(replyText)
     setAudioReplyFile(replyFile)
     setAudioReplyAgent(agent)
@@ -1126,6 +1134,8 @@ export default function Test2() {
       form.append('audio', blob, 'recording.webm')
       if (!isLeles) form.append('agent', audioAgent)
       form.append('language', AUDIO_LANGUAGE)
+      // Test7: pass the TTS preference with the recording; gateway support is handled separately.
+      form.append('wants_tts', wantsTts ? 'true' : 'false')
       form.append(
         'chat_id',
         String(isLeles ? FORCED_ADMIN_CHAT_ID : audioChatIdRef.current)
@@ -1215,6 +1225,36 @@ export default function Test2() {
     return url
   }
 
+  async function downloadReplyAudio() {
+    if (!audioReplyFile || audioDownloading) return
+    setAudioDownloading(true)
+    setAudioDownloadError('')
+    try {
+      const isLeles = audioReplyAgent === LELES_AGENT
+      const url = isLeles
+        ? `${LELE_API_URL}${LELES_TTS_PATH}/${encodeURIComponent(audioReplyFile)}`
+        : `${LELE_API_URL}/api/chat/tts/${encodeURIComponent(audioReplyAgent)}/${encodeURIComponent(audioReplyFile)}`
+      const res = await fetch(url, {
+        headers: isLeles ? { Authorization: `Bearer ${idToken}` } : {},
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const blob = await res.blob()
+      if (!blob.size) throw new Error('Empty audio file')
+      const objectUrl = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = objectUrl
+      link.download = audioReplyFile.split(/[\\\\/]/).pop() || 'audio.ogg'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+    } catch (err) {
+      setAudioDownloadError(err?.message || String(err))
+    } finally {
+      setAudioDownloading(false)
+    }
+  }
+
   async function togglePlayAudio() {
     const player = audioPlayerRef.current
     if (!audioReplyFile || !player) return
@@ -1236,6 +1276,7 @@ export default function Test2() {
       if (player.src !== url) {
         player.src = url
         player.playbackRate = playbackRate
+        player.load()
       }
       await player.play()
       setIsSpeaking(true)
@@ -1244,7 +1285,9 @@ export default function Test2() {
       setAudioError(
         isLeles
           ? t('lele.err.lelesAudio', { msg: err.message })
-          : t('lele.err.audioBlocked')
+          : err?.name === 'NotAllowedError'
+            ? t('lele.err.audioBlocked')
+            : t('lele.err.audioPlay') + ': ' + (err?.message || String(err))
       )
     }
   }
@@ -1292,7 +1335,7 @@ export default function Test2() {
         {backdrop}
         <div className="lc-wrap">
           <div className="lc-top">
-            <h1 className="lc-title">Leles Admin Console</h1>
+            <h1 className="lc-title">Leles Admin Console · Test7</h1>
             <div ref={buttonRef} className="lc-gbtn" />
           </div>
           <p className="lc-dim lc-small lc-login-msg">{t('lele.loginReserved')}</p>
@@ -1312,7 +1355,7 @@ export default function Test2() {
 
       <div className="lc-wrap">
         <div className="lc-top">
-          <h1 className="lc-title">Leles Admin Console</h1>
+          <h1 className="lc-title">Leles Admin Console · Test7</h1>
           <div className="lc-session">
             <span className="lc-ellipsis">{profile?.email || t('lele.account')}</span>
             <button type="button" className="lc-btn lc-btn--sm" onClick={() => logout()}>
@@ -2004,6 +2047,15 @@ export default function Test2() {
                         <span className="lc-time">
                           {formatTime(audioCurrentTime)} / {formatTime(audioDuration)}
                         </span>
+                        <button
+                          type="button"
+                          className="lc-btn lc-btn--sm"
+                          onClick={downloadReplyAudio}
+                          disabled={audioDownloading}
+                          title="Download audio"
+                        >
+                          {audioDownloading ? '…' : '⬇ OGG'}
+                        </button>
                         <input
                           type="range"
                           className="lc-seek"
@@ -2015,6 +2067,7 @@ export default function Test2() {
                           onChange={handleSeek}
                         />
                       </div>
+                      {audioDownloadError && <p className="lc-err lc-small" role="alert">{audioDownloadError}</p>}
                       <div className="lc-speed">
                         <span className="lc-dim lc-small">{t('lele.speed')}</span>
                         {[1, 1.25, 1.5, 1.75, 2].map((rate) => (
