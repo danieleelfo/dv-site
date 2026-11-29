@@ -3,9 +3,10 @@ import { IMG_STEPS } from '../lib/imageParams.js'
 import { createImageJob, planStoryScenes, PLANNER_FALLBACK_MODELS, resultToDataUrl, unloadOllama, waitForImageResult, fetchJobStatusWithRetry } from '../lib/imageJobs'
 
 const API = 'https://api.danielevillanova.com'
+const CATALAN_FLAG = '\\u{1F3F4}\\uE0063\\uE0074\\uE0073\\uE0063\\uE0074\\uE007F'
 const ADV_LANGS = {
-  'Story Whisper': [['it','🇮🇹','Italiano'],['es','🇪🇸','Español'],['en','🇬🇧','English'],['fr','🇫🇷','Français'],['nl','🇳🇱','Nederlands'],['ca','🏴','Català'],['ru','🇷🇺','Русский'],['uk','🇺🇦','Українська']],
-  'Night Story': [['it','🇮🇹','Italiano'],['es','🇪🇸','Español'],['en','🇬🇧','English'],['fr','🇫🇷','Français'],['nl','🇳🇱','Nederlands'],['ca','🏴','Català'],['uk','🇺🇦','Українська'],['pt','🇵🇹','Português'],['fi','🇫🇮','Suomi']],
+  'Story Whisper': [['it','🇮🇹','Italiano'],['es','🇪🇸','Español'],['en','🇬🇧','English'],['fr','🇫🇷','Français'],['nl','🇳🇱','Nederlands'],['ca',CATALAN_FLAG,'Català'],['ru','🇷🇺','Русский'],['uk','🇺🇦','Українська']],
+  'Night Story': [['it','🇮🇹','Italiano'],['es','🇪🇸','Español'],['en','🇬🇧','English'],['fr','🇫🇷','Français'],['nl','🇳🇱','Nederlands'],['ca',CATALAN_FLAG,'Català'],['uk','🇺🇦','Українська'],['pt','🇵🇹','Português'],['fi','🇫🇮','Suomi']],
 }
 
 export default function StoryTrialAdvanced({ token, chatId, role, initialAgent = 'Story Whisper', initialLang = 'it' }) {
@@ -163,10 +164,10 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
   const button = { ...field, cursor: 'pointer' }
   return <div style={{ color: '#e2e8f0' }}>
     <section style={panel}>
-      <h3 style={{ marginTop: 0 }}>🎙️ Advanced · Audio & Story Generator</h3>
+      <h3 style={{ marginTop: 0 }}>🎙️ Audio & Story Generator</h3>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
-        <label>Agent <select style={field} value={agent} disabled={busy} onChange={e => { const next = e.target.value; setAgent(next); if (!ADV_LANGS[next].some(x => x[0] === language)) setLanguage('it') }}><option>Story Whisper</option><option>Night Story</option></select></label>
-        <div style={{display:'flex',flexDirection:'column',gap:6}}><span style={{fontSize:13,fontWeight:600}}>Lingua</span><div style={{display:'flex',flexWrap:'wrap',gap:6}}>{ADV_LANGS[agent].map(([code,flag,name]) => <button key={code} type="button" title={name} aria-label={name} aria-pressed={language===code} disabled={busy} onClick={() => setLanguage(code)} style={{...button,padding:'7px 9px',borderColor:language===code?'#a5b4fc':'#64748b',background:language===code?'rgba(99,102,241,.4)':'rgba(10,15,22,.55)',fontSize:15}}>{flag}</button>)}</div></div>
+        <label style={{display:'flex',flexDirection:'column',gap:6,width:'100%'}}><span style={{fontSize:13,fontWeight:600}}>Agent</span><select style={{...field,width:'100%',boxSizing:'border-box'}} value={agent} disabled={busy} onChange={e => { const next = e.target.value; setAgent(next); if (!ADV_LANGS[next].some(x => x[0] === language)) setLanguage('it') }}><option>Story Whisper</option><option>Night Story</option></select></label>
+        <div style={{display:'flex',flexDirection:'column',gap:6,minWidth:0,maxWidth:'100%'}}><span style={{fontSize:13,fontWeight:600}}>Lingua</span><div style={{display:'flex',flexWrap:'nowrap',gap:5,alignItems:'center',width:'100%',overflowX:'auto',paddingBottom:3}}>{ADV_LANGS[agent].map(([code,flag,name]) => <button key={code} type="button" title={name} aria-label={name} aria-pressed={language===code} disabled={busy} onClick={() => setLanguage(code)} style={{...button,flex:'0 0 auto',padding:'6px 7px',whiteSpace:'nowrap',borderColor:language===code?'#a5b4fc':'#64748b',background:language===code?'rgba(99,102,241,.4)':'rgba(10,15,22,.55)',fontSize:17}}>{flag}</button>)}</div></div>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={wantsTts} onChange={e => setWantsTts(e.target.checked)} disabled={busy}/> Audio + testo</label>
       </div>
       <form onSubmit={sendText}>
