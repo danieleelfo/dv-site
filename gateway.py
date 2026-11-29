@@ -4426,7 +4426,7 @@ async def admin_llm(
     chat_id. Usata per pianificare le scene delle illustrazioni
     senza che le conversazioni precedenti contaminino il piano.
     """
-    verify_admin_token(authorization)
+    verify_super_token(authorization)
 
     if not req.prompt.strip():
         raise HTTPException(status_code=400, detail="Prompt vuoto.")
@@ -4483,7 +4483,7 @@ async def admin_ollama_unload(
     Usato da Test2 dopo la pianificazione delle scene, per lasciare
     memoria libera al modello di immagine durante il loop di generazione.
     """
-    verify_admin_token(authorization)
+    verify_super_token(authorization)
 
     unloaded = []
     try:
