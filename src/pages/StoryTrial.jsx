@@ -99,7 +99,7 @@ export default function StoryTrial() {
         try{localStorage.setItem(TOKEN_KEY,value)}catch{}
         setToken(value)
       }})
-      if(loginRef.current){loginRef.current.innerHTML='';window.google.accounts.id.renderButton(loginRef.current,{theme:'filled_black',size:'large',shape:'pill',text:'signin_with'})}
+      if(loginRef.current){loginRef.current.innerHTML='';window.google.accounts.id.renderButton(loginRef.current,{theme:'filled_black',size:'small',shape:'pill',text:'signin'})}
     }
     init()
     return ()=>{cancelled=true;clearTimeout(timer)}
@@ -173,10 +173,16 @@ export default function StoryTrial() {
     error:{background:'rgba(255,100,100,.2)',border:'1px solid #ff6b6b',borderRadius:8,padding:12,marginTop:16,color:'#ff8585'},
     story:{color:'#e2e8f0',fontSize:17,lineHeight:1.65,whiteSpace:'pre-wrap',margin:0},
   }
-  if(!token||role==='loading')return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}><p className="section-label">🌈 {t('storyTrial.title')}</p><h2 className="section-title">{t('storyTrial.subtitle')}</h2><div style={styles.card}><h3 style={styles.label}>{t('storyTrial.loginTitle')}</h3><p style={styles.hint}>{t('storyTrial.loginHint')}</p>{!CLIENT_ID&&<p style={styles.error}>{t('storyTrial.clientIdMissing')}</p>}<div ref={loginRef} style={{marginTop:12}}/></div></div></section>
-  if(!authorized||!chatId)return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}><div style={styles.card}><p style={styles.error} role="alert">{authorized?t('storyTrial.chatIdMissing'):t('storyTrial.notAuthorized')}</p><button onClick={logout} style={styles.small}>{t('storyTrial.logout')}</button></div></div></section>
+  const header = <div style={{marginBottom:12}}>
+    <div style={{display:'flex',justifyContent:'flex-end',alignItems:'center',gap:8,minHeight:28}}>
+      {token && role!=='loading' ? <><span title={email} style={{color:'#94a3b8',fontSize:11,maxWidth:190,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{email}</span><button onClick={logout} style={{...styles.small,padding:'4px 8px',fontSize:11}}>{t('storyTrial.logout')}</button></> : token ? <span style={styles.hint}>…</span> : <div ref={loginRef} style={{transform:'scale(.88)',transformOrigin:'top right'}}/>}
+    </div>
+    <h2 style={{color:'#f8fafc',fontSize:'clamp(1.2rem,5vw,2rem)',lineHeight:1.15,whiteSpace:'nowrap',margin:'5px 0 0',letterSpacing:'-.025em'}}>🌙 Night Story &amp; Whisper</h2>
+  </div>
+  if(!token||role==='loading')return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}>{header}<div style={{...styles.card,marginTop:12}}><h3 style={styles.label}>{t('storyTrial.loginTitle')}</h3><p style={styles.hint}>{t('storyTrial.loginHint')}</p>{!CLIENT_ID&&<p style={styles.error}>{t('storyTrial.clientIdMissing')}</p>}</div></div></section>
+  if(!authorized||!chatId)return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}>{header}<div style={styles.card}><p style={styles.error} role="alert">{authorized?t('storyTrial.chatIdMissing'):t('storyTrial.notAuthorized')}</p></div></div></section>
   return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}>
-    <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,flexWrap:'wrap'}}><div><p className="section-label">🌈 {t('storyTrial.title')}</p><h2 className="section-title">{t('storyTrial.subtitle')}</h2></div><div style={{display:'flex',alignItems:'center',gap:10}}><span title={email} style={{color:'#94a3b8',fontSize:13}}>{email}</span><button onClick={logout} style={styles.small}>{t('storyTrial.logout')}</button></div></div>
+    {header}
     <div style={{...styles.row,marginTop:18}} role="tablist" aria-label="Story Trial mode">
       <button type="button" role="tab" aria-selected={activeTab==='standard'} onClick={()=>setActiveTab('standard')} style={{...styles.chip,...(activeTab==='standard'?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>✨ Standard</button>
       <button type="button" role="tab" aria-selected={activeTab==='advanced'} onClick={()=>setActiveTab('advanced')} style={{...styles.chip,...(activeTab==='advanced'?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>🎙️ Advanced</button>
