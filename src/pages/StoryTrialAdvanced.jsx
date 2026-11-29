@@ -1,0 +1,201 @@
+import { useEffect, useRef, useState } from 'react'
+import { createImageJob, planStoryScenes, PLANNER_FALLBACK_MODELS, resultToDataUrl, unloadOllama, waitForImageResult, fetchJobStatusWithRetry } from '../lib/imageJobs'
+
+const API = 'https://api.danielevillanova.com'
+
+export default function StoryTrialAdvanced({ token, chatId, role, initialAgent = 'Story Whisper', initialLang = 'it' }) {
+  const [agent, setAgent] = useState(initialAgent)
+  const [language, setLanguage] = useState(initialLang)
+  const [prompt, setPrompt] = useState('')
+  const [wantsTts, setWantsTts] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [reply, setReply] = useState('')
+  const [audioFile, setAudioFile] = useState('')
+  const [recording, setRecording] = useState(false)
+  const [recordedBlob, setRecordedBlob] = useState(null)
+  const [recordedUrl, setRecordedUrl] = useState('')
+  const recorderRef = useRef(null)
+  const chunksRef = useRef([])
+  const streamRef = useRef(null)
+  const playerRef = useRef(null)
+  const [imageCount, setImageCount] = useState(3)
+  const [imageFormat, setImageFormat] = useState('1024x768')
+  const [imageSteps, setImageSteps] = useState(8)
+  const [imageStyle, setImageStyle] = useState('')
+  const [kidsMode, setKidsMode] = useState(true)
+  const [genre, setGenre] = useState('Fantasy')
+  const [imagesBusy, setImagesBusy] = useState(false)
+  const [imageStatus, setImageStatus] = useState('')
+  const [imageError, setImageError] = useState('')
+  const [images, setImages] = useState([])
+  const canPlanImages = role === 'admin'
+
+  useEffect(() => () => {
+    streamRef.current?.getTracks().forEach(track => track.stop())
+    if (recordedUrl) URL.revokeObjectURL(recordedUrl)
+  }, [recordedUrl])
+
+  function getFilename(data) {
+    const raw = [data?.audio_filename, data?.audio_path, data?.audio].find(v => typeof v === 'string' && v.trim()) || ''
+    return raw.trim().split(/[\\\\/]/).pop().split(/[?#]/)[0]
+  }
+  function applyReply(data) {
+    setReply(String(data?.answer || data?.content || '').trim())
+    setAudioFile(getFilename(data))
+  }
+  async function sendText(e) {
+    e?.preventDefault()
+    if (!prompt.trim() || busy) return
+    setBusy(true); setError(''); setReply(''); setAudioFile('')
+    const clean = prompt.trim().replace(/^(audio e testo|audio)\\s*/i, '')
+    try {
+      const r = await fetch(API + '/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ agent, prompt: (wantsTts ? 'audio e testo ' : '') + clean, language, chat_id: chatId }),
+      })
+      if (!r.ok) throw new Error('HTTP ' + r.status)
+      applyReply(await r.json())
+    } catch (err) { setError(err.message || String(err)) }
+    finally { setBusy(false) }
+  }
+  async function startRecording() {
+    try {
+      setError('')
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      streamRef.current = stream
+      const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? { mimeType: 'audio/webm;codecs=opus' } : {}
+      const recorder = new MediaRecorder(stream, options)
+      recorderRef.current = recorder; chunksRef.current = []
+      recorder.ondataavailable = e => { if (e.data.size) chunksRef.current.push(e.data) }
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' })
+        setRecordedBlob(blob)
+        setRecordedUrl(URL.createObjectURL(blob))
+        stream.getTracks().forEach(track => track.stop())
+        streamRef.current = null
+      }
+      recorder.start(); setRecording(true)
+    } catch (err) { setError('Microfono non disponibile: ' + (err.message || String(err))) }
+  }
+  function stopRecording() {
+    if (recorderRef.current && recorderRef.current.state !== 'inactive') recorderRef.current.stop()
+    setRecording(false)
+  }
+  async function sendRecording() {
+    if (!recordedBlob || busy) return
+    setBusy(true); setError(''); setReply(''); setAudioFile('')
+    try {
+      const form = new FormData()
+      form.append('audio', recordedBlob, 'recording.webm')
+      form.append('agent', agent); form.append('language', language)
+      form.append('wants_tts', wantsTts ? 'true' : 'false'); form.append('chat_id', String(chatId))
+      const r = await fetch(API + '/api/chat/audio', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form })
+      if (!r.ok) throw new Error('HTTP ' + r.status)
+      applyReply(await r.json())
+    } catch (err) { setError(err.message || String(err)) }
+    finally { setBusy(false) }
+  }
+  const audioUrl = audioFile ? API + '/api/chat/tts/' + encodeURIComponent(agent) + '/' + encodeURIComponent(audioFile) : ''
+  async function downloadAudio() {
+    if (!audioUrl) return
+    try {
+      const r = await fetch(audioUrl, { headers: { Authorization: 'Bearer ' + token } })
+      if (!r.ok) throw new Error('HTTP ' + r.status)
+      const url = URL.createObjectURL(await r.blob())
+      const a = document.createElement('a'); a.href = url; a.download = audioFile.split(/[\\\\/]/).pop() || 'story.ogg'; a.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (err) { setError('Download audio: ' + err.message) }
+  }
+  async function generateIllustrations() {
+    if (!canPlanImages || !reply || imagesBusy) return
+    setImagesBusy(true); setImageError(''); setImages([]); setImageStatus('Pianificazione scene…')
+    const count = Math.max(1, Math.min(12, Number(imageCount) || 3))
+    const styleExtra = imageStyle.trim().slice(0, 500)
+    const artDirection = agent === 'Story Whisper' && kidsMode
+      ? 'Colorful safe wholesome cartoon storybook illustrations for young children. No violence or frightening content. '
+      : agent === 'Night Story'
+        ? 'Mature literary illustration matching the genre ' + genre + '. Never use a children’s cartoon style. '
+        : ''
+    try {
+      const scenes = await planStoryScenes({
+        idToken: token, storyText: reply, imageCount: count,
+        artDirection, styleExtra: styleExtra ? 'Additional art direction: ' + styleExtra + '. ' : '',
+        model: 'mistral', fallbackModels: PLANNER_FALLBACK_MODELS,
+        onStatus: s => setImageStatus(s.kind === 'batch' ? 'Pianificazione scene ' + s.from + '–' + s.to + '/' + s.total + ' (' + s.model + ')' : 'Preparazione storyboard…'),
+      })
+      setImages(scenes.map((s, i) => ({ id: i + 1, title: s.title, prompt: s.prompt, src: '', status: 'In coda' })))
+      setImageStatus('Scarico il modello LLM dalla memoria…')
+      try { await unloadOllama(token) } catch {}
+      for (let i = 0; i < scenes.length; i++) {
+        const scene = scenes[i], n = i + 1
+        try {
+          setImageStatus('Generazione immagine ' + n + '/' + count + ': ' + scene.title)
+          setImages(old => old.map(x => x.id === n ? { ...x, status: 'Generazione…' } : x))
+          const [width, height] = imageFormat.split('x').map(Number)
+          const preset = agent === 'Story Whisper' && kidsMode ? 'sw_kids' : agent === 'Night Story' ? 'ns_free' : ''
+          const job = await createImageJob(token, scene.prompt, { width, height, steps: Math.max(1, Math.min(15, Number(imageSteps) || 8)), preset })
+          const result = await waitForImageResult(token, job, {
+            fetchStatus: id => fetchJobStatusWithRetry(token, id),
+            onProgress: (status, seconds) => setImageStatus('Immagine ' + n + '/' + count + ': ' + status + ' · ' + seconds + 's'),
+          })
+          const src = resultToDataUrl(result)
+          setImages(old => old.map(x => x.id === n ? { ...x, src, status: 'Completata' } : x))
+        } catch (err) {
+          setImages(old => old.map(x => x.id === n ? { ...x, status: 'Errore: ' + (err.message || String(err)) } : x))
+          throw new Error('Scena ' + n + ': ' + (err.message || String(err)))
+        }
+        if (i < scenes.length - 1) await new Promise(resolve => setTimeout(resolve, 12000))
+      }
+      setImageStatus('Storyboard completato · ' + count + ' immagini')
+    } catch (err) { setImageError(err.message || String(err)); setImageStatus('') }
+    finally { setImagesBusy(false) }
+  }
+  const panel = { background: 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.18)', borderRadius: 12, padding: 18, marginTop: 16, color: '#e2e8f0' }
+  const field = { background: 'rgba(10,15,22,.55)', color: '#fff', border: '1px solid #64748b', borderRadius: 8, padding: 10, font: 'inherit', maxWidth: '100%' }
+  const button = { ...field, cursor: 'pointer' }
+  return <div style={{ color: '#e2e8f0' }}>
+    <section style={panel}>
+      <h3 style={{ marginTop: 0 }}>🎙️ Advanced · Audio & Story Generator</h3>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
+        <label>Agent <select style={field} value={agent} disabled={busy} onChange={e => setAgent(e.target.value)}><option>Story Whisper</option><option>Night Story</option></select></label>
+        <label>Lingua <select style={field} value={language} disabled={busy} onChange={e => setLanguage(e.target.value)}>{['it','es','en','fr','nl','ca','uk','pt','fi','ru'].map(x => <option key={x} value={x}>{x.toUpperCase()}</option>)}</select></label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={wantsTts} onChange={e => setWantsTts(e.target.checked)} disabled={busy}/> Audio + testo</label>
+      </div>
+      <form onSubmit={sendText}>
+        <textarea value={prompt} onChange={e => setPrompt(e.target.value)} rows={4} maxLength={4000} placeholder="Scrivi una richiesta o un'idea per la storia…" disabled={busy} style={{ ...field, width: '100%', boxSizing: 'border-box' }}/>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+          <button type="submit" disabled={busy || !prompt.trim()} style={button}>{busy ? 'Elaborazione…' : 'Invia testo'}</button>
+          {!recording ? <button type="button" disabled={busy} onClick={startRecording} style={button}>🎙️ Registra</button> : <button type="button" onClick={stopRecording} style={button}>⏹ Stop</button>}
+          {recordedBlob && <button type="button" disabled={busy} onClick={sendRecording} style={button}>Invia audio</button>}
+          {recordedBlob && <button type="button" onClick={() => { setRecordedBlob(null); setRecordedUrl('') }} style={button}>Scarta registrazione</button>}
+        </div>
+      </form>
+      {recordedUrl && <audio controls src={recordedUrl} style={{ width: '100%', marginTop: 12 }}/>}
+      {error && <p role="alert" style={{ color: '#fca5a5' }}>{error}</p>}
+    </section>
+    {reply && <section style={panel}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}><h3 style={{ marginTop: 0 }}>Risposta</h3><button type="button" style={button} onClick={() => navigator.clipboard?.writeText(reply)}>Copia testo</button></div>
+      {audioUrl && <div style={{ marginBottom: 12 }}><audio ref={playerRef} controls preload="metadata" src={audioUrl} style={{ width: '100%' }}/><button type="button" style={button} onClick={downloadAudio}>⬇ Scarica OGG</button></div>}
+      <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.65 }}>{reply}</p>
+    </section>}
+    <section style={panel}>
+      <h3 style={{ marginTop: 0 }}>🖼️ Story generator · Illustrazioni</h3>
+      {!canPlanImages ? <p>La pianificazione delle scene usa l'endpoint admin: disponibile solo per il ruolo admin. La registrazione e l'audio restano disponibili.</p> : <>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
+          <label>Numero immagini <input type="number" min="1" max="12" value={imageCount} onChange={e => setImageCount(e.target.value)} style={{ ...field, width: 76 }}/></label>
+          <label>Formato <select value={imageFormat} onChange={e => setImageFormat(e.target.value)} style={field}><option value="1024x768">Orizzontale 4:3</option><option value="768x1024">Verticale 3:4</option><option value="1024x1024">Quadrato</option><option value="1280x720">Panoramico 16:9</option></select></label>
+          <label>Steps <input type="number" min="1" max="15" value={imageSteps} onChange={e => setImageSteps(e.target.value)} style={{ ...field, width: 70 }}/></label>
+          {agent === 'Story Whisper' ? <label><input type="checkbox" checked={kidsMode} onChange={e => setKidsMode(e.target.checked)}/> Stile kids</label> : <label>Genere <select value={genre} onChange={e => setGenre(e.target.value)} style={field}>{['Fantasy','Mystery','Romance','Adventure','Science fiction','Horror','Drama','Historical'].map(x => <option key={x}>{x}</option>)}</select></label>}
+        </div>
+        <textarea value={imageStyle} onChange={e => setImageStyle(e.target.value)} rows={2} maxLength={500} placeholder="Direzione artistica aggiuntiva (opzionale)" style={{ ...field, width: '100%', boxSizing: 'border-box', marginTop: 12 }}/>
+        <button type="button" disabled={!reply || imagesBusy} onClick={generateIllustrations} style={{ ...button, marginTop: 10 }}>{imagesBusy ? 'Generazione…' : 'Genera storyboard'}</button>
+        {imageStatus && <p aria-live="polite">{imageStatus}</p>}{imageError && <p role="alert" style={{ color: '#fca5a5' }}>{imageError}</p>}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 14, marginTop: 12 }}>
+          {images.map(item => <article key={item.id} style={{ ...panel, marginTop: 0 }}><strong>{item.id}. {item.title}</strong><p style={{ fontSize: 13 }}>{item.status}</p>{item.src && <img src={item.src} alt={item.title} style={{ width: '100%', borderRadius: 8 }}/>}<details><summary>Prompt scena</summary><p>{item.prompt}</p></details></article>)}
+        </div>
+      </>}
+    </section>
+  </div>
+}
