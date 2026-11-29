@@ -58,7 +58,6 @@ const AUDIO_AGENTS = [
 ]
 const AUDIO_CHAT_ID_KEY = 'lele_chat_id'
 const AUDIO_LANGUAGE = 'it'
-const AUTO_SEND_RECORDING = true
 
 const SUPER_MODELS = [
   'mistral',
@@ -1185,7 +1184,7 @@ export default function LeleAdmin() {
         setRecUrl(URL.createObjectURL(blob))
         stream.getTracks().forEach((track) => track.stop())
 
-        if (AUTO_SEND_RECORDING && audioAgent !== LELES_AGENT) sendRecording(blob)
+        // Invio manuale: lo stop prepara la registrazione ma non la spedisce.
       }
 
       recorder.start()
