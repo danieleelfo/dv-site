@@ -4415,6 +4415,46 @@ class AdminLlmRequest(BaseModel):
     num_ctx: int | None = None
 
 
+def _ollama_model_key(name: str) -> str:
+    """Normalizza un nome modello Ollama: 'mistral' == 'mistral:latest'."""
+    n = (name or "").strip().lower()
+    return n if ":" in n else f"{n}:latest"
+
+
+async def _require_installed_ollama_model(model: str) -> None:
+    """
+    Verifica contro /api/tags di Ollama che il modello richiesto sia
+    installato, senza allowlist statiche: i nuovi modelli sono disponibili
+    appena installati. Fail-closed: se Ollama non risponde, errore 502.
+    """
+    try:
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(timeout=10.0, connect=5.0)
+        ) as client:
+            response = await client.get(f"{OLLAMA_URL}/api/tags")
+            response.raise_for_status()
+            payload = response.json()
+            entries = payload.get("models", []) if isinstance(payload, dict) else []
+            if not isinstance(entries, list):
+                raise ValueError("Risposta /api/tags non valida.")
+    except (httpx.HTTPError, ValueError, TypeError, AttributeError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Ollama non raggiungibile o risposta non valida su {OLLAMA_URL}: {exc}",
+        )
+
+    installed = {
+        _ollama_model_key(m.get("name") or m.get("model") or "")
+        for m in entries
+        if isinstance(m, dict) and (m.get("name") or m.get("model"))
+    }
+    if _ollama_model_key(model) not in installed:
+        raise HTTPException(
+            status_code=400,
+            detail="Modello non installato su Ollama.",
+        )
+
+
 @app.post("/api/admin/llm")
 async def admin_llm(
     req: AdminLlmRequest,
@@ -4426,7 +4466,10 @@ async def admin_llm(
     chat_id. Usata per pianificare le scene delle illustrazioni
     senza che le conversazioni precedenti contaminino il piano.
     """
-    verify_super_token(authorization)
+    email = verify_super_token(authorization)
+    # Admin: comportamento invariato. Super: stessi endpoint, ma senza
+    # poter condizionare troppo a lungo lo stato condiviso di Ollama.
+    is_admin = email in ADMIN_ALLOWED_EMAILS
 
     if not req.prompt.strip():
         raise HTTPException(status_code=400, detail="Prompt vuoto.")
@@ -4434,6 +4477,14 @@ async def admin_llm(
     model = req.model.strip() or os.environ.get(
         "ADMIN_LLM_DEFAULT_MODEL", "mistral:latest"
     )
+    keep_alive = req.keep_alive
+    if not is_admin:
+        # Il modello esplicito deve essere installato (verifica su /api/tags);
+        # il default da env e' attendibile e non viene ricontrollato.
+        if req.model.strip():
+            await _require_installed_ollama_model(model)
+        # keep_alive limitato a 0-300 s: nessun modello fissato a lungo in RAM.
+        keep_alive = max(0, min(300, req.keep_alive))
     num_ctx = max(
         2048,
         min(32768, req.num_ctx if req.num_ctx is not None else ADMIN_LLM_NUM_CTX),
@@ -4448,7 +4499,7 @@ async def admin_llm(
                     "model": model,
                     "prompt": req.prompt,
                     "stream": False,
-                    "keep_alive": req.keep_alive,
+                    "keep_alive": keep_alive,
                     "options": {"num_ctx": num_ctx},
                     **({"format": "json"} if req.format == "json" else {}),
                 },
