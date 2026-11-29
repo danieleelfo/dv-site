@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import bgImage from '../assets/DataInFlames.jpg'
+import StoryTrialAdvanced from './StoryTrialAdvanced'
 
 const API = 'https://api.danielevillanova.com'
 const TOKEN_KEY = 'dv_google_id_token'
@@ -57,6 +58,7 @@ export default function StoryTrial() {
   const [downloadError,setDownloadError] = useState('')
   const [error,setError] = useState('')
   const [copied,setCopied] = useState(false)
+  const [activeTab,setActiveTab] = useState('standard')
   const loginRef = useRef(null)
   const resultRef = useRef(null)
   const abortRef = useRef(null)
@@ -175,6 +177,11 @@ export default function StoryTrial() {
   if(!authorized||!chatId)return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}><div style={styles.card}><p style={styles.error} role="alert">{authorized?t('storyTrial.chatIdMissing'):t('storyTrial.notAuthorized')}</p><button onClick={logout} style={styles.small}>{t('storyTrial.logout')}</button></div></div></section>
   return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,flexWrap:'wrap'}}><div><p className="section-label">🌈 {t('storyTrial.title')}</p><h2 className="section-title">{t('storyTrial.subtitle')}</h2></div><div style={{display:'flex',alignItems:'center',gap:10}}><span title={email} style={{color:'#94a3b8',fontSize:13}}>{email}</span><button onClick={logout} style={styles.small}>{t('storyTrial.logout')}</button></div></div>
+    <div style={{...styles.row,marginTop:18}} role="tablist" aria-label="Story Trial mode">
+      <button type="button" role="tab" aria-selected={activeTab==='standard'} onClick={()=>setActiveTab('standard')} style={{...styles.chip,...(activeTab==='standard'?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>✨ Standard</button>
+      <button type="button" role="tab" aria-selected={activeTab==='advanced'} onClick={()=>setActiveTab('advanced')} style={{...styles.chip,...(activeTab==='advanced'?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>🎙️ Advanced</button>
+    </div>
+    {activeTab==='advanced' ? <StoryTrialAdvanced token={token} chatId={chatId} role={role} initialAgent={agent} initialLang={lang}/> : <>
     <div style={styles.card}><form onSubmit={submit} style={{display:'flex',flexDirection:'column',gap:18}}>
       <div><label htmlFor="story-trial-agent" style={styles.label}>Agent</label><select id="story-trial-agent" value={agent} disabled={busy} onChange={e=>{const next=e.target.value;setAgent(next);if(!AGENT_LANGS[next].some(x=>x[0]===lang))setLang('it');setStory('');setAudioUrl('');setAudioRequested(false);setAudioError(false)}} style={{...styles.textarea,resize:'none'}}>{AGENTS.map(name=><option key={name} value={name}>{name==='Story Whisper'?'🌈 ':'🌙 '}{name}</option>)}</select></div><div><div style={styles.label}>{t('storyTrial.language')}</div><div style={styles.row}>{AGENT_LANGS[agent].map(x=><button key={x[0]} type="button" title={x[2]} aria-pressed={lang===x[0]} disabled={busy} onClick={()=>setLang(x[0])} style={{...styles.chip,...(lang===x[0]?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>{x[1]} {x[0].toUpperCase()}</button>)}</div></div>
       <div><div style={styles.label}>{t('storyTrial.ideas')}</div><div style={styles.row}>{IDEAS.map(k=><button key={k} type="button" disabled={busy} onClick={()=>setPrompt(t('storyTrial.'+k))} style={styles.small}>{t('storyTrial.'+k)}</button>)}</div></div>
@@ -186,5 +193,6 @@ export default function StoryTrial() {
     </form></div>
     {error&&<div style={styles.error} role="alert">{error}</div>}
     {story&&<div ref={resultRef} style={styles.card}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:12}}><strong style={styles.label}>{t('storyTrial.yourStory')}</strong><div style={styles.row}><button onClick={copy} style={styles.small}>{copied?t('storyTrial.copied'):t('storyTrial.copy')}</button><button onClick={()=>{setStory('');setAudioUrl('');setAudioRequested(false);setAudioError(false);setDownloadError('');setPrompt('');setError('')}} style={styles.small}>{t('storyTrial.newStory')}</button></div></div>{audioRequested&&<><audio controls preload="metadata" src={audioUrl||undefined} style={{width:'100%',marginBottom:8}} onError={()=>setAudioError(true)}/>{audioUrl&&<div style={{...styles.row,marginBottom:12}}><button type="button" onClick={downloadAudio} disabled={downloading} style={styles.small}>{downloading?'…':'⬇ OGG'}</button>{downloadError&&<span style={styles.hint} role="alert">Download: {downloadError}</span>}</div>}</>}{audioError&&<p style={styles.hint} role="alert">{t('storyTrial.audioError')}</p>}<p style={styles.story}>{story}</p></div>}
+    </>}
   </div></section>
 }
