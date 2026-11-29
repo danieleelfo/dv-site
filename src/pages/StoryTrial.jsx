@@ -62,6 +62,12 @@ export default function StoryTrial() {
   const loginRef = useRef(null)
   const resultRef = useRef(null)
   const abortRef = useRef(null)
+  const [recording,setRecording] = useState(false)
+  const [recordedBlob,setRecordedBlob] = useState(null)
+  const [recordedUrl,setRecordedUrl] = useState('')
+  const recorderRef = useRef(null)
+  const chunksRef = useRef([])
+  const streamRef = useRef(null)
   const authorized = ['admin','super','demo'].includes(role)
   const canGenerate = authorized && Number.isSafeInteger(chatId) && chatId > 0
 
@@ -107,6 +113,10 @@ export default function StoryTrial() {
 
   useEffect(()=>{if(!busy)return;setElapsed(0);const id=setInterval(()=>setElapsed(x=>x+1),1000);return()=>clearInterval(id)},[busy])
   useEffect(()=>()=>abortRef.current?.abort(),[])
+  useEffect(()=>()=> {
+    streamRef.current?.getTracks().forEach(track=>track.stop())
+    if(recordedUrl)URL.revokeObjectURL(recordedUrl)
+  },[recordedUrl])
 
   function logout(){
     try{localStorage.removeItem(TOKEN_KEY);window.google?.accounts?.id?.disableAutoSelect?.()}catch{}
@@ -136,6 +146,53 @@ export default function StoryTrial() {
       if(err.name==='AbortError'){if(controller.signal.reason==='timeout')setError(t('storyTrial.timeout'))}
       else setError(t('storyTrial.error',{error:err.message||String(err)}))
     }finally{clearTimeout(timeout);setBusy(false)}
+  }
+  async function startRecording(){
+    try{
+      setError('')
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true})
+      streamRef.current=stream
+      const options=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?{mimeType:'audio/webm;codecs=opus'}:{}
+      const recorder=new MediaRecorder(stream,options)
+      recorderRef.current=recorder;chunksRef.current=[]
+      recorder.ondataavailable=e=>{if(e.data.size)chunksRef.current.push(e.data)}
+      recorder.onstop=()=>{
+        const blob=new Blob(chunksRef.current,{type:recorder.mimeType||'audio/webm'})
+        setRecordedBlob(blob)
+        setRecordedUrl(URL.createObjectURL(blob))
+        stream.getTracks().forEach(track=>track.stop())
+        streamRef.current=null
+      }
+      recorder.start();setRecording(true)
+    }catch(err){setError('Microfono non disponibile: '+(err.message||String(err)))}
+  }
+  function stopRecording(){
+    if(recorderRef.current&&recorderRef.current.state!=='inactive')recorderRef.current.stop()
+    setRecording(false)
+  }
+  async function sendRecording(){
+    if(!recordedBlob||busy)return
+    setBusy(true);setError('');setStory('');setAudioUrl('');setAudioRequested(audio);setAudioError(false);setDownloadError('')
+    try{
+      const form=new FormData()
+      form.append('audio',recordedBlob,'recording.webm')
+      form.append('agent',agent);form.append('language',lang)
+      form.append('wants_tts',audio?'true':'false')
+      form.append('chat_id',String(chatId))
+      form.append('fresh_context',fresh?'true':'false')
+      const r=await fetch(API+'/api/chat/audio',{method:'POST',headers:{Authorization:'Bearer '+token},body:form})
+      if(!r.ok)throw new Error('HTTP '+r.status)
+      const data=await r.json(),answer=String(data.answer||data.content||'').trim()
+      if(!answer)throw new Error(t('storyTrial.noReply'))
+      setStory(answer)
+      const rawAudio=[data.audio_filename,data.audio_path,data.audio].find(value=>typeof value==='string'&&value.trim())||''
+      const filename=rawAudio.trim().replace(/\\/g,'/').split('/').pop().split(/[?#]/)[0]
+      if(audio&&filename)setAudioUrl(API+'/api/chat/tts/'+encodeURIComponent(agent)+'/'+encodeURIComponent(filename))
+      else if(audio)setAudioError(true)
+      setRecordedBlob(null);setRecordedUrl('')
+      setTimeout(()=>resultRef.current?.scrollIntoView({behavior:'smooth',block:'start'}),50)
+    }catch(err){setError(t('storyTrial.error',{error:err.message||String(err)}))}
+    finally{setBusy(false)}
   }
   async function copy(){
     try{await navigator.clipboard.writeText(story);setCopied(true);setTimeout(()=>setCopied(false),1800)}catch{}
@@ -189,16 +246,20 @@ export default function StoryTrial() {
     </div>
     {activeTab==='advanced' ? <StoryTrialAdvanced token={token} chatId={chatId} role={role} initialAgent={agent} initialLang={lang}/> : <>
     <div style={styles.card}><form onSubmit={submit} style={{display:'flex',flexDirection:'column',gap:18}}>
-      <div><label htmlFor="story-trial-agent" style={styles.label}>Agent</label><select id="story-trial-agent" value={agent} disabled={busy} onChange={e=>{const next=e.target.value;setAgent(next);if(!AGENT_LANGS[next].some(x=>x[0]===lang))setLang('it');setStory('');setAudioUrl('');setAudioRequested(false);setAudioError(false)}} style={{...styles.textarea,resize:'none'}}>{AGENTS.map(name=><option key={name} value={name}>{name==='Story Whisper'?'🌈 ':'🌙 '}{name}</option>)}</select></div><div style={{minWidth:0,maxWidth:'100%',width:'100%'}}><div style={{...styles.row,flexWrap:'nowrap',gap:2,width:'100%',paddingBottom:2}}>{AGENT_LANGS[agent].map(x=><button key={x[0]} type="button" title={x[2]} aria-label={x[2]} aria-pressed={lang===x[0]} disabled={busy} onClick={()=>setLang(x[0])} style={{...styles.chip,flex:'1 1 0',minWidth:0,padding:'4px 0',fontSize:10,lineHeight:1.2,whiteSpace:'nowrap',textAlign:'center',...(lang===x[0]?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>{x[1]==='CATALAN'?<span aria-hidden="true" style={{display:'inline-block',width:15,height:10,verticalAlign:'middle',borderRadius:1,background:'repeating-linear-gradient(to bottom,#f5c842 0 1.5px,#c62828 1.5px 3px)'}}/>:x[1]}{x[0].toUpperCase()}</button>)}</div></div>
+      <div><label htmlFor="story-trial-agent" style={styles.label}>Agent</label><select id="story-trial-agent" value={agent} disabled={busy||recording} onChange={e=>{const next=e.target.value;setAgent(next);if(!AGENT_LANGS[next].some(x=>x[0]===lang))setLang('it');setStory('');setAudioUrl('');setAudioRequested(false);setAudioError(false)}} style={{...styles.textarea,resize:'none'}}>{AGENTS.map(name=><option key={name} value={name}>{name==='Story Whisper'?'🌈 ':'🌙 '}{name}</option>)}</select></div><div style={{minWidth:0,maxWidth:'100%',width:'100%'}}><div style={{...styles.row,flexWrap:'nowrap',gap:2,width:'100%',paddingBottom:2}}>{AGENT_LANGS[agent].map(x=><button key={x[0]} type="button" title={x[2]} aria-label={x[2]} aria-pressed={lang===x[0]} disabled={busy||recording} onClick={()=>setLang(x[0])} style={{...styles.chip,flex:'1 1 0',minWidth:0,padding:'4px 0',fontSize:10,lineHeight:1.2,whiteSpace:'nowrap',textAlign:'center',...(lang===x[0]?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>{x[1]==='CATALAN'?<span aria-hidden="true" style={{display:'inline-block',width:15,height:10,verticalAlign:'middle',borderRadius:1,background:'repeating-linear-gradient(to bottom,#f5c842 0 1.5px,#c62828 1.5px 3px)'}}/>:x[1]}{x[0].toUpperCase()}</button>)}</div></div>
       <div><div style={styles.label}>{t('storyTrial.ideas')}</div><div style={styles.row}>{IDEAS.map(k=><button key={k} type="button" disabled={busy} onClick={()=>setPrompt(t('storyTrial.'+k))} style={styles.small}>{t('storyTrial.'+k)}</button>)}</div></div>
       <div><label htmlFor="story-trial-prompt" style={styles.label}>{t('storyTrial.promptLabel')}</label><textarea id="story-trial-prompt" value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder={t('storyTrial.promptPlaceholder')} rows={3} maxLength={600} disabled={busy} style={styles.textarea}/></div>
       <label style={{display:'flex',alignItems:'center',gap:8,color:'#e2e8f0'}}><input type="checkbox" checked={audio} onChange={e=>setAudio(e.target.checked)} disabled={busy}/>🔊 {t('storyTrial.withAudio')}</label>
       <label style={{display:'flex',alignItems:'center',gap:8,color:'#e2e8f0'}}><input type="checkbox" checked={fresh} onChange={e=>setFresh(e.target.checked)} disabled={busy}/>{t('storyTrial.freshStory')}</label>
-      <button type="submit" disabled={busy||!prompt.trim()} style={{...styles.primary,...(busy||!prompt.trim()?{opacity:.5,cursor:'not-allowed'}:{})}}>{busy?t('storyTrial.writing'):'✨ '+t('storyTrial.tell')}</button>
+      <div style={{...styles.row,gap:8}}>
+        <button type="submit" disabled={busy||recording||!prompt.trim()} style={{...styles.primary,flex:'1 1 auto',...(busy||recording||!prompt.trim()?{opacity:.5,cursor:'not-allowed'}:{})}}>{busy?t('storyTrial.writing'):'✨ '+t('storyTrial.tell')}</button>
+        {!recording?<button type="button" disabled={busy} onClick={startRecording} style={styles.small}>🎙️ Registra</button>:<button type="button" onClick={stopRecording} style={styles.small}>⏹ Stop</button>}
+      </div>
+      {recordedUrl&&<><audio controls src={recordedUrl} style={{width:'100%'}}/><div style={styles.row}><button type="button" disabled={busy} onClick={sendRecording} style={styles.small}>Invia audio</button><button type="button" disabled={busy} onClick={()=>{setRecordedBlob(null);setRecordedUrl('')}} style={styles.small}>Scarta registrazione</button></div></>}
       {busy&&<p style={styles.hint} aria-live="polite">{t('storyTrial.waitHint',{seconds:elapsed})}</p>}
     </form></div>
     {error&&<div style={styles.error} role="alert">{error}</div>}
-    {story&&<div ref={resultRef} style={styles.card}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:12}}><strong style={styles.label}>{t('storyTrial.yourStory')}</strong><div style={styles.row}><button onClick={copy} style={styles.small}>{copied?t('storyTrial.copied'):t('storyTrial.copy')}</button><button onClick={()=>{setStory('');setAudioUrl('');setAudioRequested(false);setAudioError(false);setDownloadError('');setPrompt('');setError('')}} style={styles.small}>{t('storyTrial.newStory')}</button></div></div>{audioRequested&&<><audio controls preload="metadata" src={audioUrl||undefined} style={{width:'100%',marginBottom:8}} onError={()=>setAudioError(true)}/>{audioUrl&&<div style={{...styles.row,marginBottom:12}}><button type="button" onClick={downloadAudio} disabled={downloading} style={styles.small}>{downloading?'…':'⬇ OGG'}</button>{downloadError&&<span style={styles.hint} role="alert">Download: {downloadError}</span>}</div>}</>}{audioError&&<p style={styles.hint} role="alert">{t('storyTrial.audioError')}</p>}<p style={styles.story}>{story}</p></div>}
+    {story&&<div ref={resultRef} style={styles.card}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:12}}><strong style={styles.label}>{t('storyTrial.yourStory')}</strong><div style={styles.row}><button onClick={copy} style={styles.small}>{copied?t('storyTrial.copied'):t('storyTrial.copy')}</button><button onClick={()=>{setStory('');setAudioUrl('');setAudioRequested(false);setAudioError(false);setDownloadError('');setPrompt('');setError('');setRecordedBlob(null);setRecordedUrl('')}} style={styles.small}>{t('storyTrial.newStory')}</button></div></div>{audioRequested&&<><audio controls preload="metadata" src={audioUrl||undefined} style={{width:'100%',marginBottom:8}} onError={()=>setAudioError(true)}/>{audioUrl&&<div style={{...styles.row,marginBottom:12}}><button type="button" onClick={downloadAudio} disabled={downloading} style={styles.small}>{downloading?'…':'⬇ OGG'}</button>{downloadError&&<span style={styles.hint} role="alert">Download: {downloadError}</span>}</div>}</>}{audioError&&<p style={styles.hint} role="alert">{t('storyTrial.audioError')}</p>}<p style={styles.story}>{story}</p></div>}
     </>}
   </div></section>
 }
