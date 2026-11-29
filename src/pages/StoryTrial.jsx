@@ -183,9 +183,9 @@ export default function StoryTrial() {
   if(!authorized||!chatId)return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}>{header}<div style={styles.card}><p style={styles.error} role="alert">{authorized?t('storyTrial.chatIdMissing'):t('storyTrial.notAuthorized')}</p></div></div></section>
   return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}>
     {header}
-    <div style={{...styles.row,marginTop:18}} role="tablist" aria-label="Story Trial mode">
-      <button type="button" role="tab" aria-selected={activeTab==='standard'} onClick={()=>setActiveTab('standard')} style={{...styles.chip,...(activeTab==='standard'?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>✨ Standard</button>
-      <button type="button" role="tab" aria-selected={activeTab==='advanced'} onClick={()=>setActiveTab('advanced')} style={{...styles.chip,...(activeTab==='advanced'?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>🎙️ Advanced</button>
+    <div style={{display:'flex',flexWrap:'nowrap',gap:8,marginTop:18,width:'100%'}} role="tablist" aria-label="Story Trial mode">
+      <button type="button" role="tab" aria-selected={activeTab==='standard'} onClick={()=>setActiveTab('standard')} style={{...styles.chip,flex:'1 1 0',minWidth:0,whiteSpace:'nowrap',textAlign:'center',...(activeTab==='standard'?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>✨ Standard</button>
+      <button type="button" role="tab" aria-selected={activeTab==='advanced'} onClick={()=>setActiveTab('advanced')} style={{...styles.chip,flex:'1 1 0',minWidth:0,whiteSpace:'nowrap',textAlign:'center',...(activeTab==='advanced'?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>🎙️ Advanced</button>
     </div>
     {activeTab==='advanced' ? <StoryTrialAdvanced token={token} chatId={chatId} role={role} initialAgent={agent} initialLang={lang}/> : <>
     <div style={styles.card}><form onSubmit={submit} style={{display:'flex',flexDirection:'column',gap:18}}>
