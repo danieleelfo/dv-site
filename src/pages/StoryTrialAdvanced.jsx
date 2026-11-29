@@ -3,10 +3,14 @@ import { IMG_STEPS } from '../lib/imageParams.js'
 import { createImageJob, planStoryScenes, PLANNER_FALLBACK_MODELS, resultToDataUrl, unloadOllama, waitForImageResult, fetchJobStatusWithRetry } from '../lib/imageJobs'
 
 const API = 'https://api.danielevillanova.com'
+const ADV_LANGS = {
+  'Story Whisper': [['it','🇮🇹','Italiano'],['es','🇪🇸','Español'],['en','🇬🇧','English'],['fr','🇫🇷','Français'],['nl','🇳🇱','Nederlands'],['ca','🏴','Català'],['ru','🇷🇺','Русский'],['uk','🇺🇦','Українська']],
+  'Night Story': [['it','🇮🇹','Italiano'],['es','🇪🇸','Español'],['en','🇬🇧','English'],['fr','🇫🇷','Français'],['nl','🇳🇱','Nederlands'],['ca','🏴','Català'],['uk','🇺🇦','Українська'],['pt','🇵🇹','Português'],['fi','🇫🇮','Suomi']],
+}
 
 export default function StoryTrialAdvanced({ token, chatId, role, initialAgent = 'Story Whisper', initialLang = 'it' }) {
   const [agent, setAgent] = useState(initialAgent)
-  const [language, setLanguage] = useState(initialLang)
+  const [language, setLanguage] = useState(() => ADV_LANGS[initialAgent]?.some(x => x[0] === initialLang) ? initialLang : 'it')
   const [prompt, setPrompt] = useState('')
   const [wantsTts, setWantsTts] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -161,8 +165,8 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
     <section style={panel}>
       <h3 style={{ marginTop: 0 }}>🎙️ Advanced · Audio & Story Generator</h3>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
-        <label>Agent <select style={field} value={agent} disabled={busy} onChange={e => setAgent(e.target.value)}><option>Story Whisper</option><option>Night Story</option></select></label>
-        <label>Lingua <select style={field} value={language} disabled={busy} onChange={e => setLanguage(e.target.value)}>{['it','es','en','fr','nl','ca','uk','pt','fi','ru'].map(x => <option key={x} value={x}>{x.toUpperCase()}</option>)}</select></label>
+        <label>Agent <select style={field} value={agent} disabled={busy} onChange={e => { const next = e.target.value; setAgent(next); if (!ADV_LANGS[next].some(x => x[0] === language)) setLanguage('it') }}><option>Story Whisper</option><option>Night Story</option></select></label>
+        <div style={{display:'flex',flexDirection:'column',gap:6}}><span style={{fontSize:13,fontWeight:600}}>Lingua</span><div style={{display:'flex',flexWrap:'wrap',gap:6}}>{ADV_LANGS[agent].map(([code,flag,name]) => <button key={code} type="button" title={name} aria-label={name} aria-pressed={language===code} disabled={busy} onClick={() => setLanguage(code)} style={{...button,padding:'7px 9px',borderColor:language===code?'#a5b4fc':'#64748b',background:language===code?'rgba(99,102,241,.4)':'rgba(10,15,22,.55)',fontSize:15}}>{flag}</button>)}</div></div>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={wantsTts} onChange={e => setWantsTts(e.target.checked)} disabled={busy}/> Audio + testo</label>
       </div>
       <form onSubmit={sendText}>
