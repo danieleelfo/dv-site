@@ -149,7 +149,7 @@ export default function StoryTrial() {
       const objectUrl=URL.createObjectURL(blob)
       const link=document.createElement('a')
       link.href=objectUrl
-      link.download='story-'+agent.toLowerCase().replace(/\\s+/g,'-')+'.ogg'
+      link.download='story-'+agent.toLowerCase().replace(/\s+/g,'-')+'.ogg'
       document.body.appendChild(link);link.click();link.remove()
       setTimeout(()=>URL.revokeObjectURL(objectUrl),1000)
     }catch(err){setDownloadError(err.message||String(err))}
