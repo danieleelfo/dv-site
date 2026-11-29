@@ -58,7 +58,6 @@ const AUDIO_AGENTS = [
 ]
 const AUDIO_CHAT_ID_KEY = 'lele_chat_id'
 const AUDIO_LANGUAGE = 'it'
-const AUTO_SEND_RECORDING = true
 
 const SUPER_MODELS = [
   'mistral',
@@ -1134,6 +1133,7 @@ export default function LeleAdmin() {
       form.append('audio', blob, 'recording.webm')
       if (!isLeles) form.append('agent', audioAgent)
       form.append('language', AUDIO_LANGUAGE)
+      form.append('wants_tts', wantsTts ? 'true' : 'false')
       form.append(
         'chat_id',
         String(isLeles ? FORCED_ADMIN_CHAT_ID : audioChatIdRef.current)
@@ -1182,8 +1182,6 @@ export default function LeleAdmin() {
         setRecBlob(blob)
         setRecUrl(URL.createObjectURL(blob))
         stream.getTracks().forEach((track) => track.stop())
-
-        if (AUTO_SEND_RECORDING && audioAgent !== LELES_AGENT) sendRecording(blob)
       }
 
       recorder.start()
