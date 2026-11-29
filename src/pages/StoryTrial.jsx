@@ -5,12 +5,22 @@ import bgImage from '../assets/DataInFlames.jpg'
 const API = 'https://api.danielevillanova.com'
 const TOKEN_KEY = 'dv_google_id_token'
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
-const LANGS = [
-  ['it','🇮🇹','Italiano','Italian'],['es','🇪🇸','Español','Spanish'],
-  ['en','🇬🇧','English','English'],['fr','🇫🇷','Français','French'],
-  ['nl','🇳🇱','Nederlands','Dutch'],['ca','🏴','Català','Catalan'],
-  ['ru','🇷🇺','Русский','Russian'],['uk','🇺🇦','Українська','Ukrainian'],
-]
+const AGENT_LANGS = {
+  'Story Whisper': [
+    ['it','🇮🇹','Italiano','Italian'],['es','🇪🇸','Español','Spanish'],
+    ['en','🇬🇧','English','English'],['fr','🇫🇷','Français','French'],
+    ['nl','🇳🇱','Nederlands','Dutch'],['ca','🏴','Català','Catalan'],
+    ['ru','🇷🇺','Русский','Russian'],['uk','🇺🇦','Українська','Ukrainian'],
+  ],
+  'Night Story': [
+    ['it','🇮🇹','Italiano','Italian'],['es','🇪🇸','Español','Spanish'],
+    ['en','🇬🇧','English','English'],['fr','🇫🇷','Français','French'],
+    ['nl','🇳🇱','Nederlands','Dutch'],['ca','🏴','Català','Catalan'],
+    ['uk','🇺🇦','Українська','Ukrainian'],['pt','🇵🇹','Português','Portuguese'],
+    ['fi','🇫🇮','Suomi','Finnish'],
+  ],
+}
+const AGENTS = ['Story Whisper','Night Story']
 const IDEAS = ['idea1','idea2','idea3','idea4']
 
 function decodeToken(token) {
@@ -32,7 +42,8 @@ export default function StoryTrial() {
   const [role,setRole] = useState(() => readToken() ? 'loading' : 'none')
   const [email,setEmail] = useState('')
   const [chatId,setChatId] = useState(null)
-  const [lang,setLang] = useState(() => LANGS.some(x=>x[0]===String(i18n.language).slice(0,2)) ? String(i18n.language).slice(0,2) : 'it')
+  const [agent,setAgent] = useState('Story Whisper')
+  const [lang,setLang] = useState(() => AGENT_LANGS['Story Whisper'].some(x=>x[0]===String(i18n.language).slice(0,2)) ? String(i18n.language).slice(0,2) : 'it')
   const [prompt,setPrompt] = useState('')
   const [audio,setAudio] = useState(true)
   const [fresh,setFresh] = useState(false)
@@ -42,6 +53,8 @@ export default function StoryTrial() {
   const [audioUrl,setAudioUrl] = useState('')
   const [audioRequested,setAudioRequested] = useState(false)
   const [audioError,setAudioError] = useState(false)
+  const [downloading,setDownloading] = useState(false)
+  const [downloadError,setDownloadError] = useState('')
   const [error,setError] = useState('')
   const [copied,setCopied] = useState(false)
   const loginRef = useRef(null)
@@ -100,13 +113,13 @@ export default function StoryTrial() {
   async function submit(e){
     e.preventDefault()
     if(!token||!canGenerate||!prompt.trim()||busy)return
-    setBusy(true);setError('');setStory('');setAudioUrl('');setAudioRequested(audio);setAudioError(false)
+    setBusy(true);setError('');setStory('');setAudioUrl('');setAudioRequested(audio);setAudioError(false);setDownloadError('')
     const controller=new AbortController();abortRef.current=controller
     const timeout=setTimeout(()=>controller.abort('timeout'),310000)
     const selected=LANGS.find(x=>x[0]===lang)
     try{
       const r=await fetch(API+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},signal:controller.signal,
-        body:JSON.stringify({agent:'Story Whisper',prompt:(audio?'audio e testo ':'')+'Write the story in '+selected[3]+'. '+prompt.trim(),chat_id:chatId,language:lang,fresh_context:fresh})})
+        body:JSON.stringify({agent,prompt:(audio?'audio e testo ':'')+'Write the story in '+selected[3]+'. '+prompt.trim(),chat_id:chatId,language:lang,fresh_context:fresh})})
       if(!r.ok)throw new Error('HTTP '+r.status)
       const data=await r.json(),answer=String(data.answer||'').trim()
       if(!answer)throw new Error(t('storyTrial.noReply'))
@@ -114,7 +127,7 @@ export default function StoryTrial() {
       const rawAudio = [data.audio_filename,data.audio_path,data.audio].find(value => typeof value === 'string' && value.trim()) || ''
       const path = rawAudio.trim()
       const filename = path.split(/[\\/]/).pop().split(/[?#]/)[0]
-      if(audio&&filename)setAudioUrl(API+'/api/chat/tts/Story%20Whisper/'+encodeURIComponent(filename))
+      if(audio&&filename)setAudioUrl(API+'/api/chat/tts/'+encodeURIComponent(agent)+'/'+encodeURIComponent(filename))
       else if(audio)setAudioError(true)
       setTimeout(()=>resultRef.current?.scrollIntoView({behavior:'smooth',block:'start'}),50)
     }catch(err){
@@ -124,6 +137,23 @@ export default function StoryTrial() {
   }
   async function copy(){
     try{await navigator.clipboard.writeText(story);setCopied(true);setTimeout(()=>setCopied(false),1800)}catch{}
+  }
+  async function downloadAudio(){
+    if(!audioUrl||downloading)return
+    setDownloading(true);setDownloadError('')
+    try{
+      const response=await fetch(audioUrl)
+      if(!response.ok)throw new Error('HTTP '+response.status)
+      const blob=await response.blob()
+      if(!blob.size)throw new Error('Empty audio file')
+      const objectUrl=URL.createObjectURL(blob)
+      const link=document.createElement('a')
+      link.href=objectUrl
+      link.download='story-'+agent.toLowerCase().replace(/\\s+/g,'-')+'.ogg'
+      document.body.appendChild(link);link.click();link.remove()
+      URL.revokeObjectURL(objectUrl)
+    }catch(err){setDownloadError(err.message||String(err))}
+    finally{setDownloading(false)}
   }
   const styles={
     wrap:{position:'relative',minHeight:'70vh',display:'flex',flexDirection:'column',justifyContent:'center',overflow:'hidden'},
@@ -146,7 +176,7 @@ export default function StoryTrial() {
   return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}>
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:12,flexWrap:'wrap'}}><div><p className="section-label">🌈 {t('storyTrial.title')}</p><h2 className="section-title">{t('storyTrial.subtitle')}</h2></div><div style={{display:'flex',alignItems:'center',gap:10}}><span title={email} style={{color:'#94a3b8',fontSize:13}}>{email}</span><button onClick={logout} style={styles.small}>{t('storyTrial.logout')}</button></div></div>
     <div style={styles.card}><form onSubmit={submit} style={{display:'flex',flexDirection:'column',gap:18}}>
-      <div><div style={styles.label}>{t('storyTrial.language')}</div><div style={styles.row}>{LANGS.map(x=><button key={x[0]} type="button" title={x[2]} aria-pressed={lang===x[0]} disabled={busy} onClick={()=>setLang(x[0])} style={{...styles.chip,...(lang===x[0]?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>{x[1]} {x[0].toUpperCase()}</button>)}</div></div>
+      <div><label htmlFor="story-trial-agent" style={styles.label}>Agent</label><select id="story-trial-agent" value={agent} disabled={busy} onChange={e=>{const next=e.target.value;setAgent(next);if(!AGENT_LANGS[next].some(x=>x[0]===lang))setLang('it');setStory('');setAudioUrl('');setAudioRequested(false);setAudioError(false)}} style={{...styles.textarea,resize:'none'}}>{AGENTS.map(name=><option key={name} value={name}>{name==='Story Whisper'?'🌈 ':'🌙 '}{name}</option>)}</select></div><div><div style={styles.label}>{t('storyTrial.language')}</div><div style={styles.row}>{AGENT_LANGS[agent].map(x=><button key={x[0]} type="button" title={x[2]} aria-pressed={lang===x[0]} disabled={busy} onClick={()=>setLang(x[0])} style={{...styles.chip,...(lang===x[0]?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>{x[1]} {x[0].toUpperCase()}</button>)}</div></div>
       <div><div style={styles.label}>{t('storyTrial.ideas')}</div><div style={styles.row}>{IDEAS.map(k=><button key={k} type="button" disabled={busy} onClick={()=>setPrompt(t('storyTrial.'+k))} style={styles.small}>{t('storyTrial.'+k)}</button>)}</div></div>
       <div><label htmlFor="story-trial-prompt" style={styles.label}>{t('storyTrial.promptLabel')}</label><textarea id="story-trial-prompt" value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder={t('storyTrial.promptPlaceholder')} rows={3} maxLength={600} disabled={busy} style={styles.textarea}/></div>
       <label style={{display:'flex',alignItems:'center',gap:8,color:'#e2e8f0'}}><input type="checkbox" checked={audio} onChange={e=>setAudio(e.target.checked)} disabled={busy}/>🔊 {t('storyTrial.withAudio')}</label>
@@ -155,6 +185,6 @@ export default function StoryTrial() {
       {busy&&<p style={styles.hint} aria-live="polite">{t('storyTrial.waitHint',{seconds:elapsed})}</p>}
     </form></div>
     {error&&<div style={styles.error} role="alert">{error}</div>}
-    {story&&<div ref={resultRef} style={styles.card}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:12}}><strong style={styles.label}>{t('storyTrial.yourStory')}</strong><div style={styles.row}><button onClick={copy} style={styles.small}>{copied?t('storyTrial.copied'):t('storyTrial.copy')}</button><button onClick={()=>{setStory('');setAudioUrl('');setAudioRequested(false);setAudioError(false);setPrompt('');setError('')}} style={styles.small}>{t('storyTrial.newStory')}</button></div></div>{audioRequested&&<audio controls preload="metadata" src={audioUrl||undefined} style={{width:'100%',marginBottom:14}} onError={()=>setAudioError(true)}/>}{audioError&&<p style={styles.hint} role="alert">{t('storyTrial.audioError')}</p>}<p style={styles.story}>{story}</p></div>}
+    {story&&<div ref={resultRef} style={styles.card}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:10,flexWrap:'wrap',marginBottom:12}}><strong style={styles.label}>{t('storyTrial.yourStory')}</strong><div style={styles.row}><button onClick={copy} style={styles.small}>{copied?t('storyTrial.copied'):t('storyTrial.copy')}</button><button onClick={()=>{setStory('');setAudioUrl('');setAudioRequested(false);setAudioError(false);setDownloadError('');setPrompt('');setError('')}} style={styles.small}>{t('storyTrial.newStory')}</button></div></div>{audioRequested&&<><audio controls preload="metadata" src={audioUrl||undefined} style={{width:'100%',marginBottom:8}} onError={()=>setAudioError(true)}/>{audioUrl&&<div style={{...styles.row,marginBottom:12}}><button type="button" onClick={downloadAudio} disabled={downloading} style={styles.small}>{downloading?'…':'⬇ OGG'}</button>{downloadError&&<span style={styles.hint} role="alert">Download: {downloadError}</span>}</div>}</>}{audioError&&<p style={styles.hint} role="alert">{t('storyTrial.audioError')}</p>}<p style={styles.story}>{story}</p></div>}
   </div></section>
 }
