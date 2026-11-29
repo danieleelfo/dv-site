@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { IMG_STEPS } from '../lib/imageParams.js'
 import { createImageJob, planStoryScenes, PLANNER_FALLBACK_MODELS, resultToDataUrl, unloadOllama, waitForImageResult, fetchJobStatusWithRetry } from '../lib/imageJobs'
 
 const API = 'https://api.danielevillanova.com'
@@ -29,6 +30,7 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
   const [imageStatus, setImageStatus] = useState('')
   const [imageError, setImageError] = useState('')
   const [images, setImages] = useState([])
+  const formatElapsed = seconds => { const n = Math.max(0, Math.floor(Number(seconds) || 0)); return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0') }
   const canPlanImages = role === 'admin'
 
   useEffect(() => () => {
@@ -138,7 +140,7 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
           const job = await createImageJob(token, scene.prompt, { width, height, steps: Math.max(1, Math.min(15, Number(imageSteps) || 8)), preset })
           const result = await waitForImageResult(token, job, {
             fetchStatus: id => fetchJobStatusWithRetry(token, id),
-            onProgress: (status, seconds) => setImageStatus('Immagine ' + n + '/' + count + ': ' + status + ' · ' + seconds + 's'),
+            onProgress: (status, seconds) => setImageStatus('Immagine ' + n + '/' + count + ': ' + status + ' · ' + formatElapsed(seconds)),
           })
           const src = resultToDataUrl(result)
           setImages(old => old.map(x => x.id === n ? { ...x, src, status: 'Completata' } : x))
@@ -184,9 +186,9 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
       <h3 style={{ marginTop: 0 }}>🖼️ Story generator · Illustrazioni</h3>
       {!canPlanImages ? <p>La pianificazione delle scene usa l'endpoint admin: disponibile solo per il ruolo admin. La registrazione e l'audio restano disponibili.</p> : <>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-          <label>Numero immagini <input type="number" min="1" max="12" value={imageCount} onChange={e => setImageCount(e.target.value)} style={{ ...field, width: 76 }}/></label>
-          <label>Formato <select value={imageFormat} onChange={e => setImageFormat(e.target.value)} style={field}><option value="1024x768">Orizzontale 4:3</option><option value="768x1024">Verticale 3:4</option><option value="1024x1024">Quadrato</option><option value="1280x720">Panoramico 16:9</option></select></label>
-          <label>Steps <input type="number" min="1" max="15" value={imageSteps} onChange={e => setImageSteps(e.target.value)} style={{ ...field, width: 70 }}/></label>
+          <label>Numero immagini <select value={imageCount} disabled={imagesBusy} onChange={e => setImageCount(Number(e.target.value))} style={field}>{Array.from({ length: 12 }, (_, i) => i + 1).map(count => <option key={count} value={count}>{count} {count === 1 ? 'immagine' : 'immagini'}</option>)}</select></label>
+          <label>Formato <select value={imageFormat} disabled={imagesBusy} onChange={e => setImageFormat(e.target.value)} style={field}>{[['512x512', '1:1 · 512'], ['768x768', '1:1 · 768'], ['1024x1024', '1:1 · 1024'], ['768x576', '4:3 · 768'], ['1024x768', '4:3 · 1024'], ['1280x720', '16:9 · 1280'], ['960x640', '3:2 · 960']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          <label>Steps <select value={imageSteps} disabled={imagesBusy} onChange={e => setImageSteps(Number(e.target.value))} style={field}>{IMG_STEPS.map(step => <option key={step} value={step}>{step} step</option>)}</select></label>
           {agent === 'Story Whisper' ? <label><input type="checkbox" checked={kidsMode} onChange={e => setKidsMode(e.target.checked)}/> Stile kids</label> : <label>Genere <select value={genre} onChange={e => setGenre(e.target.value)} style={field}>{['Fantasy','Mystery','Romance','Adventure','Science fiction','Horror','Drama','Historical'].map(x => <option key={x}>{x}</option>)}</select></label>}
         </div>
         <textarea value={imageStyle} onChange={e => setImageStyle(e.target.value)} rows={2} maxLength={500} placeholder="Direzione artistica aggiuntiva (opzionale)" style={{ ...field, width: '100%', boxSizing: 'border-box', marginTop: 12 }}/>
