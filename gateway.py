@@ -748,7 +748,7 @@ async def chat_router_audio(
                 "chat_id": str(resolved_chat_id),
                 "language": language,
             }
-            if wants_tts and agent == "Story Whisper":
+            if wants_tts and agent in ("Story Whisper", "Night Story"):
                 data["wants_tts"] = "true"
             if model and agent in ("Story Whisper", "Night Story"):
                 data["model"] = model
