@@ -787,6 +787,8 @@ export default function LeleAdmin() {
   const [audioReplyAgent, setAudioReplyAgent] = useState('')
   const [audioError, setAudioError] = useState('')
   const [audioBusy, setAudioBusy] = useState(false)
+  const [audioDownloading, setAudioDownloading] = useState(false)
+  const [audioDownloadError, setAudioDownloadError] = useState('')
   const [copiedAudioReply, setCopiedAudioReply] = useState(false)
   const [wantsStoryImage, setWantsStoryImage] = useState(false)
   const [storyImageBusy, setStoryImageBusy] = useState(false)
@@ -1219,6 +1221,36 @@ export default function LeleAdmin() {
     if (lelesAudioRef.current) URL.revokeObjectURL(lelesAudioRef.current.url)
     lelesAudioRef.current = { file, url }
     return url
+  }
+
+  async function downloadReplyAudio() {
+    if (!audioReplyFile || audioDownloading) return
+    setAudioDownloading(true)
+    setAudioDownloadError('')
+    try {
+      const isLeles = audioReplyAgent === LELES_AGENT
+      const url = isLeles
+        ? `${LELE_API_URL}${LELES_TTS_PATH}/${encodeURIComponent(audioReplyFile)}`
+        : `${LELE_API_URL}/api/chat/tts/${encodeURIComponent(audioReplyAgent)}/${encodeURIComponent(audioReplyFile)}`
+      const res = await fetch(url, {
+        headers: isLeles ? { Authorization: `Bearer ${idToken}` } : {},
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const blob = await res.blob()
+      if (!blob.size) throw new Error('Empty audio file')
+      const objectUrl = URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = objectUrl
+      link.download = audioReplyFile.split(/[\\\\/]/).pop() || 'audio.ogg'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+    } catch (err) {
+      setAudioDownloadError(err?.message || String(err))
+    } finally {
+      setAudioDownloading(false)
+    }
   }
 
   async function togglePlayAudio() {
@@ -2013,6 +2045,15 @@ export default function LeleAdmin() {
                         <span className="lc-time">
                           {formatTime(audioCurrentTime)} / {formatTime(audioDuration)}
                         </span>
+                        <button
+                          type="button"
+                          className="lc-btn lc-btn--sm"
+                          onClick={downloadReplyAudio}
+                          disabled={audioDownloading}
+                          title="Download audio"
+                        >
+                          {audioDownloading ? '…' : '⬇ OGG'}
+                        </button>
                         <input
                           type="range"
                           className="lc-seek"
@@ -2024,6 +2065,7 @@ export default function LeleAdmin() {
                           onChange={handleSeek}
                         />
                       </div>
+                      {audioDownloadError && <p className="lc-err lc-small" role="alert">{audioDownloadError}</p>}
                       <div className="lc-speed">
                         <span className="lc-dim lc-small">{t('lele.speed')}</span>
                         {[1, 1.25, 1.5, 1.75, 2].map((rate) => (
