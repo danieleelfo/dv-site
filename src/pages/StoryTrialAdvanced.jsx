@@ -15,6 +15,7 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
   const [language, setLanguage] = useState(() => ADV_LANGS[initialAgent]?.some(x => x[0] === initialLang) ? initialLang : 'it')
   const [prompt, setPrompt] = useState('')
   const [wantsTts, setWantsTts] = useState(true)
+  const [chatModel, setChatModel] = useState('mistral')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [reply, setReply] = useState('')
@@ -61,7 +62,7 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
       const r = await fetch(API + '/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-        body: JSON.stringify({ agent, prompt: (wantsTts ? 'audio e testo ' : '') + clean, language, chat_id: chatId }),
+        body: JSON.stringify({ agent, prompt: (wantsTts ? 'audio e testo ' : '') + clean, language, chat_id: chatId, model: chatModel }),
       })
       if (!r.ok) throw new Error('HTTP ' + r.status)
       applyReply(await r.json())
@@ -98,7 +99,7 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
       const form = new FormData()
       form.append('audio', recordedBlob, 'recording.webm')
       form.append('agent', agent); form.append('language', language)
-      form.append('wants_tts', wantsTts ? 'true' : 'false'); form.append('chat_id', String(chatId))
+      form.append('wants_tts', wantsTts ? 'true' : 'false'); form.append('chat_id', String(chatId)); form.append('model', chatModel)
       const r = await fetch(API + '/api/chat/audio', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: form })
       if (!r.ok) throw new Error('HTTP ' + r.status)
       applyReply(await r.json())
@@ -169,7 +170,12 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
         <label style={{display:'flex',flexDirection:'column',gap:6,width:'100%'}}><select aria-label="Agent" style={{...field,width:'100%',boxSizing:'border-box'}} value={agent} disabled={busy} onChange={e => { const next = e.target.value; setAgent(next); if (!ADV_LANGS[next].some(x => x[0] === language)) setLanguage('it') }}><option>Story Whisper</option><option>Night Story</option></select></label>
         <div style={{display:'flex',minWidth:0,maxWidth:'100%',width:'100%'}}><div style={{display:'flex',flexWrap:'nowrap',gap:2,alignItems:'center',width:'100%',minWidth:0,paddingBottom:2}}>{ADV_LANGS[agent].map(([code,flag,name]) => <button key={code} type="button" title={name} aria-label={name} aria-pressed={language===code} disabled={busy} onClick={() => setLanguage(code)} style={{...button,flex:'1 1 0',minWidth:0,minHeight:38,boxSizing:'border-box',padding:'4px 0',whiteSpace:'nowrap',display:'flex',alignItems:'center',justifyContent:'center',borderColor:language===code?'#a5b4fc':'#64748b',background:language===code?'rgba(99,102,241,.4)':'rgba(10,15,22,.55)',fontSize:13}}>{flag === CATALAN_FLAG ? <span aria-hidden="true" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',width:22,height:18,verticalAlign:'middle',flex:'0 0 auto',border:'1px solid rgba(255,255,255,.35)',borderRadius:2}}><span style={{display:'block',width:16,height:11,borderRadius:1,background:'repeating-linear-gradient(to bottom,#f5c842 0 1.5px,#c62828 1.5px 3px)'}}/></span> : flag === RUSSIAN_FLAG ? <span aria-label="Bandiera russa coperta da una bandiera pirata" role="img" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',position:'relative',width:18,height:14,verticalAlign:'middle',flex:'0 0 auto',border:'1px solid rgba(255,255,255,.35)',borderRadius:2,overflow:'hidden'}}><span style={{display:'block',position:'relative',overflow:'hidden',width:16,height:11,borderRadius:1,background:'linear-gradient(to bottom,#fff 0 33.33%,#2454a4 33.33% 66.66%,#d52b1e 66.66% 100%)'}}><span style={{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'68%',height:'125%',display:'flex',alignItems:'center',justifyContent:'center',background:'#111',color:'#fff',fontSize:10,lineHeight:1,textShadow:'0 0 1px #fff'}}>☠</span></span></span> : flag}</button>)}</div></div>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}><input type="checkbox" checked={wantsTts} onChange={e => setWantsTts(e.target.checked)} disabled={busy}/> Audio + testo</label>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}><input type="checkbox" checked={wantsTts} onChange={e => setWantsTts(e.target.checked)} disabled={busy}/> Audio 🎧</label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}>Ollama <select aria-label="Modello Ollama" value={chatModel} onChange={e => setChatModel(e.target.value)} disabled={busy} style={{ ...field, padding: '6px 8px', fontSize: 13 }}>
+            {['gemma4', 'llama3', 'mistral', 'qwen2.5', 'deepseek-r1'].map(model => <option key={model} value={model}>{model}</option>)}
+          </select></label>
+        </div>
       </div>
       <form onSubmit={sendText}>
         <textarea value={prompt} onChange={e => setPrompt(e.target.value)} rows={4} maxLength={4000} placeholder="Scrivi una richiesta o un'idea per la storia…" disabled={busy} style={{ ...field, width: '100%', boxSizing: 'border-box' }}/>
