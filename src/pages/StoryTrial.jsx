@@ -116,7 +116,7 @@ export default function StoryTrial() {
     setBusy(true);setError('');setStory('');setAudioUrl('');setAudioRequested(audio);setAudioError(false);setDownloadError('')
     const controller=new AbortController();abortRef.current=controller
     const timeout=setTimeout(()=>controller.abort('timeout'),310000)
-    const selected=LANGS.find(x=>x[0]===lang)
+    const selected=AGENT_LANGS[agent].find(x=>x[0]===lang)
     try{
       const r=await fetch(API+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},signal:controller.signal,
         body:JSON.stringify({agent,prompt:(audio?'audio e testo ':'')+'Write the story in '+selected[3]+'. '+prompt.trim(),chat_id:chatId,language:lang,fresh_context:fresh})})
@@ -151,7 +151,7 @@ export default function StoryTrial() {
       link.href=objectUrl
       link.download='story-'+agent.toLowerCase().replace(/\\s+/g,'-')+'.ogg'
       document.body.appendChild(link);link.click();link.remove()
-      URL.revokeObjectURL(objectUrl)
+      setTimeout(()=>URL.revokeObjectURL(objectUrl),1000)
     }catch(err){setDownloadError(err.message||String(err))}
     finally{setDownloading(false)}
   }
