@@ -755,7 +755,7 @@ export default function LeleAdmin() {
     try {
       const superOptions = isSuperRequest
         ? { use_memory: useSuperMemory, temperature: Number(superTemperature) }
-        : { use_memory: !noMemory }
+        : null
       if (wantsPromptAudio) {
         outcome = { text: await sendAudioText(null, cmd, true, LELES_AGENT, superOptions) }
       } else {
