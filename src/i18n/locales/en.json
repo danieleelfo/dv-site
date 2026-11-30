@@ -406,7 +406,9 @@
     },
     "unifiedMemoryTitle": "GraDV unified memory (model server: RAM + Metal GPU), same as the GraDV box in the System panel",
     "comicPanelsAria": "Comic panels per image",
-    "downloadAudio": "Download audio"
+    "downloadAudio": "Download audio",
+    "noMemory": "No memory",
+    "useMemory": "Use memory"
   },
   "qdb": {
     "loginSub": "Read-only browser for the PostgreSQL databases (Leles, Emergence). No writes possible.",
