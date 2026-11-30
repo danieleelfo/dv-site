@@ -1565,7 +1565,9 @@
     "copy": "Copier",
     "newStory": "Nouvelle histoire",
     "tell": "Raconte-moi une histoire",
-    "yourStory": "Votre histoire"
+    "yourStory": "Votre histoire",
+    "standardTab": "✨ Standard",
+    "advancedTab": "🎙️ Avancé"
   },
   "storyTrialAdvanced": {
     "heading": "Générateur audio et histoires",
