@@ -76,7 +76,8 @@
       "description": "Autonomous multi-agent architectures running local and cloud inferencing models.",
       "links": {
         "emergence": "Emergence Experiments",
-        "console": "Console Playground"
+        "console": "Console Playground",
+        "b2b": "B2B"
       }
     },
     "data": {
@@ -799,7 +800,8 @@
     "phrasePlaceholder": "Type the exact phrase",
     "cancel": "Cancel",
     "executing": "Executing…",
-    "confirmRun": "Confirm and run"
+    "confirmRun": "Confirm and run",
+    "promoteRef": "Promote {{ref}} to main"
   },
   "b2b": {
     "loginRequired": "Sign in with Google to start an experiment.",
@@ -1121,7 +1123,17 @@
       "previousSentence": "Previous sentence",
       "nextSentence": "Last sentence",
       "draftNamePrompt": "Draft name (e.g. comic1):",
-      "renameDraftPrompt": "New name for the draft (e.g. comic2):"
+      "renameDraftPrompt": "New name for the draft (e.g. comic2):",
+      "storyPdfTitle": "Create PDF from a SW / NS story",
+      "storyPdfHint": "Pick a saved story and generate a PDF without regenerating the images.",
+      "refreshStories": "Refresh",
+      "chooseStory": "Story",
+      "chooseStoryPlaceholder": "Select a story…",
+      "loadingStories": "Loading story archive…",
+      "loadingStory": "Opening the story…",
+      "scenes": "scenes",
+      "version": "Image version",
+      "pdfMode": "PDF content"
     },
     "archive": {
       "kicker": "GRADV · MAIN ARCHIVE",
@@ -1225,7 +1237,8 @@
       "process_uploaded_file": "Moves a file already on the filesystem (allowed directories: leles, airflow, AI_TMP).",
       "process_multiple_files": "Moves multiple files, each to its own destination. The two lists must have the same length.",
       "save_file_dag": "Saves a local file with the given content."
-    }
+    },
+    "close": "Close"
   },
   "imp": {
     "loginHint": "Sign in with Google to use the file improve tool.",
@@ -1620,5 +1633,10 @@
     "storyboardCompleted": "Storyboard completed · {{count}} images",
     "scenePrompt": "Scene prompt",
     "stepUnit": "steps"
+  },
+  "games": {
+    "title": "Games",
+    "selectGame": "Select game",
+    "challengeFriend": "Challenge another person online"
   }
 }

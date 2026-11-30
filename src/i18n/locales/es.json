@@ -76,7 +76,8 @@
       "description": "Arquitecturas multi-agente autónomas basadas en modelos de inferencia locales y cloud.",
       "links": {
         "emergence": "Emergence Experiments",
-        "console": "Console Playground"
+        "console": "Console Playground",
+        "b2b": "B2B"
       }
     },
     "data": {
@@ -799,7 +800,8 @@
     "phrasePlaceholder": "Escribe la frase exacta",
     "cancel": "Cancelar",
     "executing": "Ejecutando…",
-    "confirmRun": "Confirmar y ejecutar"
+    "confirmRun": "Confirmar y ejecutar",
+    "promoteRef": "Promocionar {{ref}} a main"
   },
   "b2b": {
     "loginRequired": "Inicia sesión con Google para iniciar un experimento.",
@@ -1121,7 +1123,17 @@
       "previousSentence": "Frase anterior",
       "nextSentence": "Última frase",
       "draftNamePrompt": "Nombre del borrador (p. ej., comic1):",
-      "renameDraftPrompt": "Nuevo nombre para el borrador (p. ej., comic2):"
+      "renameDraftPrompt": "Nuevo nombre para el borrador (p. ej., comic2):",
+      "storyPdfTitle": "Crear PDF a partir de una historia SW / NS",
+      "storyPdfHint": "Elige una historia guardada y genera un PDF sin regenerar las imágenes.",
+      "refreshStories": "Actualizar",
+      "chooseStory": "Historia",
+      "chooseStoryPlaceholder": "Selecciona una historia…",
+      "loadingStories": "Cargando el archivo de historias…",
+      "loadingStory": "Abriendo la historia…",
+      "scenes": "escenas",
+      "version": "Versión de imágenes",
+      "pdfMode": "Contenido del PDF"
     },
     "archive": {
       "kicker": "GRADV · ARCHIVO PRINCIPAL",
@@ -1225,7 +1237,8 @@
       "process_uploaded_file": "Mueve un archivo ya presente en el filesystem (directorios permitidos: leles, airflow, AI_TMP).",
       "process_multiple_files": "Mueve varios archivos, cada uno a su destino. Las dos listas deben tener la misma longitud.",
       "save_file_dag": "Guarda un archivo local con el contenido indicado."
-    }
+    },
+    "close": "Cerrar"
   },
   "imp": {
     "loginHint": "Accede con Google para usar la mejora de archivos.",
@@ -1620,5 +1633,10 @@
     "storyboardCompleted": "Storyboard completado · {{count}} imágenes",
     "scenePrompt": "Prompt de la escena",
     "stepUnit": "pasos"
+  },
+  "games": {
+    "title": "Juegos",
+    "selectGame": "Selecciona juego",
+    "challengeFriend": "Reta a otra persona en línea"
   }
 }

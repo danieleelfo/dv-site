@@ -76,7 +76,8 @@
       "description": "Architetture multi-agente autonome basate su modelli di inferenza locali e cloud.",
       "links": {
         "emergence": "Emergence Experiments",
-        "console": "Console Playground"
+        "console": "Console Playground",
+        "b2b": "B2B"
       }
     },
     "data": {
@@ -799,7 +800,8 @@
     "phrasePlaceholder": "Scrivi la frase esatta",
     "cancel": "Annulla",
     "executing": "Esecuzione…",
-    "confirmRun": "Conferma ed esegui"
+    "confirmRun": "Conferma ed esegui",
+    "promoteRef": "Promuovi {{ref}} a main"
   },
   "b2b": {
     "loginRequired": "Accedi con Google per avviare un esperimento.",
@@ -1121,7 +1123,17 @@
       "previousSentence": "Prima frase",
       "nextSentence": "Ultima frase",
       "draftNamePrompt": "Nome della bozza (es. fum1):",
-      "renameDraftPrompt": "Nuovo nome per la bozza (es. fum2):"
+      "renameDraftPrompt": "Nuovo nome per la bozza (es. fum2):",
+      "storyPdfTitle": "Crea PDF da una storia SW / NS",
+      "storyPdfHint": "Scegli una storia già salvata e genera un PDF senza rigenerare le immagini.",
+      "refreshStories": "Aggiorna",
+      "chooseStory": "Storia",
+      "chooseStoryPlaceholder": "Seleziona una storia…",
+      "loadingStories": "Caricamento archivio storie…",
+      "loadingStory": "Apro la storia…",
+      "scenes": "scene",
+      "version": "Versione immagini",
+      "pdfMode": "Contenuto PDF"
     },
     "archive": {
       "kicker": "GRADV · ARCHIVIO PRINCIPALE",
@@ -1225,7 +1237,8 @@
       "process_uploaded_file": "Sposta un file gia presente sul filesystem (directory consentite: leles, airflow, AI_TMP).",
       "process_multiple_files": "Sposta piu file, ognuno nella sua destinazione. Le due liste devono avere la stessa lunghezza.",
       "save_file_dag": "Salva un file locale con il contenuto indicato."
-    }
+    },
+    "close": "Chiudi"
   },
   "imp": {
     "loginHint": "Accedi con Google per usare l'improve dei file.",
@@ -1620,5 +1633,10 @@
     "storyboardCompleted": "Storyboard completato · {{count}} immagini",
     "scenePrompt": "Prompt scena",
     "stepUnit": "step"
+  },
+  "games": {
+    "title": "Giochi",
+    "selectGame": "Seleziona gioco",
+    "challengeFriend": "Sfida un'altra persona online"
   }
 }

@@ -76,7 +76,8 @@
       "description": "Autonome multi-agentarchitecturen gebaseerd op lokale en cloud inference-modellen.",
       "links": {
         "emergence": "Emergence Experiments",
-        "console": "Console Playground"
+        "console": "Console Playground",
+        "b2b": "B2B"
       }
     },
     "data": {
@@ -799,7 +800,8 @@
     "phrasePlaceholder": "Typ de exacte zin",
     "cancel": "Annuleren",
     "executing": "Uitvoeren…",
-    "confirmRun": "Bevestig en voer uit"
+    "confirmRun": "Bevestig en voer uit",
+    "promoteRef": "{{ref}} promoten naar main"
   },
   "b2b": {
     "loginRequired": "Log in met Google om een experiment te starten.",
@@ -1121,7 +1123,17 @@
       "previousSentence": "Vorige zin",
       "nextSentence": "Laatste zin",
       "draftNamePrompt": "Naam van het concept (bijv. strip1):",
-      "renameDraftPrompt": "Nieuwe naam voor het concept (bijv. strip2):"
+      "renameDraftPrompt": "Nieuwe naam voor het concept (bijv. strip2):",
+      "storyPdfTitle": "PDF maken van een SW/NS-verhaal",
+      "storyPdfHint": "Kies een opgeslagen verhaal en genereer een PDF zonder de afbeeldingen opnieuw te maken.",
+      "refreshStories": "Vernieuwen",
+      "chooseStory": "Verhaal",
+      "chooseStoryPlaceholder": "Selecteer een verhaal…",
+      "loadingStories": "Verhaalarchief laden…",
+      "loadingStory": "Verhaal openen…",
+      "scenes": "scènes",
+      "version": "Afbeeldingsversie",
+      "pdfMode": "PDF-inhoud"
     },
     "archive": {
       "kicker": "GRADV · HOOFDARCHIEF",
@@ -1225,7 +1237,8 @@
       "process_uploaded_file": "Verplaatst een bestand dat al op het filesystem staat (toegestane mappen: leles, airflow, AI_TMP).",
       "process_multiple_files": "Verplaatst meerdere bestanden, elk naar zijn eigen bestemming. De twee lijsten moeten even lang zijn.",
       "save_file_dag": "Slaat een lokaal bestand op met de opgegeven inhoud."
-    }
+    },
+    "close": "Sluiten"
   },
   "imp": {
     "loginHint": "Log in met Google om de file-improve te gebruiken.",
@@ -1620,5 +1633,10 @@
     "storyboardCompleted": "Storyboard voltooid · {{count}} afbeeldingen",
     "scenePrompt": "Scèneprompt",
     "stepUnit": "stappen"
+  },
+  "games": {
+    "title": "Spellen",
+    "selectGame": "Selecteer spel",
+    "challengeFriend": "Daag iemand online uit"
   }
 }

@@ -76,7 +76,8 @@
       "description": "Architectures multi-agents autonomes basées sur des modèles d'inférence locaux et cloud.",
       "links": {
         "emergence": "Emergence Experiments",
-        "console": "Console Playground"
+        "console": "Console Playground",
+        "b2b": "B2B"
       }
     },
     "data": {
@@ -799,7 +800,8 @@
     "phrasePlaceholder": "Écris la phrase exacte",
     "cancel": "Annuler",
     "executing": "Exécution…",
-    "confirmRun": "Confirmer et exécuter"
+    "confirmRun": "Confirmer et exécuter",
+    "promoteRef": "Promouvoir {{ref}} vers main"
   },
   "b2b": {
     "loginRequired": "Connecte-toi avec Google pour lancer une expérience.",
@@ -1121,7 +1123,17 @@
       "previousSentence": "Phrase précédente",
       "nextSentence": "Dernière phrase",
       "draftNamePrompt": "Nom du brouillon (ex. bd1) :",
-      "renameDraftPrompt": "Nouveau nom du brouillon (ex. bd2) :"
+      "renameDraftPrompt": "Nouveau nom du brouillon (ex. bd2) :",
+      "storyPdfTitle": "Créer un PDF à partir d'une histoire SW / NS",
+      "storyPdfHint": "Choisissez une histoire enregistrée et générez un PDF sans régénérer les images.",
+      "refreshStories": "Actualiser",
+      "chooseStory": "Histoire",
+      "chooseStoryPlaceholder": "Sélectionnez une histoire…",
+      "loadingStories": "Chargement des archives d'histoires…",
+      "loadingStory": "Ouverture de l'histoire…",
+      "scenes": "scènes",
+      "version": "Version des images",
+      "pdfMode": "Contenu du PDF"
     },
     "archive": {
       "kicker": "GRADV · ARCHIVE PRINCIPALE",
@@ -1225,7 +1237,8 @@
       "process_uploaded_file": "Déplace un fichier déjà présent sur le filesystem (répertoires autorisés : leles, airflow, AI_TMP).",
       "process_multiple_files": "Déplace plusieurs fichiers, chacun vers sa destination. Les deux listes doivent avoir la même longueur.",
       "save_file_dag": "Enregistre un fichier local avec le contenu indiqué."
-    }
+    },
+    "close": "Fermer"
   },
   "imp": {
     "loginHint": "Connecte-toi avec Google pour utiliser l'amélioration des fichiers.",
@@ -1620,5 +1633,10 @@
     "storyboardCompleted": "Storyboard terminé · {{count}} images",
     "scenePrompt": "Prompt de la scène",
     "stepUnit": "étapes"
+  },
+  "games": {
+    "title": "Jeux",
+    "selectGame": "Sélectionner un jeu",
+    "challengeFriend": "Défie une autre personne en ligne"
   }
 }

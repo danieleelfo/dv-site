@@ -76,7 +76,8 @@
       "description": "Arquitectures multi-agent autònomes basades en models d'inferència locals i al núvol.",
       "links": {
         "emergence": "Emergence Experiments",
-        "console": "Console Playground"
+        "console": "Console Playground",
+        "b2b": "B2B"
       }
     },
     "data": {
@@ -799,7 +800,8 @@
     "phrasePlaceholder": "Escriu la frase exacta",
     "cancel": "Cancel·la",
     "executing": "Executant…",
-    "confirmRun": "Confirma i executa"
+    "confirmRun": "Confirma i executa",
+    "promoteRef": "Promoure {{ref}} a main"
   },
   "b2b": {
     "loginRequired": "Inicia la sessió amb Google per iniciar un experiment.",
@@ -1121,7 +1123,17 @@
       "previousSentence": "Frase anterior",
       "nextSentence": "Última frase",
       "draftNamePrompt": "Nom de l'esborrany (p. ex., comic1):",
-      "renameDraftPrompt": "Nom nou de l'esborrany (p. ex., comic2):"
+      "renameDraftPrompt": "Nom nou de l'esborrany (p. ex., comic2):",
+      "storyPdfTitle": "Crea PDF a partir d'una història SW / NS",
+      "storyPdfHint": "Tria una història desada i genera un PDF sense regenerar les imatges.",
+      "refreshStories": "Actualitza",
+      "chooseStory": "Història",
+      "chooseStoryPlaceholder": "Selecciona una història…",
+      "loadingStories": "Carregant l'arxiu d'històries…",
+      "loadingStory": "Obrint la història…",
+      "scenes": "escenes",
+      "version": "Versió d'imatges",
+      "pdfMode": "Contingut del PDF"
     },
     "archive": {
       "kicker": "GRADV · ARXIU PRINCIPAL",
@@ -1225,7 +1237,8 @@
       "process_uploaded_file": "Mou un fitxer ja present al filesystem (directoris permesos: leles, airflow, AI_TMP).",
       "process_multiple_files": "Mou diversos fitxers, cadascun a la seva destinació. Les dues llistes han de tenir la mateixa longitud.",
       "save_file_dag": "Desa un fitxer local amb el contingut indicat."
-    }
+    },
+    "close": "Tancar"
   },
   "imp": {
     "loginHint": "Accedeix amb Google per utilitzar la millora de fitxers.",
@@ -1620,5 +1633,10 @@
     "storyboardCompleted": "Storyboard completat · {{count}} imatges",
     "scenePrompt": "Prompt de l’escena",
     "stepUnit": "passos"
+  },
+  "games": {
+    "title": "Jocs",
+    "selectGame": "Selecciona joc",
+    "challengeFriend": "Repta una altra persona en línia"
   }
 }

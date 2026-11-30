@@ -23,7 +23,7 @@ export default function Games() {
         </div>
       </header>
 
-      <nav className="games-tabs" aria-label="Seleziona gioco">
+      <nav className="games-tabs" aria-label={t('games.selectGame', 'Seleziona gioco')}>
         {GAMES.map((game) => (
           <button
             key={game.id}
@@ -79,7 +79,7 @@ export default function Games() {
               </button>
               <button type="button" className="bn-mode-button" onClick={() => setBnMode('multiplayer')}>
                 <strong>⚓ Due giocatori</strong>
-                <span>Sfida un’altra persona online</span>
+                <span>{t('games.challengeFriend', 'Sfida un’altra persona online')}<span>
               </button>
             </div>
           ) : (
