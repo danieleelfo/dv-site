@@ -176,7 +176,7 @@ export default function Home() {
               <svg
                 viewBox="0 0 300 300"
                 style={styles.svg}
-                aria-label="Human AI Data system"
+                aria-label={t('home.systemAria')}
               >
 
                 {/* BACKGROUND CIRCLES */}

@@ -1752,7 +1752,7 @@ export default function LeleAdmin() {
                           ? 'is-bad'
                           : '')
                     }
-                    title="Memoria unificata GraDV (model server: RAM + GPU Metal), come il box GraDV del pannello Sistema"
+                    title={t('lele.unifiedMemoryTitle')}
                   >
                     <span className="lc-dot" />
                     {!gradv.data
@@ -1918,7 +1918,7 @@ export default function LeleAdmin() {
                       >
                         {IMG_STEPS.map((s) => <option key={s} value={s}>{s} step</option>)}                      </select>
                       <select
-                        aria-label="Pannelli fumetto per immagine"
+                        aria-label={t('lele.comicPanelsAria')}
                         value={storyStrip}
                         disabled={isRecording || audioBusy || storyImageBusy}
                         onChange={(e) => setStoryStrip(e.target.value)}
@@ -2047,7 +2047,7 @@ export default function LeleAdmin() {
                           className="lc-btn lc-btn--sm"
                           onClick={downloadReplyAudio}
                           disabled={audioDownloading}
-                          title="Download audio"
+                          title={t('lele.downloadAudio')}
                         >
                           {audioDownloading ? '…' : '⬇ OGG'}
                         </button>

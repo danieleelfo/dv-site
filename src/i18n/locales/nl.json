@@ -34,7 +34,8 @@
     "console": "Console",
     "expertise": "Expertise",
     "trial": "Proef",
-    "storiesTrial": "Stories Trial"
+    "storiesTrial": "Stories Trial",
+    "test8": "Test8"
   },
   "home": {
     "humans": {
@@ -88,7 +89,8 @@
         "about": "CV & About",
         "projects": "Data Projects"
       }
-    }
+    },
+    "systemAria": "Systeem van mensen, AI en data"
   },
   "hero": {
     "label": "Data Architect · BI · AI Systems",
@@ -97,7 +99,7 @@
     "contact": "Contact"
   },
   "about": {
-    "label": "About",
+    "label": "Over mij",
     "title": "Over mij",
     "text": "Senior IT-consultant met meer dan 25 jaar ervaring in data-architectuur en business intelligence. Ik werk aan enterprise dataplatforms en de laatste tijd heb ik mijn technische nieuwsgierigheid gericht op toegepaste AI: lokale systemen, multi-agent architecturen met persistent geheugen, automatiseringen die modellen en data orkestreren zonder afhankelijk te zijn van cloudinfrastructuur van derden. Ik spreek Engels, Frans, Italiaans, Spaans, Catalaans en Nederlands."
   },
@@ -128,11 +130,12 @@
     ]
   },
   "projects": {
-    "label": "Selected Projects",
+    "label": "Geselecteerde projecten",
     "title": "Recente projecten",
     "viewAll": "Bekijk alle projecten",
     "portfolioLabel": "Portfolio",
-    "portfolioTitle": "Projecten"
+    "portfolioTitle": "Projecten",
+    "liveDemo": "Livedemo →"
   },
   "projectsData": {
     "leles": {
@@ -144,11 +147,11 @@
       "summary": "Experimenteel multi-agent systeem om emergent gedrag tussen samenwerkende AI-agenten te onderzoeken."
     },
     "stories": {
-      "tag": "Stories",
+      "tag": "Verhalen",
       "summary": "Weet je geen verhaal te bedenken voor je kleinzoon? Laila wel. Audio, tekst of allebei, zelfs gezongen. Zin in een verhaal voor jezelf? Night Story is beschikbaar in 8 scenario's."
     },
     "bar-ai": {
-      "tag": "Analytics Demo",
+      "tag": "Analytics-demo",
       "summary": "AI-gedreven analytics-demo voor een bar/restaurant met een Telegram-bot-interface, van dataverzameling tot inzicht met AI-marketingaanbevelingen."
     }
   },
@@ -400,7 +403,10 @@
       "stopped": "⛔ Reeks gestopt bij scène {{n}}/{{total}}; de klaarstaande afbeeldingen blijven zichtbaar.",
       "allDone": "✅ Alle {{count}} illustraties zijn klaar.",
       "stageError": "Fout in {{stage}}: {{message}}"
-    }
+    },
+    "unifiedMemoryTitle": "GraDV-geünificeerd geheugen (modelserver: RAM + Metal-GPU), zoals het GraDV-vak in het Systeempaneel",
+    "comicPanelsAria": "Strippanelen per afbeelding",
+    "downloadAudio": "Audio downloaden"
   },
   "qdb": {
     "loginSub": "Read-only browser van de PostgreSQL-databases (Leles, Emergence). Schrijven is niet mogelijk.",
@@ -716,7 +722,11 @@
     "response": "Leles-antwoord",
     "worldId": "World ID (wereld)",
     "judgeModel": "Judge model (rechter)",
-    "targetRole": "Target role (rol)"
+    "targetRole": "Target role (rol)",
+    "worldNameLabel": "Naam (zonder spaties)",
+    "worldNamePlaceholder": "bijv. refund_war",
+    "worldDescLabel": "Scenariobeschrijving",
+    "worldDescPlaceholder": "Een agent wil een terugbetaling vragen..."
   },
   "git": {
     "sessionMissing": "Google-sessie ontbreekt of is verlopen.",
@@ -1139,7 +1149,46 @@
       "loadingStory": "Verhaal openen…",
       "scenes": "scènes",
       "version": "Afbeeldingsversie",
-      "pdfMode": "PDF-inhoud"
+      "pdfMode": "PDF-inhoud",
+      "modeComic": "Strip",
+      "modeNarrative": "Geïllustreerd verhaal",
+      "modeBoth": "Beide",
+      "pdfLayout": "Opmaak",
+      "layoutPages": "Eén scène per pagina",
+      "layoutCollage": "2×2-raster",
+      "layoutStrip": "Verticale strook",
+      "pageFormat": "Paginaformaat",
+      "includeScenes": "Op te nemen scènes",
+      "selectAll": "Alles",
+      "selectNone": "Geen",
+      "noImage": "Geen afbeelding gekoppeld",
+      "generateStoryPdf": "Verhaal-pdf genereren",
+      "editor": {
+        "title": "Beeldindeling",
+        "hint": "Verplaats en schaal de panelen direct op de pagina. Elke foto blijft een zelfstandig element.",
+        "initialLayout": "Beginopstelling:",
+        "arrGrid": "Raster",
+        "arrVertical": "Verticaal",
+        "arrHorizontal": "Horizontaal",
+        "panelAlt": "Paneel {{n}}",
+        "resizePanel": "Paneel schalen",
+        "empty": "Voeg foto’s toe om de pagina samen te stellen.",
+        "shape": "Vorm",
+        "zoom": "Beeldzoom",
+        "cropX": "Uitsnede ↔",
+        "cropY": "Uitsnede ↕",
+        "resetPanel": "Paneel herstellen",
+        "fmtA4Portrait": "A4 · Staand",
+        "fmtA4Landscape": "A4 · Liggend",
+        "fmtSquare": "Vierkant",
+        "fmtComicPortrait": "Strip · Staand",
+        "fmtComicLandscape": "Strip · Liggend",
+        "shapeRect": "Rechthoek",
+        "shapeDiagRight": "Diagonaal ↘",
+        "shapeDiagLeft": "Diagonaal ↙",
+        "shapeTrapezoid": "Trapezium",
+        "shapeDiamond": "Ruit"
+      }
     },
     "archive": {
       "kicker": "GRADV · HOOFDARCHIEF",
@@ -1528,7 +1577,8 @@
     "modified": "gewijzigd",
     "selectKey": "Selecteer links een sleutel.",
     "confirmPublish": "{{count}} i18n-wijzigingen publiceren?\nCommit + push naar dv-site main.",
-    "published": "Gepubliceerd: {{sha}} ({{langs}})"
+    "published": "Gepubliceerd: {{sha}} ({{langs}})",
+    "searchMode": "Zoekmodus"
   },
   "console": {
     "title": "Probeer Lele",
@@ -1591,7 +1641,11 @@
     "tell": "Vertel me een verhaal",
     "yourStory": "Jouw verhaal",
     "standardTab": "✨ Standaard",
-    "advancedTab": "🎙️ Geavanceerd"
+    "advancedTab": "🎙️ Geavanceerd",
+    "agent": "Agent",
+    "sendAudio": "Audio verzenden",
+    "discardRecording": "Opname weggooien",
+    "emptyAudio": "Leeg audiobestand"
   },
   "storyTrialAdvanced": {
     "heading": "Audio- en verhalenmaker",
@@ -1648,6 +1702,24 @@
   "games": {
     "title": "Spellen",
     "selectGame": "Selecteer spel",
-    "challengeFriend": "Daag iemand online uit"
+    "challengeFriend": "Daag iemand online uit",
+    "eyebrow": "ARCADE · RETRO GAMING",
+    "subtitle": "Een kleine verzameling spellen. We beginnen met SnÆlfa.",
+    "playHint": "Veeg of gebruik de pijltjestoetsen om te spelen.",
+    "player1": "SPELER 1",
+    "snaelfaFrameTitle": "SnÆlfa — retro slangenspel",
+    "battleship": "Zeeslag",
+    "bnInProgress": "Spel bezig.",
+    "bnChoose": "Kies hoe je wilt spelen.",
+    "badgeChooseMode": "KIES MODUS",
+    "badge1Player": "1 SPELER",
+    "badge2Players": "2 SPELERS",
+    "bnModesAria": "Zeeslag-modi",
+    "vsComputer": "Tegen de computer",
+    "singleGame": "Solospel",
+    "twoPlayers": "Twee spelers",
+    "changeMode": "Modus wijzigen",
+    "bnComputerFrame": "Zeeslag tegen de computer",
+    "bnMultiplayerFrame": "Zeeslag multiplayer"
   }
 }

@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const GAMES = [
-  { id: 'snelfa', label: '🐍 SnÆlfa' },
-  { id: 'bn2', label: '⚓ Battaglia Navale' },
-]
-
 export default function Games() {
   const { t } = useTranslation()
+  const games = [
+    { id: 'snelfa', label: '🐍 SnÆlfa' },
+    { id: 'bn2', label: '⚓ ' + t('games.battleship') },
+  ]
   const [activeGame, setActiveGame] = useState('snelfa')
   const [bnMode, setBnMode] = useState(null)
 
@@ -15,16 +14,16 @@ export default function Games() {
     <main className="games-page">
       <header className="games-header">
         <div>
-          <p className="games-eyebrow">ARCADE · RETRO GAMING</p>
+          <p className="games-eyebrow">{t('games.eyebrow')}</p>
           <h1>{t('games.title', 'Games')}</h1>
           <p className="games-subtitle">
-            A little collection of games. Starting with SnÆlfa.
+            {t('games.subtitle')}
           </p>
         </div>
       </header>
 
-      <nav className="games-tabs" aria-label={t('games.selectGame', 'Seleziona gioco')}>
-        {GAMES.map((game) => (
+      <nav className="games-tabs" aria-label={t('games.selectGame')}>
+        {games.map((game) => (
           <button
             key={game.id}
             type="button"
@@ -42,16 +41,16 @@ export default function Games() {
           <div className="games-card-header">
             <div>
               <h2 id="snaelfa-title">SnÆlfa 🐍 🐕 🐍 </h2>
-              <p>Swipe or use the arrow keys to play.</p>
+              <p>{t('games.playHint')}</p>
             </div>
-            <span className="games-badge">PLAYER 1</span>
+            <span className="games-badge">{t('games.player1')}</span>
           </div>
 
           <div className="games-frame-wrap">
             <iframe
               className="games-frame"
               src="/games/snelfa.html"
-              title="SnÆlfa — retro snake game"
+              title={t('games.snaelfaFrameTitle')}
               loading="eager"
               allow="autoplay"
             />
@@ -63,38 +62,38 @@ export default function Games() {
         <section className="games-card" aria-labelledby="bn2-title">
           <div className="games-card-header">
             <div>
-              <h2 id="bn2-title">⚓ Battaglia Navale</h2>
-              <p>{bnMode ? 'Partita in corso.' : 'Scegli come vuoi giocare.'}</p>
+              <h2 id="bn2-title">⚓ {t('games.battleship')}</h2>
+              <p>{bnMode ? t('games.bnInProgress') : t('games.bnChoose')}</p>
             </div>
             <span className="games-badge games-badge-gold">
-              {bnMode === 'computer' ? '1 PLAYER' : bnMode === 'multiplayer' ? '2 PLAYERS' : 'SCEGLI MODALITÀ'}
+              {bnMode === 'computer' ? t('games.badge1Player') : bnMode === 'multiplayer' ? t('games.badge2Players') : t('games.badgeChooseMode')}
             </span>
           </div>
 
           {!bnMode ? (
-            <div className="bn-mode-choices" role="group" aria-label="Modalità Battaglia Navale">
+            <div className="bn-mode-choices" role="group" aria-label={t('games.bnModesAria')}>
               <button type="button" className="bn-mode-button" onClick={() => setBnMode('computer')}>
-                <strong>🎯 Contro il computer</strong>
-                <span>Partita singola</span>
+                <strong>🎯 {t('games.vsComputer')}</strong>
+                <span>{t('games.singleGame')}</span>
               </button>
               <button type="button" className="bn-mode-button" onClick={() => setBnMode('multiplayer')}>
-                <strong>⚓ Due giocatori</strong>
-                <span>{t('games.challengeFriend', 'Sfida un’altra persona online')}</span>
+                <strong>⚓ {t('games.twoPlayers')}</strong>
+                <span>{t('games.challengeFriend')}</span>
               </button>
             </div>
           ) : (
             <>
               <div className="bn-mode-toolbar">
                 <button type="button" className="bn-mode-back" onClick={() => setBnMode(null)}>
-                  ← Cambia modalità
+                  ← {t('games.changeMode')}
                 </button>
-                <span>{bnMode === 'computer' ? 'Contro il computer' : 'Due giocatori'}</span>
+                <span>{bnMode === 'computer' ? t('games.vsComputer') : t('games.twoPlayers')}</span>
               </div>
               <div className="games-frame-wrap games-frame-wrap-ocean">
                 <iframe
                   className="games-frame games-frame-ocean"
                   src={bnMode === 'computer' ? '/games/bn.html' : 'https://bn2.danielevillanova.com/'}
-                  title={bnMode === 'computer' ? 'Battaglia Navale contro il computer' : 'Battaglia Navale multiplayer'}
+                  title={bnMode === 'computer' ? t('games.bnComputerFrame') : t('games.bnMultiplayerFrame')}
                   loading="eager"
                   allow="autoplay"
                 />

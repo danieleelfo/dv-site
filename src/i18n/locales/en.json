@@ -34,7 +34,8 @@
     "console": "Console",
     "expertise": "Expertise",
     "trial": "Trial",
-    "storiesTrial": "Stories Trial"
+    "storiesTrial": "Stories Trial",
+    "test8": "Test8"
   },
   "home": {
     "humans": {
@@ -88,7 +89,8 @@
         "about": "CV & About",
         "projects": "Data Projects"
       }
-    }
+    },
+    "systemAria": "Human, AI and Data system"
   },
   "hero": {
     "label": "Data Architect · BI · AI Systems",
@@ -132,7 +134,8 @@
     "title": "Recent Projects",
     "viewAll": "View all projects",
     "portfolioLabel": "Portfolio",
-    "portfolioTitle": "Projects"
+    "portfolioTitle": "Projects",
+    "liveDemo": "Live demo →"
   },
   "projectsData": {
     "leles": {
@@ -400,7 +403,10 @@
       "stopped": "⛔ Sequence stopped at scene {{n}}/{{total}}; images already ready stay visible.",
       "allDone": "✅ All {{count}} illustrations are ready.",
       "stageError": "Error in {{stage}}: {{message}}"
-    }
+    },
+    "unifiedMemoryTitle": "GraDV unified memory (model server: RAM + Metal GPU), same as the GraDV box in the System panel",
+    "comicPanelsAria": "Comic panels per image",
+    "downloadAudio": "Download audio"
   },
   "qdb": {
     "loginSub": "Read-only browser for the PostgreSQL databases (Leles, Emergence). No writes possible.",
@@ -716,7 +722,11 @@
     "response": "Leles response",
     "worldId": "World ID",
     "judgeModel": "Judge model",
-    "targetRole": "Target role"
+    "targetRole": "Target role",
+    "worldNameLabel": "Name (no spaces)",
+    "worldNamePlaceholder": "e.g. refund_war",
+    "worldDescLabel": "Scenario description",
+    "worldDescPlaceholder": "An agent wants to ask for a refund..."
   },
   "git": {
     "sessionMissing": "Google session missing or expired.",
@@ -1139,7 +1149,46 @@
       "loadingStory": "Opening the story…",
       "scenes": "scenes",
       "version": "Image version",
-      "pdfMode": "PDF content"
+      "pdfMode": "PDF content",
+      "modeComic": "Comic",
+      "modeNarrative": "Illustrated narrative",
+      "modeBoth": "Both",
+      "pdfLayout": "Layout",
+      "layoutPages": "One scene per page",
+      "layoutCollage": "2×2 grid",
+      "layoutStrip": "Vertical strip",
+      "pageFormat": "Page format",
+      "includeScenes": "Scenes to include",
+      "selectAll": "All",
+      "selectNone": "None",
+      "noImage": "No image attached",
+      "generateStoryPdf": "Generate story PDF",
+      "editor": {
+        "title": "Image layout",
+        "hint": "Move and resize the panels directly on the page. Each photo stays an independent element.",
+        "initialLayout": "Initial arrangement:",
+        "arrGrid": "Grid",
+        "arrVertical": "Vertical",
+        "arrHorizontal": "Horizontal",
+        "panelAlt": "Panel {{n}}",
+        "resizePanel": "Resize panel",
+        "empty": "Add some photos to start composing the page.",
+        "shape": "Shape",
+        "zoom": "Image zoom",
+        "cropX": "Framing ↔",
+        "cropY": "Framing ↕",
+        "resetPanel": "Reset panel",
+        "fmtA4Portrait": "A4 · Portrait",
+        "fmtA4Landscape": "A4 · Landscape",
+        "fmtSquare": "Square",
+        "fmtComicPortrait": "Comic · Portrait",
+        "fmtComicLandscape": "Comic · Landscape",
+        "shapeRect": "Rectangle",
+        "shapeDiagRight": "Diagonal ↘",
+        "shapeDiagLeft": "Diagonal ↙",
+        "shapeTrapezoid": "Trapezoid",
+        "shapeDiamond": "Diamond"
+      }
     },
     "archive": {
       "kicker": "GRADV · MAIN ARCHIVE",
@@ -1528,7 +1577,8 @@
     "modified": "modified",
     "selectKey": "Select a key on the left.",
     "confirmPublish": "Publish {{count}} i18n change(s)?\nCommit + push to dv-site main.",
-    "published": "Published: {{sha}} ({{langs}})"
+    "published": "Published: {{sha}} ({{langs}})",
+    "searchMode": "Search mode"
   },
   "console": {
     "title": "Try Lele",
@@ -1591,7 +1641,11 @@
     "tell": "Tell me a story",
     "yourStory": "Your story",
     "standardTab": "✨ Standard",
-    "advancedTab": "🎙️ Advanced"
+    "advancedTab": "🎙️ Advanced",
+    "agent": "Agent",
+    "sendAudio": "Send audio",
+    "discardRecording": "Discard recording",
+    "emptyAudio": "Empty audio file"
   },
   "storyTrialAdvanced": {
     "heading": "Audio & Story Generator",
@@ -1648,6 +1702,24 @@
   "games": {
     "title": "Games",
     "selectGame": "Select game",
-    "challengeFriend": "Challenge another person online"
+    "challengeFriend": "Challenge another person online",
+    "eyebrow": "ARCADE · RETRO GAMING",
+    "subtitle": "A little collection of games. Starting with SnÆlfa.",
+    "playHint": "Swipe or use the arrow keys to play.",
+    "player1": "PLAYER 1",
+    "snaelfaFrameTitle": "SnÆlfa — retro snake game",
+    "battleship": "Battleship",
+    "bnInProgress": "Game in progress.",
+    "bnChoose": "Choose how you want to play.",
+    "badgeChooseMode": "CHOOSE MODE",
+    "badge1Player": "1 PLAYER",
+    "badge2Players": "2 PLAYERS",
+    "bnModesAria": "Battleship modes",
+    "vsComputer": "Against the computer",
+    "singleGame": "Single game",
+    "twoPlayers": "Two players",
+    "changeMode": "Change mode",
+    "bnComputerFrame": "Battleship against the computer",
+    "bnMultiplayerFrame": "Battleship multiplayer"
   }
 }

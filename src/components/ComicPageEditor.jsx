@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 const FORMATS = {
-  "a4-portrait": { label: "A4 · Portrait", ratio: 210 / 297 },
-  "a4-landscape": { label: "A4 · Landscape", ratio: 297 / 210 },
-  square: { label: "Quadrato", ratio: 1 },
-  "comic-portrait": { label: "Comic · Verticale", ratio: 2 / 3 },
-  "comic-landscape": { label: "Comic · Orizzontale", ratio: 3 / 2 },
+  "a4-portrait": { key: "fmtA4Portrait", ratio: 210 / 297 },
+  "a4-landscape": { key: "fmtA4Landscape", ratio: 297 / 210 },
+  square: { key: "fmtSquare", ratio: 1 },
+  "comic-portrait": { key: "fmtComicPortrait", ratio: 2 / 3 },
+  "comic-landscape": { key: "fmtComicLandscape", ratio: 3 / 2 },
 };
-const SHAPES = [["rect","Rettangolo"],["diagonal-right","Diagonale ↘"],["diagonal-left","Diagonale ↙"],["trapezoid","Trapezio"],["diamond","Rombo"]];
+const SHAPES = [["rect","shapeRect"],["diagonal-right","shapeDiagRight"],["diagonal-left","shapeDiagLeft"],["trapezoid","shapeTrapezoid"],["diamond","shapeDiamond"]];
 export function defaultGeometry(index,count){
   const cols=count<=1?1:2, rows=Math.ceil(count/cols), gap=.018;
   const w=(1-gap*(cols+1))/cols, h=(1-gap*(rows+1))/rows;
@@ -21,6 +22,8 @@ function shapeStyle(shape){
   return {};
 }
 export default function ComicPageEditor({panels,onPanelsChange,pageFormat,onPageFormatChange,activeId,onActiveIdChange}){
+  const {t}=useTranslation();
+  const tx=k=>t("img.comics.editor."+k);
   const dragStopRef=useRef(null);
   // Se il componente sparisce durante un trascinamento, rimuovo i listener sulla finestra.
   useEffect(()=>()=>{dragStopRef.current?.();},[]);
@@ -52,30 +55,30 @@ export default function ComicPageEditor({panels,onPanelsChange,pageFormat,onPage
   }
   const active=panels.find(p=>p.id===activeId)||panels[0]||null;
   return <section className="fb-panel fb-page-editor">
-    <div className="fb-editor-heading"><div><h2>Image Layout</h2><p className="fb-hint">Sposta e ridimensiona le vignette direttamente sulla pagina. Ogni foto resta un elemento indipendente.</p></div>
-      <label className="fb-format-control">Formato pagina<select className="fb-input" value={pageFormat} onChange={e=>onPageFormatChange(e.target.value)}>{Object.entries(FORMATS).map(([v,f])=><option key={v} value={v}>{f.label}</option>)}</select></label>
+    <div className="fb-editor-heading"><div><h2>{tx("title")}</h2><p className="fb-hint">{tx("hint")}</p></div>
+      <label className="fb-format-control">{t("img.comics.pageFormat")}<select className="fb-input" value={pageFormat} onChange={e=>onPageFormatChange(e.target.value)}>{Object.entries(FORMATS).map(([v,f])=><option key={v} value={v}>{tx(f.key)}</option>)}</select></label>
     </div>
-    <div className="fb-arrange-actions"><span>Disposizione iniziale:</span>
-      <button type="button" className="fb-btn fb-mini" disabled={!panels.length} onClick={()=>autoArrange("grid")}>Griglia</button>
-      <button type="button" className="fb-btn fb-mini" disabled={!panels.length} onClick={()=>autoArrange("vertical")}>Verticale</button>
-      <button type="button" className="fb-btn fb-mini" disabled={!panels.length} onClick={()=>autoArrange("horizontal")}>Orizzontale</button>
+    <div className="fb-arrange-actions"><span>{tx("initialLayout")}</span>
+      <button type="button" className="fb-btn fb-mini" disabled={!panels.length} onClick={()=>autoArrange("grid")}>{tx("arrGrid")}</button>
+      <button type="button" className="fb-btn fb-mini" disabled={!panels.length} onClick={()=>autoArrange("vertical")}>{tx("arrVertical")}</button>
+      <button type="button" className="fb-btn fb-mini" disabled={!panels.length} onClick={()=>autoArrange("horizontal")}>{tx("arrHorizontal")}</button>
     </div>
     <div className="fb-page-stage"><div ref={pageRef} className="fb-page-canvas" style={{aspectRatio:String(format.ratio)}}>
       {panels.map((p,i)=>{const g=geometries[i],selected=p.id===active?.id;return <div key={p.id} className={"fb-page-panel"+(selected?" is-selected":"")}
         style={{left:g.x*100+"%",top:g.y*100+"%",width:g.w*100+"%",height:g.h*100+"%",...shapeStyle(p.shape)}}
         onPointerDown={e=>drag(e,p,i)} onClick={()=>onActiveIdChange(p.id)}>
-        <img src={p.preview} alt={"Vignetta "+(i+1)} draggable={false} style={{objectPosition:((p.crop?.x??.5)*100)+"% "+((p.crop?.y??.5)*100)+"%",transform:"scale("+(p.crop?.zoom||1)+")"}}/>
+        <img src={p.preview} alt={t("img.comics.editor.panelAlt",{n:i+1})} draggable={false} style={{objectPosition:((p.crop?.x??.5)*100)+"% "+((p.crop?.y??.5)*100)+"%",transform:"scale("+(p.crop?.zoom||1)+")"}}/>
         <span className="fb-page-panel-number">{i+1}</span>
-        {selected&&<button type="button" className="fb-page-resize" aria-label="Ridimensiona vignetta" onPointerDown={e=>drag(e,p,i,true)}>↘</button>}
+        {selected&&<button type="button" className="fb-page-resize" aria-label={tx("resizePanel")} onPointerDown={e=>drag(e,p,i,true)}>↘</button>}
       </div>;})}
-      {!panels.length&&<p className="fb-page-empty">Aggiungi delle foto per iniziare a comporre la pagina.</p>}
+      {!panels.length&&<p className="fb-page-empty">{tx("empty")}</p>}
     </div></div>
-    {active&&<div className="fb-page-tools"><b>Vignetta {panels.findIndex(p=>p.id===active.id)+1}</b>
-      <label>Forma<select className="fb-input" value={active.shape==="diagonal"?"diagonal-right":(active.shape||"rect")} onChange={e=>patchPanel(active.id,{shape:e.target.value})}>{SHAPES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
-      <label>Zoom immagine · {Number(active.crop?.zoom||1).toFixed(2)}×<input type="range" min="1" max="2.5" step=".05" value={active.crop?.zoom||1} onChange={e=>patchPanel(active.id,{crop:{...cropOf(active),zoom:Number(e.target.value)}})}/></label>
-      <label>Inquadratura ↔ · {Math.round(cropOf(active).x*100)}%<input type="range" min="0" max="1" step=".01" value={cropOf(active).x} onChange={e=>patchPanel(active.id,{crop:{...cropOf(active),x:Number(e.target.value)}})}/></label>
-      <label>Inquadratura ↕ · {Math.round(cropOf(active).y*100)}%<input type="range" min="0" max="1" step=".01" value={cropOf(active).y} onChange={e=>patchPanel(active.id,{crop:{...cropOf(active),y:Number(e.target.value)}})}/></label>
-      <button type="button" className="fb-btn fb-mini" onClick={()=>patchPanel(active.id,{geometry:null,shape:"rect",crop:{x:.5,y:.5,zoom:1}})}>Reset vignetta</button>
+    {active&&<div className="fb-page-tools"><b>{t("img.comics.editor.panelAlt",{n:panels.findIndex(p=>p.id===active.id)+1})}</b>
+      <label>{tx("shape")}<select className="fb-input" value={active.shape==="diagonal"?"diagonal-right":(active.shape||"rect")} onChange={e=>patchPanel(active.id,{shape:e.target.value})}>{SHAPES.map(([v,l])=><option key={v} value={v}>{tx(l)}</option>)}</select></label>
+      <label>{tx("zoom")} · {Number(active.crop?.zoom||1).toFixed(2)}×<input type="range" min="1" max="2.5" step=".05" value={active.crop?.zoom||1} onChange={e=>patchPanel(active.id,{crop:{...cropOf(active),zoom:Number(e.target.value)}})}/></label>
+      <label>{tx("cropX")} · {Math.round(cropOf(active).x*100)}%<input type="range" min="0" max="1" step=".01" value={cropOf(active).x} onChange={e=>patchPanel(active.id,{crop:{...cropOf(active),x:Number(e.target.value)}})}/></label>
+      <label>{tx("cropY")} · {Math.round(cropOf(active).y*100)}%<input type="range" min="0" max="1" step=".01" value={cropOf(active).y} onChange={e=>patchPanel(active.id,{crop:{...cropOf(active),y:Number(e.target.value)}})}/></label>
+      <button type="button" className="fb-btn fb-mini" onClick={()=>patchPanel(active.id,{geometry:null,shape:"rect",crop:{x:.5,y:.5,zoom:1}})}>{tx("resetPanel")}</button>
     </div>}
     <style>{`
       .fb-page-editor{display:grid;gap:.8rem}.fb-editor-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap}.fb-editor-heading h2{margin-bottom:.3rem}

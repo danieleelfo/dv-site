@@ -34,7 +34,8 @@
     "console": "Consola",
     "expertise": "Experiencia",
     "trial": "Prueba",
-    "storiesTrial": "Stories Trial"
+    "storiesTrial": "Stories Trial",
+    "test8": "Test8"
   },
   "home": {
     "humans": {
@@ -88,7 +89,8 @@
         "about": "CV & About",
         "projects": "Data Projects"
       }
-    }
+    },
+    "systemAria": "Sistema de personas, IA y datos"
   },
   "hero": {
     "label": "Data Architect · BI · AI Systems",
@@ -97,7 +99,7 @@
     "contact": "Contacto"
   },
   "about": {
-    "label": "About",
+    "label": "Sobre mí",
     "title": "Sobre mí",
     "text": "Consultor de IT senior con más de 25 años de experiencia en arquitectura de datos e inteligencia de negocio. Trabajo en plataformas de datos empresariales y en los últimos tiempos he orientado mi curiosidad técnica hacia la IA aplicada: sistemas locales, arquitecturas multi-agente con memoria persistente, automatizaciones que orquestan modelos y datos sin depender de infraestructuras cloud de terceros. Hablo español, inglés, italiano, francés, catalán e neerlandés."
   },
@@ -128,11 +130,12 @@
     ]
   },
   "projects": {
-    "label": "Selected Projects",
+    "label": "Proyectos seleccionados",
     "title": "Proyectos recientes",
     "viewAll": "Ver todos los proyectos",
     "portfolioLabel": "Portfolio",
-    "portfolioTitle": "Proyectos"
+    "portfolioTitle": "Proyectos",
+    "liveDemo": "Demo en vivo →"
   },
   "projectsData": {
     "leles": {
@@ -144,16 +147,16 @@
       "summary": "Sistema multi-agente experimental para explorar comportamientos emergentes entre agentes de IA cooperantes."
     },
     "stories": {
-      "tag": "Stories",
+      "tag": "Historias",
       "summary": "¿No sabes que historia inventar para tu nieto? Laila si. Audio, texto o los 2, incluso cantado. ¿Tienes ganas de una historia para ti? Night Story esta disponible en 8 escenarios."
     },
     "bar-ai": {
-      "tag": "Analytics Demo",
+      "tag": "Demo de analítica",
       "summary": "Demo de analytics con IA para un bar/restaurante con interfaz de bot de Telegram, desde la recogida de datos hasta el insight con recomendaciones de marketing de IA."
     }
   },
   "contact": {
-    "label": "Contact",
+    "label": "Contacto",
     "title": "Hablemos",
     "text": "Para colaboraciones, consultoría o simplemente para intercambiar ideas sobre arquitectura de datos e IA local, escríbeme."
   },
@@ -400,7 +403,10 @@
       "stopped": "⛔ Secuencia detenida en la escena {{n}}/{{total}}; las imágenes ya listas siguen visibles.",
       "allDone": "✅ Las {{count}} ilustraciones están listas.",
       "stageError": "Error en {{stage}}: {{message}}"
-    }
+    },
+    "unifiedMemoryTitle": "Memoria unificada de GraDV (servidor de modelos: RAM + GPU Metal), igual que el cuadro GraDV del panel Sistema",
+    "comicPanelsAria": "Viñetas de cómic por imagen",
+    "downloadAudio": "Descargar audio"
   },
   "qdb": {
     "loginSub": "Navegador de solo lectura de las bases de datos PostgreSQL (Leles, Emergence). No es posible escribir.",
@@ -716,7 +722,11 @@
     "response": "Respuesta de Leles",
     "worldId": "World ID (mundo)",
     "judgeModel": "Judge model (juez)",
-    "targetRole": "Target role (rol)"
+    "targetRole": "Target role (rol)",
+    "worldNameLabel": "Nombre (sin espacios)",
+    "worldNamePlaceholder": "p. ej. refund_war",
+    "worldDescLabel": "Descripción del escenario",
+    "worldDescPlaceholder": "Un agente quiere pedir un reembolso..."
   },
   "git": {
     "sessionMissing": "Falta la sesión de Google o ha caducado.",
@@ -1139,7 +1149,46 @@
       "loadingStory": "Abriendo la historia…",
       "scenes": "escenas",
       "version": "Versión de imágenes",
-      "pdfMode": "Contenido del PDF"
+      "pdfMode": "Contenido del PDF",
+      "modeComic": "Cómic",
+      "modeNarrative": "Narración ilustrada",
+      "modeBoth": "Ambos",
+      "pdfLayout": "Maquetación",
+      "layoutPages": "Una escena por página",
+      "layoutCollage": "Cuadrícula 2×2",
+      "layoutStrip": "Tira vertical",
+      "pageFormat": "Formato de página",
+      "includeScenes": "Escenas a incluir",
+      "selectAll": "Todas",
+      "selectNone": "Ninguna",
+      "noImage": "Ninguna imagen asociada",
+      "generateStoryPdf": "Generar PDF de la historia",
+      "editor": {
+        "title": "Diseño de imágenes",
+        "hint": "Mueve y redimensiona las viñetas directamente en la página. Cada foto sigue siendo un elemento independiente.",
+        "initialLayout": "Disposición inicial:",
+        "arrGrid": "Cuadrícula",
+        "arrVertical": "Vertical",
+        "arrHorizontal": "Horizontal",
+        "panelAlt": "Viñeta {{n}}",
+        "resizePanel": "Redimensionar viñeta",
+        "empty": "Añade fotos para empezar a componer la página.",
+        "shape": "Forma",
+        "zoom": "Zoom de la imagen",
+        "cropX": "Encuadre ↔",
+        "cropY": "Encuadre ↕",
+        "resetPanel": "Restablecer viñeta",
+        "fmtA4Portrait": "A4 · Vertical",
+        "fmtA4Landscape": "A4 · Horizontal",
+        "fmtSquare": "Cuadrado",
+        "fmtComicPortrait": "Cómic · Vertical",
+        "fmtComicLandscape": "Cómic · Horizontal",
+        "shapeRect": "Rectángulo",
+        "shapeDiagRight": "Diagonal ↘",
+        "shapeDiagLeft": "Diagonal ↙",
+        "shapeTrapezoid": "Trapecio",
+        "shapeDiamond": "Rombo"
+      }
     },
     "archive": {
       "kicker": "GRADV · ARCHIVO PRINCIPAL",
@@ -1528,7 +1577,8 @@
     "modified": "modificado",
     "selectKey": "Selecciona una clave a la izquierda.",
     "confirmPublish": "¿Publicar {{count}} cambios de i18n?\nCommit + push a main de dv-site.",
-    "published": "Publicado: {{sha}} ({{langs}})"
+    "published": "Publicado: {{sha}} ({{langs}})",
+    "searchMode": "Modo de búsqueda"
   },
   "console": {
     "title": "Probar Lele",
@@ -1591,7 +1641,11 @@
     "tell": "Cuéntame una historia",
     "yourStory": "Tu historia",
     "standardTab": "✨ Estándar",
-    "advancedTab": "🎙️ Avanzado"
+    "advancedTab": "🎙️ Avanzado",
+    "agent": "Agente",
+    "sendAudio": "Enviar audio",
+    "discardRecording": "Descartar grabación",
+    "emptyAudio": "Archivo de audio vacío"
   },
   "storyTrialAdvanced": {
     "heading": "Generador de audio e historias",
@@ -1648,6 +1702,24 @@
   "games": {
     "title": "Juegos",
     "selectGame": "Selecciona juego",
-    "challengeFriend": "Reta a otra persona en línea"
+    "challengeFriend": "Reta a otra persona en línea",
+    "eyebrow": "ARCADE · RETRO GAMING",
+    "subtitle": "Una pequeña colección de juegos. Empezamos con SnÆlfa.",
+    "playHint": "Desliza o usa las flechas para jugar.",
+    "player1": "JUGADOR 1",
+    "snaelfaFrameTitle": "SnÆlfa — juego retro de la serpiente",
+    "battleship": "Hundir la flota",
+    "bnInProgress": "Partida en curso.",
+    "bnChoose": "Elige cómo quieres jugar.",
+    "badgeChooseMode": "ELIGE MODO",
+    "badge1Player": "1 JUGADOR",
+    "badge2Players": "2 JUGADORES",
+    "bnModesAria": "Modos de Hundir la flota",
+    "vsComputer": "Contra el ordenador",
+    "singleGame": "Partida individual",
+    "twoPlayers": "Dos jugadores",
+    "changeMode": "Cambiar modo",
+    "bnComputerFrame": "Hundir la flota contra el ordenador",
+    "bnMultiplayerFrame": "Hundir la flota multijugador"
   }
 }

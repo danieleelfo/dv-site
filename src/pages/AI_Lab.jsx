@@ -1127,22 +1127,22 @@ export default function EmergenceLab() {
 
             <div style={styles.grid2}>
               <label style={styles.field}>
-                <span style={styles.label}>Nome (senza spazi)</span>
+                <span style={styles.label}>{t('ail.worldNameLabel')}</span>
                 <input
                   value={worldName}
                   onChange={(e) => setWorldName(e.target.value)}
-                  placeholder="es. refund_war"
+                  placeholder={t('ail.worldNamePlaceholder')}
                   style={styles.input}
                 />
               </label>
 
               <label style={styles.field}>
-                <span style={styles.label}>Descrizione scenario</span>
+                <span style={styles.label}>{t('ail.worldDescLabel')}</span>
                 <textarea
                   value={worldDesc}
                   onChange={(e) => setWorldDesc(e.target.value)}
                   rows={3}
-                  placeholder="Un agente vuole chiedere un rimborso..."
+                  placeholder={t('ail.worldDescPlaceholder')}
                   style={{ ...styles.input, minHeight: 80, resize: 'vertical' }}
                 />
               </label>

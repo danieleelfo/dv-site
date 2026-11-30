@@ -49,7 +49,7 @@ export default function Projects() {
                 <h3 style={styles.title}>{projectNames[slug]}</h3>
                 <p style={styles.tag}>{t(`projectsData.${slug}.tag`)}</p>
                 <p style={styles.text}>{t(`projectsData.${slug}.summary`)}</p>
-                {external && <p style={styles.cta}>Live demo →</p>}
+                {external && <p style={styles.cta}>{t('projects.liveDemo')}</p>}
               </article>
             )
 

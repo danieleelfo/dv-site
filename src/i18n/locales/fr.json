@@ -34,7 +34,8 @@
     "console": "Console",
     "expertise": "Expertise",
     "trial": "Essai",
-    "storiesTrial": "Stories Trial"
+    "storiesTrial": "Stories Trial",
+    "test8": "Test8"
   },
   "home": {
     "humans": {
@@ -88,7 +89,8 @@
         "about": "CV & About",
         "projects": "Data Projects"
       }
-    }
+    },
+    "systemAria": "Système humains, IA et données"
   },
   "hero": {
     "label": "Data Architect · BI · AI Systems",
@@ -132,7 +134,8 @@
     "title": "Projets récents",
     "viewAll": "Voir tous les projets",
     "portfolioLabel": "Portfolio",
-    "portfolioTitle": "Projets"
+    "portfolioTitle": "Projets",
+    "liveDemo": "Démo en direct →"
   },
   "projectsData": {
     "leles": {
@@ -144,11 +147,11 @@
       "summary": "Système multi-agents expérimental pour explorer les comportements émergents entre agents IA coopératifs."
     },
     "stories": {
-      "tag": "Stories",
+      "tag": "Histoires",
       "summary": "Vous ne savez pas quelle histoire inventer pour votre petit-fils? Laila oui. Audio, texte ou les 2, même chanté. Envie d'une histoire pour vous? Night Story est disponible en 8 scénarios."
     },
     "bar-ai": {
-      "tag": "Analytics Demo",
+      "tag": "Démo analytique",
       "summary": "Démo d'analytics basée sur l'IA pour bar/restaurant avec interface bot Telegram, de la collecte de données à l'insight avec recommandations marketing IA."
     }
   },
@@ -400,7 +403,10 @@
       "stopped": "⛔ Séquence arrêtée à la scène {{n}}/{{total}} ; les images déjà prêtes restent visibles.",
       "allDone": "✅ Les {{count}} illustrations sont prêtes.",
       "stageError": "Erreur dans {{stage}} : {{message}}"
-    }
+    },
+    "unifiedMemoryTitle": "Mémoire unifiée GraDV (serveur de modèles : RAM + GPU Metal), comme la case GraDV du panneau Système",
+    "comicPanelsAria": "Cases de bande dessinée par image",
+    "downloadAudio": "Télécharger l’audio"
   },
   "qdb": {
     "loginSub": "Navigateur en lecture seule des bases PostgreSQL (Leles, Emergence). Aucune écriture possible.",
@@ -716,7 +722,11 @@
     "response": "Réponse de Leles",
     "worldId": "World ID (monde)",
     "judgeModel": "Judge model (juge)",
-    "targetRole": "Target role (rôle)"
+    "targetRole": "Target role (rôle)",
+    "worldNameLabel": "Nom (sans espaces)",
+    "worldNamePlaceholder": "ex. refund_war",
+    "worldDescLabel": "Description du scénario",
+    "worldDescPlaceholder": "Un agent veut demander un remboursement..."
   },
   "git": {
     "sessionMissing": "Session Google absente ou expirée.",
@@ -1139,7 +1149,46 @@
       "loadingStory": "Ouverture de l'histoire…",
       "scenes": "scènes",
       "version": "Version des images",
-      "pdfMode": "Contenu du PDF"
+      "pdfMode": "Contenu du PDF",
+      "modeComic": "Bande dessinée",
+      "modeNarrative": "Récit illustré",
+      "modeBoth": "Les deux",
+      "pdfLayout": "Mise en page",
+      "layoutPages": "Une scène par page",
+      "layoutCollage": "Grille 2×2",
+      "layoutStrip": "Bande verticale",
+      "pageFormat": "Format de page",
+      "includeScenes": "Scènes à inclure",
+      "selectAll": "Toutes",
+      "selectNone": "Aucune",
+      "noImage": "Aucune image associée",
+      "generateStoryPdf": "Générer le PDF de l’histoire",
+      "editor": {
+        "title": "Mise en page des images",
+        "hint": "Déplacez et redimensionnez les vignettes directement sur la page. Chaque photo reste un élément indépendant.",
+        "initialLayout": "Disposition initiale :",
+        "arrGrid": "Grille",
+        "arrVertical": "Vertical",
+        "arrHorizontal": "Horizontal",
+        "panelAlt": "Vignette {{n}}",
+        "resizePanel": "Redimensionner la vignette",
+        "empty": "Ajoutez des photos pour commencer à composer la page.",
+        "shape": "Forme",
+        "zoom": "Zoom de l’image",
+        "cropX": "Cadrage ↔",
+        "cropY": "Cadrage ↕",
+        "resetPanel": "Réinitialiser la vignette",
+        "fmtA4Portrait": "A4 · Portrait",
+        "fmtA4Landscape": "A4 · Paysage",
+        "fmtSquare": "Carré",
+        "fmtComicPortrait": "BD · Portrait",
+        "fmtComicLandscape": "BD · Paysage",
+        "shapeRect": "Rectangle",
+        "shapeDiagRight": "Diagonale ↘",
+        "shapeDiagLeft": "Diagonale ↙",
+        "shapeTrapezoid": "Trapèze",
+        "shapeDiamond": "Losange"
+      }
     },
     "archive": {
       "kicker": "GRADV · ARCHIVE PRINCIPALE",
@@ -1528,7 +1577,8 @@
     "modified": "modifié",
     "selectKey": "Sélectionnez une clé à gauche.",
     "confirmPublish": "Publier {{count}} modification(s) i18n ?\nCommit + push sur main de dv-site.",
-    "published": "Publié : {{sha}} ({{langs}})"
+    "published": "Publié : {{sha}} ({{langs}})",
+    "searchMode": "Mode de recherche"
   },
   "console": {
     "title": "Essayer Lele",
@@ -1591,7 +1641,11 @@
     "tell": "Raconte-moi une histoire",
     "yourStory": "Votre histoire",
     "standardTab": "✨ Standard",
-    "advancedTab": "🎙️ Avancé"
+    "advancedTab": "🎙️ Avancé",
+    "agent": "Agent",
+    "sendAudio": "Envoyer l’audio",
+    "discardRecording": "Supprimer l’enregistrement",
+    "emptyAudio": "Fichier audio vide"
   },
   "storyTrialAdvanced": {
     "heading": "Générateur audio et histoires",
@@ -1648,6 +1702,24 @@
   "games": {
     "title": "Jeux",
     "selectGame": "Sélectionner un jeu",
-    "challengeFriend": "Défie une autre personne en ligne"
+    "challengeFriend": "Défie une autre personne en ligne",
+    "eyebrow": "ARCADE · RETRO GAMING",
+    "subtitle": "Une petite collection de jeux. On commence avec SnÆlfa.",
+    "playHint": "Balayez l’écran ou utilisez les flèches pour jouer.",
+    "player1": "JOUEUR 1",
+    "snaelfaFrameTitle": "SnÆlfa — jeu de serpent rétro",
+    "battleship": "Bataille navale",
+    "bnInProgress": "Partie en cours.",
+    "bnChoose": "Choisissez comment jouer.",
+    "badgeChooseMode": "CHOISIR UN MODE",
+    "badge1Player": "1 JOUEUR",
+    "badge2Players": "2 JOUEURS",
+    "bnModesAria": "Modes de Bataille navale",
+    "vsComputer": "Contre l’ordinateur",
+    "singleGame": "Partie solo",
+    "twoPlayers": "Deux joueurs",
+    "changeMode": "Changer de mode",
+    "bnComputerFrame": "Bataille navale contre l’ordinateur",
+    "bnMultiplayerFrame": "Bataille navale multijoueur"
   }
 }

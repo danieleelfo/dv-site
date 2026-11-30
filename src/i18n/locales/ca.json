@@ -34,7 +34,8 @@
     "console": "Consola",
     "trial": "Prova",
     "expertise": "Experiència",
-    "storiesTrial": "Stories Trial"
+    "storiesTrial": "Stories Trial",
+    "test8": "Test8"
   },
   "home": {
     "humans": {
@@ -88,7 +89,8 @@
         "about": "CV & About",
         "projects": "Data Projects"
       }
-    }
+    },
+    "systemAria": "Sistema de persones, IA i dades"
   },
   "hero": {
     "label": "Data Architect · BI · AI Systems",
@@ -128,11 +130,12 @@
     ]
   },
   "projects": {
-    "label": "Selected Projects",
+    "label": "Projectes seleccionats",
     "title": "Projectes recents",
     "viewAll": "Veure tots els projectes",
     "portfolioLabel": "Portfolio",
-    "portfolioTitle": "Projectes"
+    "portfolioTitle": "Projectes",
+    "liveDemo": "Demo en directe →"
   },
   "projectsData": {
     "leles": {
@@ -144,11 +147,11 @@
       "summary": "Sistema multi-agent experimental per explorar comportaments emergents entre agents d'IA cooperatius."
     },
     "stories": {
-      "tag": "Stories",
+      "tag": "Històries",
       "summary": "No saps quina història inventar per al teu nét? Laila sí. Àudio, text o tots dos, fins i tot cantat. Et ve de gust una història per a tu? Night Story està disponible en 8 escenaris."
     },
     "bar-ai": {
-      "tag": "Analytics Demo",
+      "tag": "Demo d’analítica",
       "summary": "Demo d'analytics basada en IA per a bar/restaurant amb interfície de bot de Telegram, des de la recollida de dades fins a l'insight amb recomanacions de màrqueting d'IA."
     }
   },
@@ -400,7 +403,10 @@
       "stopped": "⛔ Seqüència aturada a l'escena {{n}}/{{total}}; les imatges ja a punt segueixen visibles.",
       "allDone": "✅ Les {{count}} il·lustracions estan a punt.",
       "stageError": "Error a {{stage}}: {{message}}"
-    }
+    },
+    "unifiedMemoryTitle": "Memòria unificada de GraDV (servidor de models: RAM + GPU Metal), com el quadre GraDV del panell Sistema",
+    "comicPanelsAria": "Vinyetes de còmic per imatge",
+    "downloadAudio": "Descarrega l’àudio"
   },
   "qdb": {
     "loginSub": "Navegador de només lectura de les bases PostgreSQL (Leles, Emergence). No és possible escriure.",
@@ -716,7 +722,11 @@
     "response": "Resposta de Leles",
     "worldId": "World ID (mon)",
     "judgeModel": "Judge model (jutge)",
-    "targetRole": "Target role (rol)"
+    "targetRole": "Target role (rol)",
+    "worldNameLabel": "Nom (sense espais)",
+    "worldNamePlaceholder": "p. ex. refund_war",
+    "worldDescLabel": "Descripció de l’escenari",
+    "worldDescPlaceholder": "Un agent vol demanar un reemborsament..."
   },
   "git": {
     "sessionMissing": "Falta la sessió de Google o ha caducat.",
@@ -1139,7 +1149,46 @@
       "loadingStory": "Obrint la història…",
       "scenes": "escenes",
       "version": "Versió d'imatges",
-      "pdfMode": "Contingut del PDF"
+      "pdfMode": "Contingut del PDF",
+      "modeComic": "Còmic",
+      "modeNarrative": "Narració il·lustrada",
+      "modeBoth": "Tots dos",
+      "pdfLayout": "Maquetació",
+      "layoutPages": "Una escena per pàgina",
+      "layoutCollage": "Quadrícula 2×2",
+      "layoutStrip": "Tira vertical",
+      "pageFormat": "Format de pàgina",
+      "includeScenes": "Escenes a incloure",
+      "selectAll": "Totes",
+      "selectNone": "Cap",
+      "noImage": "Cap imatge associada",
+      "generateStoryPdf": "Genera el PDF de la història",
+      "editor": {
+        "title": "Disseny d’imatges",
+        "hint": "Mou i redimensiona les vinyetes directament a la pàgina. Cada foto continua sent un element independent.",
+        "initialLayout": "Disposició inicial:",
+        "arrGrid": "Quadrícula",
+        "arrVertical": "Vertical",
+        "arrHorizontal": "Horitzontal",
+        "panelAlt": "Vinyeta {{n}}",
+        "resizePanel": "Redimensiona la vinyeta",
+        "empty": "Afegeix fotos per començar a compondre la pàgina.",
+        "shape": "Forma",
+        "zoom": "Zoom de la imatge",
+        "cropX": "Enquadrament ↔",
+        "cropY": "Enquadrament ↕",
+        "resetPanel": "Restableix la vinyeta",
+        "fmtA4Portrait": "A4 · Vertical",
+        "fmtA4Landscape": "A4 · Horitzontal",
+        "fmtSquare": "Quadrat",
+        "fmtComicPortrait": "Còmic · Vertical",
+        "fmtComicLandscape": "Còmic · Horitzontal",
+        "shapeRect": "Rectangle",
+        "shapeDiagRight": "Diagonal ↘",
+        "shapeDiagLeft": "Diagonal ↙",
+        "shapeTrapezoid": "Trapezi",
+        "shapeDiamond": "Rombe"
+      }
     },
     "archive": {
       "kicker": "GRADV · ARXIU PRINCIPAL",
@@ -1528,7 +1577,8 @@
     "modified": "modificat",
     "selectKey": "Selecciona una clau a l'esquerra.",
     "confirmPublish": "Vols publicar {{count}} canvis d'i18n?\nCommit + push a main de dv-site.",
-    "published": "Publicat: {{sha}} ({{langs}})"
+    "published": "Publicat: {{sha}} ({{langs}})",
+    "searchMode": "Mode de cerca"
   },
   "console": {
     "title": "Prova Lele",
@@ -1591,7 +1641,11 @@
     "tell": "Explica'm una història",
     "yourStory": "La teva història",
     "standardTab": "✨ Estàndard",
-    "advancedTab": "🎙️ Avançat"
+    "advancedTab": "🎙️ Avançat",
+    "agent": "Agent",
+    "sendAudio": "Envia l’àudio",
+    "discardRecording": "Descarta l’enregistrament",
+    "emptyAudio": "Fitxer d’àudio buit"
   },
   "storyTrialAdvanced": {
     "heading": "Generador d’àudio i històries",
@@ -1648,6 +1702,24 @@
   "games": {
     "title": "Jocs",
     "selectGame": "Selecciona joc",
-    "challengeFriend": "Repta una altra persona en línia"
+    "challengeFriend": "Repta una altra persona en línia",
+    "eyebrow": "ARCADE · RETRO GAMING",
+    "subtitle": "Una petita col·lecció de jocs. Comencem amb SnÆlfa.",
+    "playHint": "Llisca o fes servir les fletxes per jugar.",
+    "player1": "JUGADOR 1",
+    "snaelfaFrameTitle": "SnÆlfa — joc retro de la serp",
+    "battleship": "Enfonsar la flota",
+    "bnInProgress": "Partida en curs.",
+    "bnChoose": "Tria com vols jugar.",
+    "badgeChooseMode": "TRIA MODALITAT",
+    "badge1Player": "1 JUGADOR",
+    "badge2Players": "2 JUGADORS",
+    "bnModesAria": "Modalitats d’Enfonsar la flota",
+    "vsComputer": "Contra l’ordinador",
+    "singleGame": "Partida individual",
+    "twoPlayers": "Dos jugadors",
+    "changeMode": "Canviar de modalitat",
+    "bnComputerFrame": "Enfonsar la flota contra l’ordinador",
+    "bnMultiplayerFrame": "Enfonsar la flota multijugador"
   }
 }
