@@ -317,6 +317,7 @@ export default function LeleAdmin() {
   const [gsiReady, setGsiReady] = useState(false)
 
   const [prompt, setPrompt] = useState('')
+  const [wantsChatAudio, setWantsChatAudio] = useState(false)
   const [superMode, setSuperMode] = useState(false)
   const [useSuperMemory, setUseSuperMemory] = useState(() => {
     try {
@@ -754,7 +755,23 @@ export default function LeleAdmin() {
       const superOptions = isSuperRequest
         ? { use_memory: useSuperMemory, temperature: Number(superTemperature) }
         : null
-      outcome = { text: await callAdmin(idToken, cmd, 310000, superOptions) }
+      if (wantsChatAudio) {
+        resetAudioReply()
+        const data = await adminJson(idToken, '/api/admin/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: `audio e testo ${cmd.replace(/^(audio e testo|audio)\\s*/i, '')}`,
+            language: 'en',
+            chat_id: FORCED_ADMIN_CHAT_ID,
+            ...(superOptions || {}),
+          }),
+        })
+        applyAudioReply(data, LELES_AGENT)
+        outcome = { text: audioText(data), audioFile: [data.audio_filename, data.audio_path, data.audio].map(extractFilename).find(Boolean) || null }
+      } else {
+        outcome = { text: await callAdmin(idToken, cmd, 310000, superOptions) }
+      }
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
         logout(err.message)
@@ -1132,7 +1149,6 @@ export default function LeleAdmin() {
       form.append('audio', blob, 'recording.webm')
       if (!isLeles) form.append('agent', audioAgent)
       form.append('language', AUDIO_LANGUAGE)
-      // Test7: pass the TTS preference with the recording; gateway support is handled separately.
       form.append('wants_tts', wantsTts ? 'true' : 'false')
       form.append(
         'chat_id',
@@ -1182,8 +1198,6 @@ export default function LeleAdmin() {
         setRecBlob(blob)
         setRecUrl(URL.createObjectURL(blob))
         stream.getTracks().forEach((track) => track.stop())
-
-        // Invio manuale: lo stop prepara la registrazione ma non la spedisce.
       }
 
       recorder.start()
@@ -1333,7 +1347,7 @@ export default function LeleAdmin() {
         {backdrop}
         <div className="lc-wrap">
           <div className="lc-top">
-            <h1 className="lc-title">Leles Admin Console · Test7</h1>
+            <h1 className="lc-title">Leles Admin Console</h1>
             <div ref={buttonRef} className="lc-gbtn" />
           </div>
           <p className="lc-dim lc-small lc-login-msg">{t('lele.loginReserved')}</p>
@@ -1353,7 +1367,7 @@ export default function LeleAdmin() {
 
       <div className="lc-wrap">
         <div className="lc-top">
-          <h1 className="lc-title">Leles Admin Console · Test7</h1>
+          <h1 className="lc-title">Leles Admin Console</h1>
           <div className="lc-session">
             <span className="lc-ellipsis">{profile?.email || t('lele.account')}</span>
             <button type="button" className="lc-btn lc-btn--sm" onClick={() => logout()}>
@@ -1395,6 +1409,15 @@ export default function LeleAdmin() {
                 >
                   {superMode ? '⚡ ' + t('lele.superOn') : '⚡ ' + t('lele.super')}
                 </button>
+                <label className="lc-check" title="Genera anche una risposta vocale">
+                  <input
+                    type="checkbox"
+                    checked={wantsChatAudio}
+                    disabled={isLoading || imageBusy}
+                    onChange={(e) => setWantsChatAudio(e.target.checked)}
+                  />
+                  🔊 Rispondi anche con audio
+                </label>
                 {superMode && (
                   <div className="lc-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
                     <label className="lc-check" title={t('lele.superMemoryTitle')}>
@@ -1755,7 +1778,7 @@ export default function LeleAdmin() {
                           ? 'is-bad'
                           : '')
                     }
-                    title="Memoria unificata GraDV (model server: RAM + GPU Metal), come il box GraDV del pannello Sistema"
+                    title={t('lele.unifiedMemoryTitle')}
                   >
                     <span className="lc-dot" />
                     {!gradv.data
@@ -1921,7 +1944,7 @@ export default function LeleAdmin() {
                       >
                         {IMG_STEPS.map((s) => <option key={s} value={s}>{s} step</option>)}                      </select>
                       <select
-                        aria-label="Pannelli fumetto per immagine"
+                        aria-label={t('lele.comicPanelsAria')}
                         value={storyStrip}
                         disabled={isRecording || audioBusy || storyImageBusy}
                         onChange={(e) => setStoryStrip(e.target.value)}
@@ -2050,7 +2073,7 @@ export default function LeleAdmin() {
                           className="lc-btn lc-btn--sm"
                           onClick={downloadReplyAudio}
                           disabled={audioDownloading}
-                          title="Download audio"
+                          title={t('lele.downloadAudio')}
                         >
                           {audioDownloading ? '…' : '⬇ OGG'}
                         </button>
