@@ -317,8 +317,8 @@ export default function LeleAdmin() {
   const [gsiReady, setGsiReady] = useState(false)
 
   const [prompt, setPrompt] = useState('')
-  const [wantsChatAudio, setWantsChatAudio] = useState(false)
   const [promptMode, setPromptMode] = useState('chat')
+  const [wantsChatAudio, setWantsChatAudio] = useState(false)
   const [superMode, setSuperMode] = useState(false)
   const [useSuperMemory, setUseSuperMemory] = useState(() => {
     try {
@@ -757,6 +757,7 @@ export default function LeleAdmin() {
         : null
       if (wantsChatAudio) {
         resetAudioReply()
+        setAudioPrompt(cmd)
         const data = await adminJson(idToken, '/api/admin/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -768,7 +769,7 @@ export default function LeleAdmin() {
           }),
         })
         applyAudioReply(data, LELES_AGENT)
-        outcome = { text: audioText(data), audioFile: [data.audio_filename, data.audio_path, data.audio].map(extractFilename).find(Boolean) || null }
+        outcome = { text: audioText(data) }
       } else {
         outcome = { text: await callAdmin(idToken, cmd, 310000, superOptions) }
       }
@@ -794,6 +795,7 @@ export default function LeleAdmin() {
   }
 
   const [audioAgent, setAudioAgent] = useState(AUDIO_AGENTS[0].value)
+  const [audioPrompt, setAudioPrompt] = useState('')
   const [wantsDictation, setWantsDictation] = useState(false)
   const [audioReply, setAudioReply] = useState('')
   const [audioReplyFile, setAudioReplyFile] = useState(null)
@@ -884,7 +886,7 @@ export default function LeleAdmin() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          prompt: String(prompt || '').slice(0, 4000),
+          prompt: String(audioPrompt || '').slice(0, 4000),
           text: String(storyText || '').slice(0, 60000),
           agent,
           audio_filename: String(audioFile || ''),
@@ -1349,7 +1351,7 @@ export default function LeleAdmin() {
                   <input
                     type="checkbox"
                     checked={wantsChatAudio}
-                    disabled={isLoading || imageBusy}
+                    disabled={isLoading || imageBusy || promptMode === 'image'}
                     onChange={(e) => setWantsChatAudio(e.target.checked)}
                   />
                   🔊 Rispondi anche con audio
@@ -1820,6 +1822,85 @@ export default function LeleAdmin() {
                       <input type="checkbox" checked={wantsDictation} disabled={isRecording || audioBusy} onChange={(e) => setWantsDictation(e.target.checked)} />
                       Dettatura
                     </label>
+                  )}
+                  {(audioAgent === 'Story Whisper' || audioAgent === 'Night Story') && (
+                    <div className="lc-check" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }} title={t('lele.story.boxTitle')}>
+                      <label className="lc-check">
+                        <input
+                          type="checkbox"
+                          checked={wantsStoryImage}
+                          disabled={isRecording || audioBusy || storyImageBusy}
+                          onChange={(e) => setWantsStoryImage(e.target.checked)}
+                        />
+                        {t('lele.story.create')}
+                      </label>
+                      <select
+                        aria-label={t('lele.story.countAria')}
+                        value={storyImageCount}
+                        disabled={isRecording || audioBusy || storyImageBusy}
+                        onChange={(e) => setStoryImageCount(Number(e.target.value))}
+                        style={{ padding: '4px 8px', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit', border: '1px solid var(--line, #ccc)' }}
+                      >
+                        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((count) => <option key={count} value={count}>{count} {count === 1 ? t('lele.story.imageOne') : t('lele.story.imageMany')}</option>)}
+                      </select>
+                      <select
+                        aria-label={t('lele.story.formatAria')}
+                        value={storyImageFormat}
+                        disabled={isRecording || audioBusy || storyImageBusy}
+                        onChange={(e) => setStoryImageFormat(e.target.value)}
+                        style={{ padding: '4px 8px', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit', border: '1px solid var(--line, #ccc)' }}
+                      >
+                        {[['512x512', '1:1 · 512'], ['768x768', '1:1 · 768'], ['1024x1024', '1:1 · 1024'], ['768x576', '4:3 · 768'], ['1024x768', '4:3 · 1024'], ['1280x720', '16:9 · 1280'], ['960x640', '3:2 · 960']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                      </select>
+                      <select
+                        aria-label={t('lele.story.stepsAria')}
+                        value={storyImageSteps}
+                        disabled={isRecording || audioBusy || storyImageBusy}
+                        onChange={(e) => setStoryImageSteps(Number(e.target.value))}
+                        style={{ padding: '4px 8px', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit', border: '1px solid var(--line, #ccc)' }}
+                      >
+                        {IMG_STEPS.map((s) => <option key={s} value={s}>{s} step</option>)}                      </select>
+                      <select
+                        aria-label={t('lele.comicPanelsAria')}
+                        value={storyStrip}
+                        disabled={isRecording || audioBusy || storyImageBusy}
+                        onChange={(e) => setStoryStrip(e.target.value)}
+                        style={{ padding: '4px 8px', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit', border: '1px solid var(--line, #ccc)' }}
+                      >
+                        {STRIP_MODES.map(([value, label]) => <option key={value} value={value}>📚 {label}</option>)}
+                      </select>
+                      {audioAgent === 'Story Whisper' && (
+                        <label className="lc-check" title={t('lele.story.kidsTitle')}>
+                          <input
+                            type="checkbox"
+                            checked={storyKidsFilter}
+                            disabled={isRecording || audioBusy || storyImageBusy}
+                            onChange={(e) => setStoryKidsFilter(e.target.checked)}
+                          />
+                          {t('lele.story.kids')}
+                        </label>
+                      )}
+                      {audioAgent === 'Night Story' && (
+                        <select
+                          aria-label={t('lele.story.genreAria')}
+                          value={storyGenre}
+                          disabled={isRecording || audioBusy || storyImageBusy}
+                          onChange={(e) => setStoryGenre(e.target.value)}
+                          style={{ padding: '4px 8px', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit', border: '1px solid var(--line, #ccc)' }}
+                        >
+                          {['Random', 'Amore', 'Comico', 'Culturale', 'Drammatica', 'Horror', 'Osè', 'Ricerca'].map((g) => <option key={g} value={g}>{g}</option>)}
+                        </select>
+                      )}
+                      <input
+                        type="text"
+                        aria-label={t('lele.story.styleAria')}
+                        placeholder={t('lele.story.stylePlaceholder')}
+                        value={storyStylePrompt}
+                        disabled={isRecording || audioBusy || storyImageBusy}
+                        onChange={(e) => setStoryStylePrompt(e.target.value)}
+                        style={{ minWidth: 160, padding: '4px 8px', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit', border: '1px solid var(--line, #ccc)' }}
+                      />
+                    </div>
                   )}
                   <div className="lc-row">
                     <button
