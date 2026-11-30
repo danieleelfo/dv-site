@@ -230,9 +230,9 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
         </div>
       </>}
     </section>
-    <section className="il-site-preview" aria-label={t('img.sitePreview.label')}>
+    <section className="story-trial-site-preview" aria-label={t('img.sitePreview.label')}>
       <span>{t('img.sitePreview.label')}</span>
-      <div className="il-site-preview-options" role="group" aria-label={t('img.sitePreview.modeAria')}>
+      <div className="story-trial-site-preview-options" role="group" aria-label={t('img.sitePreview.modeAria')}>
         {[
           ['auto', 'Auto'],
           ['mobile', 'Mobile'],
@@ -241,7 +241,7 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
           <button
             key={value}
             type="button"
-            className={'il-button' + (sitePreview === value ? ' il-site-preview-active' : '')}
+            className={'story-trial-preview-button' + (sitePreview === value ? ' story-trial-preview-active' : '')}
             aria-pressed={sitePreview === value}
             onClick={() => changeSitePreview(value)}
           >
@@ -254,11 +254,12 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
       )}
     </section>
     <style>{`
-      .il-site-preview { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin: 18px 0 8px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.08); color: #8fa1ac; font-size: 12px; }
-      .il-site-preview-options { display: flex; gap: 6px; flex-wrap: wrap; }
-      .il-site-preview .il-button { padding: 5px 10px; font-size: 11px; }
-      .il-site-preview .il-site-preview-active { border-color: #3fd0c9; color: #3fd0c9; background: rgba(63,208,201,.1); }
-      .il-site-preview small { flex-basis: 100%; text-align: right; }
+      .story-trial-site-preview { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin: 18px 0 8px; padding: 10px 0; color: #8fa1ac; font-size: 12px; background: transparent; border: 0; }
+      .story-trial-site-preview-options { display: flex; gap: 6px; flex-wrap: wrap; }
+      .story-trial-preview-button { padding: 5px 10px; font-size: 11px; color: #8fa1ac; background: transparent; border: 0; box-shadow: none; border-radius: 6px; cursor: pointer; }
+      .story-trial-preview-button:hover { color: #d7e3e8; background: rgba(255,255,255,.035); }
+      .story-trial-preview-button.story-trial-preview-active { color: #3fd0c9; background: rgba(63,208,201,.08); border: 0; box-shadow: none; }
+      .story-trial-site-preview small { flex-basis: 100%; text-align: right; }
     `}</style>
   </div>
 }
