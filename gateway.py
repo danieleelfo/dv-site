@@ -981,7 +981,11 @@ async def admin_chat_router(
 
 @app.get("/api/admin/chat/jobs/{job_id}")
 async def admin_chat_job_status(job_id: str, authorization: str | None = Header(None)):
-    email = verify_admin_token(authorization)
+    # Poll frequenti: verifica lo stesso ID token e permesso admin senza
+    # eseguire il login-log ad ogni singolo controllo di stato.
+    email = _verified_email_or_raise(authorization)
+    if email not in ADMIN_ALLOWED_EMAILS:
+        raise HTTPException(status_code=403, detail="Accesso non autorizzato.")
     if not re.fullmatch(r"[a-f0-9]{32}", job_id):
         raise HTTPException(status_code=400, detail="ID richiesta non valido.")
     job = ADMIN_CHAT_JOBS.get(job_id)
