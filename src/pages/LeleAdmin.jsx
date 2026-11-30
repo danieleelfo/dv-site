@@ -317,6 +317,7 @@ export default function LeleAdmin() {
   const [gsiReady, setGsiReady] = useState(false)
 
   const [prompt, setPrompt] = useState('')
+  const [wantsPromptAudio, setWantsPromptAudio] = useState(false)
   const [superMode, setSuperMode] = useState(false)
   const [useSuperMemory, setUseSuperMemory] = useState(() => {
     try {
@@ -754,7 +755,32 @@ export default function LeleAdmin() {
       const superOptions = isSuperRequest
         ? { use_memory: useSuperMemory, temperature: Number(superTemperature) }
         : null
-      outcome = { text: await callAdmin(idToken, cmd, 310000, superOptions) }
+      if (wantsPromptAudio) {
+        resetAudioReply()
+        setAudioBusy(true)
+        try {
+          const cleanPrompt = cmd
+            .replace(/^(super|super-leles|sl)\s*/i, '')
+            .replace(/^(audio e testo|audio)\s*/i, '')
+          const data = await adminJson(idToken, '/api/admin/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              prompt: `audio e testo ${cleanPrompt}`,
+              language: 'en',
+              chat_id: FORCED_ADMIN_CHAT_ID,
+              ...(superOptions || {}),
+            }),
+          })
+          applyAudioReply(data, LELES_AGENT)
+          // Keep the generated answer in the audio player, not duplicated in history.
+          outcome = { text: 'Audio response generated. See the player below.' }
+        } finally {
+          setAudioBusy(false)
+        }
+      } else {
+        outcome = { text: await callAdmin(idToken, cmd, 310000, superOptions) }
+      }
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
         logout(err.message)
@@ -1392,6 +1418,15 @@ export default function LeleAdmin() {
                 >
                   {superMode ? '⚡ ' + t('lele.superOn') : '⚡ ' + t('lele.super')}
                 </button>
+                <label className="lc-check" title="Genera anche una risposta vocale nella sezione Audio sottostante">
+                  <input
+                    type="checkbox"
+                    checked={wantsPromptAudio}
+                    disabled={isLoading || imageBusy || audioBusy}
+                    onChange={(e) => setWantsPromptAudio(e.target.checked)}
+                  />
+                  🔊 Rispondi anche con audio
+                </label>
                 {superMode && (
                   <div className="lc-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
                     <label className="lc-check" title={t('lele.superMemoryTitle')}>
