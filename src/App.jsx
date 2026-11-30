@@ -187,9 +187,9 @@ export default function App() {
         <Route path="/i18n-admin" element={<><Nav /><I18nAdmin /></>} />
         <Route path="/:lang/i18n-admin" element={<><Nav /><LangWrapper><I18nAdmin /></LangWrapper></>} />
 
-        {/* News Admin: alias pubblico di Test7 (stesso componente) */}
-        <Route path="/news-admin" element={<><Nav /><Test7 /></>} />
-        <Route path="/:lang/news-admin" element={<><Nav /><LangWrapper><Test7 /></LangWrapper></>} />
+        {/* News Admin: pagina ufficiale basata su Test2; /test2 resta alias */}
+        <Route path="/news-admin" element={<><Nav /><Test2 /></>} />
+        <Route path="/:lang/news-admin" element={<><Nav /><LangWrapper><Test2 /></LangWrapper></>} />
         <Route path="/bar-ai-admin" element={<><Nav /><BarAiAdmin /></>} />
         <Route path="/:lang/bar-ai-admin" element={<><Nav /><LangWrapper><BarAiAdmin /></LangWrapper></>} />
 
