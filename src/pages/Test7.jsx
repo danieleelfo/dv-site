@@ -1832,7 +1832,7 @@ export default function LeleAdmin() {
                     </button>
                   </div>
                 </div>
-              </div>       </form>
+              </div>
 
               {recUrl && (
                 <div className="lc-rec">
