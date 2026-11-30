@@ -13,6 +13,23 @@ const ADV_LANGS = {
 
 export default function StoryTrialAdvanced({ token, chatId, role, initialAgent = 'Story Whisper', initialLang = 'it' }) {
   const { t } = useTranslation()
+  const [sitePreview, setSitePreview] = useState(() => {
+    try {
+      return sessionStorage.getItem('dv_site_layout_preview') || 'auto'
+    } catch {
+      return 'auto'
+    }
+  })
+  function changeSitePreview(nextMode) {
+    setSitePreview(nextMode)
+    try {
+      if (nextMode === 'auto') sessionStorage.removeItem('dv_site_layout_preview')
+      else sessionStorage.setItem('dv_site_layout_preview', nextMode)
+    } catch {
+      // Il selettore resta utilizzabile anche senza sessionStorage.
+    }
+    window.dispatchEvent(new Event('dv-site-preview-change'))
+  }
   const [agent, setAgent] = useState(initialAgent)
   const [language, setLanguage] = useState(() => ADV_LANGS[initialAgent]?.some(x => x[0] === initialLang) ? initialLang : 'it')
   const [prompt, setPrompt] = useState('')
@@ -213,5 +230,35 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
         </div>
       </>}
     </section>
+    <section className="il-site-preview" aria-label={t('img.sitePreview.label')}>
+      <span>{t('img.sitePreview.label')}</span>
+      <div className="il-site-preview-options" role="group" aria-label={t('img.sitePreview.modeAria')}>
+        {[
+          ['auto', 'Auto'],
+          ['mobile', 'Mobile'],
+          ['desktop', 'Desktop ↔'],
+        ].map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            className={'il-button' + (sitePreview === value ? ' il-site-preview-active' : '')}
+            aria-pressed={sitePreview === value}
+            onClick={() => changeSitePreview(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {sitePreview === 'desktop' && (
+        <small>{t('img.sitePreview.rotateHint')}</small>
+      )}
+    </section>
+    <style>{`
+      .il-site-preview { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin: 18px 0 8px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.08); color: #8fa1ac; font-size: 12px; }
+      .il-site-preview-options { display: flex; gap: 6px; flex-wrap: wrap; }
+      .il-site-preview .il-button { padding: 5px 10px; font-size: 11px; }
+      .il-site-preview .il-site-preview-active { border-color: #3fd0c9; color: #3fd0c9; background: rgba(63,208,201,.1); }
+      .il-site-preview small { flex-basis: 100%; text-align: right; }
+    `}</style>
   </div>
 }
