@@ -917,6 +917,7 @@ export default function LeleAdmin() {
     setAudioReply(replyText)
     setAudioReplyFile(replyFile)
     setAudioReplyAgent(agent)
+    setAudioError(data.audio_error ? String(data.audio_error) : '')
     setStoryImages([])
     setStoryImageError('')
     setStoryImageStatus('')
