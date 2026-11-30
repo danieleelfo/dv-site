@@ -246,54 +246,35 @@ function decodeJwtPayload(token) {
 }
 
 async function callAdmin(idToken, prompt, timeoutMs = 310000, superOptions = null) {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const res = await fetch(`${LELE_API_URL}/api/admin/chat`, {
+    const data = await adminJson(idToken, '/api/admin/chat', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${idToken}`,
-      },
-      signal: controller.signal,
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         prompt,
         language: 'en',
         chat_id: FORCED_ADMIN_CHAT_ID,
         ...(superOptions || {}),
       }),
-    })
+    }, timeoutMs);
 
-    if (res.status === 401 || res.status === 403) {
-      const err = new Error(
-        res.status === 401
-          ? i18n.t('lele.err.session')
-          : i18n.t('lele.err.unauth')
-      )
-      err.status = res.status
-      throw err
-    }
-    if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`)
-
-    const data = await res.json()
-    if (data.answer) return data.answer
-    if (data.error) return data.error
+    if (data.answer) return data.answer;
+    if (data.error) return data.error;
     if (data.detail) {
       return typeof data.detail === 'string'
         ? data.detail
-        : JSON.stringify(data.detail, null, 2)
+        : JSON.stringify(data.detail, null, 2);
     }
-    return i18n.t('lele.err.noReply')
+    return i18n.t('lele.err.noReply');
   } catch (err) {
-    if (err.name === 'AbortError') {
-      throw new Error(i18n.t('lele.err.timeout'))
+    if (err.status === 401 || err.status === 403) {
+      err.message = err.status === 401
+        ? i18n.t('lele.err.session')
+        : i18n.t('lele.err.unauth');
     }
-    throw err
-  } finally {
-    clearTimeout(timer)
+    throw err;
   }
 }
-
 const timeLabel = (ts) =>
   new Date(ts).toLocaleTimeString('it-IT', {
     hour: '2-digit',
