@@ -756,25 +756,7 @@ export default function LeleAdmin() {
         ? { use_memory: useSuperMemory, temperature: Number(superTemperature) }
         : null
       if (wantsPromptAudio) {
-        resetAudioReply()
-        setAudioBusy(true)
-        try {
-          const cleanPrompt = cmd.replace(/^(audio e testo|audio)\\s*/i, '')
-          const data = await adminJson(idToken, '/api/admin/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              prompt: `audio e testo ${cleanPrompt}`,
-              language: 'en',
-              chat_id: FORCED_ADMIN_CHAT_ID,
-              ...(superOptions || {}),
-            }),
-          })
-          applyAudioReply(data, LELES_AGENT)
-          outcome = { text: audioText(data) }
-        } finally {
-          setAudioBusy(false)
-        }
+        outcome = { text: await sendAudioText(null, cmd, true, LELES_AGENT, superOptions) }
       } else {
         outcome = { text: await callAdmin(idToken, cmd, 310000, superOptions) }
       }
@@ -1070,16 +1052,17 @@ export default function LeleAdmin() {
     }
   }
 
-  async function sendAudioText(e, promptOverride = null, forceTts = false) {
+  async function sendAudioText(e, promptOverride = null, forceTts = false, agentOverride = null, extraOptions = null) {
     e?.preventDefault()
     const text = String(promptOverride ?? audioPrompt).trim()
     const useTts = forceTts || wantsTts
+    const targetAgent = agentOverride || audioAgent
     if (!text || audioBusy || isRecording) return
 
     resetAudioReply()
     setAudioBusy(true)
 
-    if (audioAgent === LELES_AGENT) {
+    if (targetAgent === LELES_AGENT) {
       if (isDanger(text)) {
         setAudioError(
           t('lele.err.dangerAudio')
@@ -1096,6 +1079,7 @@ export default function LeleAdmin() {
             prompt: useTts ? `audio e testo ${lelesClean}` : text,
             language: 'en',
             chat_id: FORCED_ADMIN_CHAT_ID,
+            ...(extraOptions || {}),
           }),
         })
         applyAudioReply(data, LELES_AGENT)
@@ -1120,16 +1104,17 @@ export default function LeleAdmin() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          agent: audioAgent,
+          agent: targetAgent,
           prompt: promptToSend,
           language: AUDIO_LANGUAGE,
           chat_id: audioChatIdRef.current,
         }),
       })
-      applyAudioReply(data, audioAgent)
+      applyAudioReply(data, targetAgent)
       return audioText(data)
     } catch (err) {
       setAudioError(err.message)
+      throw err
     } finally {
       setAudioBusy(false)
     }
