@@ -756,8 +756,25 @@ export default function LeleAdmin() {
         ? { use_memory: useSuperMemory, temperature: Number(superTemperature) }
         : null
       if (wantsPromptAudio) {
-        setAudioPrompt(cmd)
-        outcome = { text: await sendAudioText(null, cmd, true) }
+        resetAudioReply()
+        setAudioBusy(true)
+        try {
+          const cleanPrompt = cmd.replace(/^(audio e testo|audio)\\s*/i, '')
+          const data = await adminJson(idToken, '/api/admin/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              prompt: `audio e testo ${cleanPrompt}`,
+              language: 'en',
+              chat_id: FORCED_ADMIN_CHAT_ID,
+              ...(superOptions || {}),
+            }),
+          })
+          applyAudioReply(data, LELES_AGENT)
+          outcome = { text: audioText(data) }
+        } finally {
+          setAudioBusy(false)
+        }
       } else {
         outcome = { text: await callAdmin(idToken, cmd, 310000, superOptions) }
       }
