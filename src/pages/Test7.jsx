@@ -1076,8 +1076,9 @@ export default function LeleAdmin() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             prompt: useTts ? `audio e testo ${lelesClean}` : text,
-            language: 'en',
+            language: AUDIO_LANGUAGE,
             chat_id: FORCED_ADMIN_CHAT_ID,
+            wants_tts: useTts,
             ...(extraOptions || {}),
           }),
         })
