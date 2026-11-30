@@ -319,6 +319,7 @@ export default function LeleAdmin() {
   const [prompt, setPrompt] = useState('')
   const [wantsPromptAudio, setWantsPromptAudio] = useState(false)
   const [superMode, setSuperMode] = useState(false)
+  const [noMemory, setNoMemory] = useState(true)
   const [useSuperMemory, setUseSuperMemory] = useState(() => {
     try {
       const stored = window.localStorage.getItem(SUPER_MEMORY_KEY)
@@ -754,7 +755,7 @@ export default function LeleAdmin() {
     try {
       const superOptions = isSuperRequest
         ? { use_memory: useSuperMemory, temperature: Number(superTemperature) }
-        : null
+        : { use_memory: !noMemory }
       if (wantsPromptAudio) {
         outcome = { text: await sendAudioText(null, cmd, true, LELES_AGENT, superOptions) }
       } else {
@@ -784,6 +785,7 @@ export default function LeleAdmin() {
   const [audioAgent, setAudioAgent] = useState(AUDIO_AGENTS[0].value)
   const [audioPrompt, setAudioPrompt] = useState('')
   const [wantsTts, setWantsTts] = useState(false)
+  const [audioUseMemory, setAudioUseMemory] = useState(true)
   const [wantsDictation, setWantsDictation] = useState(false)
   const [audioReply, setAudioReply] = useState('')
   const [audioReplyFile, setAudioReplyFile] = useState(null)
@@ -1080,6 +1082,7 @@ export default function LeleAdmin() {
             language: 'auto',
             chat_id: FORCED_ADMIN_CHAT_ID,
             wants_tts: useTts,
+            use_memory: audioUseMemory,
             ...(extraOptions || {}),
           }),
         })
@@ -1110,6 +1113,7 @@ export default function LeleAdmin() {
           prompt: promptToSend,
           language: AUDIO_LANGUAGE,
           chat_id: audioChatIdRef.current,
+          fresh_context: !audioUseMemory,
         }),
       })
       applyAudioReply(data, targetAgent)
@@ -1146,6 +1150,8 @@ export default function LeleAdmin() {
       if (!isLeles) form.append('agent', audioAgent)
       form.append('language', AUDIO_LANGUAGE)
       form.append('wants_tts', wantsTts ? 'true' : 'false')
+      if (isLeles) form.append('use_memory', audioUseMemory ? 'true' : 'false')
+      else form.append('fresh_context', audioUseMemory ? 'false' : 'true')
       form.append(
         'chat_id',
         String(isLeles ? FORCED_ADMIN_CHAT_ID : audioChatIdRef.current)
@@ -1405,6 +1411,10 @@ export default function LeleAdmin() {
                 >
                   {superMode ? '⚡ ' + t('lele.superOn') : '⚡ ' + t('lele.super')}
                 </button>
+                <label className="lc-check" title="Disattiva l'uso della memoria per questa richiesta">
+                  <input type="checkbox" checked={noMemory} disabled={isLoading || imageBusy || audioBusy} onChange={(e) => setNoMemory(e.target.checked)} />
+                  No memory
+                </label>
                 <label className="lc-check" title="Genera anche una risposta vocale nella sezione Audio sottostante">
                   <input
                     type="checkbox"
@@ -1887,6 +1897,10 @@ export default function LeleAdmin() {
                   }}
                 />
                 <div className="lc-audio-foot">
+                  <label className="lc-check" title="Usa la memoria nelle risposte di Leles e mantiene il contesto per Story Whisper / Night Story">
+                    <input type="checkbox" checked={audioUseMemory} disabled={isRecording || audioBusy} onChange={(e) => setAudioUseMemory(e.target.checked)} />
+                    Use memory
+                  </label>
                   <label className="lc-check">
                     <input
                       type="checkbox"
