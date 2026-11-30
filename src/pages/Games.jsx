@@ -79,7 +79,7 @@ export default function Games() {
               </button>
               <button type="button" className="bn-mode-button" onClick={() => setBnMode('multiplayer')}>
                 <strong>⚓ Due giocatori</strong>
-                <span>{t('games.challengeFriend', 'Sfida un’altra persona online')}<span>
+                <span>{t('games.challengeFriend', 'Sfida un’altra persona online')}</span>
               </button>
             </div>
           ) : (
