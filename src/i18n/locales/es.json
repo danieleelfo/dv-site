@@ -1566,8 +1566,7 @@
     "newStory": "Nueva historia",
     "tell": "Cuéntame una historia",
     "yourStory": "Tu historia"
-  }
-,
+  },
   "storyTrialAdvanced": {
     "heading": "Generador de audio e historias",
     "agentAria": "Agente",
@@ -1617,6 +1616,7 @@
     "imageError": "Error: {{error}}",
     "sceneError": "Escena {{n}}: {{error}}",
     "storyboardCompleted": "Storyboard completado · {{count}} imágenes",
-    "scenePrompt": "Prompt de la escena"
+    "scenePrompt": "Prompt de la escena",
+    "stepUnit": "pasos"
   }
 }
