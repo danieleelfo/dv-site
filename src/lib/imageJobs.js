@@ -79,14 +79,27 @@ export async function apiJson(idToken, path, init = {}, timeoutMs = 310000) {
   const data = await request(path, requestInit);
   if (!isAdminChat || !data?.job_id) return data;
 
-  const deadline = Date.now() + 30 * 60 * 1000;
+  const deadline = Date.now() + 2 * 60 * 60 * 1000;
+  let pollingErrors = 0;
   while (Date.now() < deadline) {
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-    const status = await request(
-      `/api/admin/chat/jobs/${encodeURIComponent(data.job_id)}`,
-      { method: "GET" },
-      20000
-    );
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    let status;
+    try {
+      status = await request(
+        `/api/admin/chat/jobs/${encodeURIComponent(data.job_id)}`,
+        { method: "GET" },
+        20000
+      );
+      pollingErrors = 0;
+    } catch (err) {
+      // Mobile networks and background tabs can briefly drop a poll.
+      // Keep the server-side job alive and retry; auth/job errors stay terminal.
+      if (err.status === 401 || err.status === 403 || err.status === 404) throw err;
+      pollingErrors += 1;
+      if (pollingErrors >= 20) throw err;
+      await new Promise((resolve) => setTimeout(resolve, Math.min(10000, pollingErrors * 1000)));
+      continue;
+    }
     if (status.status === "completed") return status.result;
     if (status.status === "failed") {
       const message = typeof status.error === "string"
@@ -97,7 +110,7 @@ export async function apiJson(idToken, path, init = {}, timeoutMs = 310000) {
       throw err;
     }
   }
-  throw new Error("La richiesta Leles è ancora in elaborazione. Riapri la pagina e riprova a controllare lo stato.");
+  throw new Error("La richiesta Leles è ancora in elaborazione. La connessione di controllo è scaduta; il job potrebbe essere ancora attivo sul server.");
 }
 // Blob con auth header -> objectURL (per <audio> e <img> privati).
 export async function authBlobUrl(idToken, path, timeoutMs = 60000) {
