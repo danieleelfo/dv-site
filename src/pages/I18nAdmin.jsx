@@ -154,6 +154,7 @@ export default function I18nAdmin() {
 
   const [locales, setLocales] = useState(null);
   const [filter, setFilter] = useState("");
+  const [searchMode, setSearchMode] = useState("key");
   const [selected, setSelected] = useState("");
   const [edits, setEdits] = useState({});
   const [busy, setBusy] = useState("");
@@ -208,6 +209,24 @@ export default function I18nAdmin() {
     const f = filter.trim().toLowerCase();
     return (f ? list.filter((p) => p.toLowerCase().includes(f)) : list).sort();
   }, [enFlat, filter]);
+
+  // Cerca nei valori di tutte le lingue, includendo le modifiche non pubblicate.
+  const contentResults = useMemo(() => {
+    const query = filter.trim().toLocaleLowerCase();
+    if (!query) return [];
+    return Object.keys(enFlat).sort().flatMap((path) => {
+      const matches = LANGS.flatMap((lang) => {
+        const raw = edits[lang] && path in edits[lang]
+          ? edits[lang][path]
+          : flatByLang[lang][path];
+        const value = raw === undefined || raw === null ? "" : String(raw);
+        return value.toLocaleLowerCase().includes(query)
+          ? [{ lang, value }]
+          : [];
+      });
+      return matches.length ? [{ path, matches }] : [];
+    });
+  }, [enFlat, flatByLang, edits, filter]);
 
   const tree = useMemo(() => {
     const t = {};
@@ -315,9 +334,29 @@ export default function I18nAdmin() {
       </div>
 
       <div className="i18-toolbar">
+        <div className="i18-search-modes" role="group" aria-label={t("i18nAdmin.searchMode", "Search mode")}>
+          <button
+            type="button"
+            className={"i18-btn i18-mode-btn" + (searchMode === "key" ? " i18-mode-on" : "")}
+            aria-pressed={searchMode === "key"}
+            onClick={() => setSearchMode("key")}
+          >
+            {t("i18nAdmin.searchKey", "Key")}
+          </button>
+          <button
+            type="button"
+            className={"i18-btn i18-mode-btn" + (searchMode === "content" ? " i18-mode-on" : "")}
+            aria-pressed={searchMode === "content"}
+            onClick={() => setSearchMode("content")}
+          >
+            {t("i18nAdmin.searchContent", "Content")}
+          </button>
+        </div>
         <input
           className="i18-search"
-          placeholder={t("i18nAdmin.searchPlaceholder")}
+          placeholder={searchMode === "content"
+            ? t("i18nAdmin.searchContentPlaceholder", "Search text in all languages…")
+            : t("i18nAdmin.searchPlaceholder")}
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
         />
@@ -340,12 +379,35 @@ export default function I18nAdmin() {
       ) : (
         <div className="i18-cols">
           <div className="i18-list">
-            {paths.length === 0 && (
-              <p className="i18-empty">{t("i18nAdmin.noKeys")}</p>
-            )}
-            {filter.trim()
-              ? paths.map((p) => keyBtn(p, p))
-              : Object.keys(tree).sort().map((g) => {
+            {searchMode === "content" ? (
+              !filter.trim() ? (
+                <p className="i18-empty">
+                  {t("i18nAdmin.searchContentHint", "Type a text to search across all languages.")}
+                </p>
+              ) : contentResults.length === 0 ? (
+                <p className="i18-empty">
+                  {t("i18nAdmin.noContentMatches", "No matching text found.")}
+                </p>
+              ) : contentResults.map(({ path, matches }) => (
+                <div key={path} className="i18-content-result">
+                  {keyBtn(path, path)}
+                  <div className="i18-match-preview">
+                    {matches.map(({ lang, value }) => (
+                      <div key={lang} title={value}>
+                        <span>{LANG_FLAGS[lang]}</span> {value.length > 110 ? value.slice(0, 110) + "…" : value}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <>
+                {paths.length === 0 && (
+                  <p className="i18-empty">{t("i18nAdmin.noKeys")}</p>
+                )}
+                {filter.trim()
+                  ? paths.map((p) => keyBtn(p, p))
+                  : Object.keys(tree).sort().map((g) => {
                   const node = tree[g];
                   const gPaths = node.direct.concat(...Object.values(node.subs));
                   const gOpen = !!openAcc[g];
@@ -392,6 +454,8 @@ export default function I18nAdmin() {
                     </div>
                   );
                 })}
+              </>
+            )}
           </div>
 
           <div className="i18-editor">
@@ -446,6 +510,12 @@ export default function I18nAdmin() {
         .i18-sub { margin: 0; color: #9ca3af; font-size: 13px; max-width: 620px; line-height: 1.5; }
         .i18-auth { display: flex; gap: 10px; align-items: center; font-size: 13px; color: #9ca3af; }
         .i18-toolbar { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+        .i18-search-modes { display: flex; gap: 4px; padding: 3px; border: 1px solid rgba(255,255,255,.1); border-radius: 9px; background: rgba(255,255,255,.03); }
+        .i18-mode-btn { padding: 6px 12px; }
+        .i18-mode-on { background: rgba(16,185,129,.18); border-color: rgba(16,185,129,.45); color: #a7f3d0; }
+        .i18-content-result { margin: 2px 0 8px; }
+        .i18-match-preview { padding: 0 10px 6px 18px; color: #9ca3af; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+        .i18-match-preview > div { margin-top: 2px; }
         .i18-search { flex: 1; min-width: 240px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; color: #e5e7eb; padding: 10px 12px; font-size: 13px; }
         .i18-cols { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
         @media (max-width: 900px) { .i18-cols { grid-template-columns: 1fr; } }
