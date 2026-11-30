@@ -1566,8 +1566,7 @@
     "newStory": "Història nova",
     "tell": "Explica'm una història",
     "yourStory": "La teva història"
-  }
-,
+  },
   "storyTrialAdvanced": {
     "heading": "Generador d’àudio i històries",
     "agentAria": "Agent",
@@ -1617,6 +1616,7 @@
     "imageError": "Error: {{error}}",
     "sceneError": "Escena {{n}}: {{error}}",
     "storyboardCompleted": "Storyboard completat · {{count}} imatges",
-    "scenePrompt": "Prompt de l’escena"
+    "scenePrompt": "Prompt de l’escena",
+    "stepUnit": "passos"
   }
 }
