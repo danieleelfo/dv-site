@@ -406,7 +406,9 @@
     },
     "unifiedMemoryTitle": "Memòria unificada de GraDV (servidor de models: RAM + GPU Metal), com el quadre GraDV del panell Sistema",
     "comicPanelsAria": "Vinyetes de còmic per imatge",
-    "downloadAudio": "Descarrega l’àudio"
+    "downloadAudio": "Descarrega l’àudio",
+    "noMemory": "Sense memòria",
+    "useMemory": "Utilitza la memòria"
   },
   "qdb": {
     "loginSub": "Navegador de només lectura de les bases PostgreSQL (Leles, Emergence). No és possible escriure.",
