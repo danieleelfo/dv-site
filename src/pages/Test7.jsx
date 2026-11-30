@@ -1413,7 +1413,7 @@ export default function LeleAdmin() {
                 </button>
                 <label className="lc-check" title="Disattiva l'uso della memoria per questa richiesta">
                   <input type="checkbox" checked={noMemory} disabled={isLoading || imageBusy || audioBusy} onChange={(e) => setNoMemory(e.target.checked)} />
-                  No memory
+                  {t('lele.noMemory')}
                 </label>
                 <label className="lc-check" title="Genera anche una risposta vocale nella sezione Audio sottostante">
                   <input
@@ -1899,7 +1899,7 @@ export default function LeleAdmin() {
                 <div className="lc-audio-foot">
                   <label className="lc-check" title="Usa la memoria nelle risposte di Leles e mantiene il contesto per Story Whisper / Night Story">
                     <input type="checkbox" checked={audioUseMemory} disabled={isRecording || audioBusy} onChange={(e) => setAudioUseMemory(e.target.checked)} />
-                    Use memory
+                    {t('lele.useMemory')}
                   </label>
                   <label className="lc-check">
                     <input
