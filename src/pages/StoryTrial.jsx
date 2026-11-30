@@ -234,15 +234,15 @@ export default function StoryTrial() {
     <div style={{display:'flex',justifyContent:'flex-end',alignItems:'center',gap:8,minHeight:28}}>
       {token && role!=='loading' ? <><span title={email} style={{color:'#94a3b8',fontSize:11,maxWidth:190,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{email}</span><button onClick={logout} style={{...styles.small,padding:'4px 8px',fontSize:11}}>{t('storyTrial.logout')}</button></> : token ? <span style={styles.hint}>…</span> : <div ref={loginRef} style={{transform:'scale(.88)',transformOrigin:'top right'}}/>}
     </div>
-    <h2 style={{color:'#f8fafc',fontSize:'clamp(1.2rem,5vw,2rem)',lineHeight:1.15,whiteSpace:'nowrap',margin:'5px 0 0',letterSpacing:'-.025em'}}>🌙 Night Story &amp; Whisper</h2>
+    <h2 style={{color:'#f8fafc',fontSize:'clamp(1.2rem,5vw,2rem)',lineHeight:1.15,whiteSpace:'nowrap',margin:'5px 0 0',letterSpacing:'-.025em'}}>🌙 {t('storyTrial.title')}</h2>
   </div>
   if(!token||role==='loading')return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}>{header}<div style={{...styles.card,marginTop:12}}><h3 style={styles.label}>{t('storyTrial.loginTitle')}</h3><p style={styles.hint}>{t('storyTrial.loginHint')}</p>{!CLIENT_ID&&<p style={styles.error}>{t('storyTrial.clientIdMissing')}</p>}</div></div></section>
   if(!authorized||!chatId)return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}>{header}<div style={styles.card}><p style={styles.error} role="alert">{authorized?t('storyTrial.chatIdMissing'):t('storyTrial.notAuthorized')}</p></div></div></section>
   return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}>
     {header}
-    <div style={{display:'flex',flexWrap:'nowrap',gap:8,marginTop:18,width:'100%'}} role="tablist" aria-label="Story Trial mode">
-      <button type="button" role="tab" aria-selected={activeTab==='standard'} onClick={()=>setActiveTab('standard')} style={{...styles.chip,flex:'1 1 0',minWidth:0,whiteSpace:'nowrap',textAlign:'center',...(activeTab==='standard'?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>✨ Standard</button>
-      <button type="button" role="tab" aria-selected={activeTab==='advanced'} onClick={()=>setActiveTab('advanced')} style={{...styles.chip,flex:'1 1 0',minWidth:0,whiteSpace:'nowrap',textAlign:'center',...(activeTab==='advanced'?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>🎙️ Advanced</button>
+    <div style={{display:'flex',flexWrap:'nowrap',gap:8,marginTop:18,width:'100%'}} role="tablist" aria-label={t('storyTrial.title')}>
+      <button type="button" role="tab" aria-selected={activeTab==='standard'} onClick={()=>setActiveTab('standard')} style={{...styles.chip,flex:'1 1 0',minWidth:0,whiteSpace:'nowrap',textAlign:'center',...(activeTab==='standard'?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>{t('storyTrial.standardTab')}</button>
+      <button type="button" role="tab" aria-selected={activeTab==='advanced'} onClick={()=>setActiveTab('advanced')} style={{...styles.chip,flex:'1 1 0',minWidth:0,whiteSpace:'nowrap',textAlign:'center',...(activeTab==='advanced'?{background:'rgba(99,102,241,.4)',borderColor:'#818cf8',color:'#fff'}:{})}}>{t('storyTrial.advancedTab')}</button>
     </div>
     {activeTab==='advanced' ? <StoryTrialAdvanced token={token} chatId={chatId} role={role} initialAgent={agent} initialLang={lang}/> : <>
     <div style={styles.card}><form onSubmit={submit} style={{display:'flex',flexDirection:'column',gap:18}}>
