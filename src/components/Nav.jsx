@@ -43,7 +43,7 @@ const groups = [
   {
     id: 'qa', label: 'QA', key: 'nav.group.qa',
     links: [
-      ['Test', '/test', 'nav.test'], ['Test2', '/test2', 'nav.test2'], ['Test3', '/test3', 'nav.test3'], ['Test4', '/test4', 'nav.test4'],
+      ['Test', '/test', 'nav.test'], ['Test3', '/test3', 'nav.test3'], ['Test4', '/test4', 'nav.test4'],
       ['Test5', '/test5', 'nav.test5'], ['Test6', '/test6', 'nav.test6'],
       ['Test7', '/test7', 'nav.test7'], ['TestBarAI', '/testbarai', 'nav.testBarAI'],
     ],
