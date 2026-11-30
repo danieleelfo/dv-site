@@ -882,26 +882,18 @@ class AdminChatRequest(BaseModel):
     use_memory: bool | None = None
     temperature: float | None = None
     wants_tts: bool = False
+    # I client web usano il job polling per evitare il limite HTTP di Cloudflare.
+    async_mode: bool = False
 
 
-@app.post("/api/admin/chat")
-@app.post("/api/admin/chat/")
-async def admin_chat_router(
-    req: AdminChatRequest,
-    authorization: str | None = Header(None),
-):
-    # Verifica Google e recupera l'email reale dell'utente.
-    email = verify_admin_token(authorization)
+# Job in memoria del singolo processo gateway. La richiesta LLM continua
+# anche se il browser mobile va in background o chiude la connessione HTTP.
+ADMIN_CHAT_JOBS: dict[str, dict] = {}
+ADMIN_CHAT_JOB_TTL = 3600
 
-    # Se l'email è configurata nella mappa server-side,
-    # usa il chat_id Telegram associato.
-    #
-    # Altrimenti mantiene il chat_id passato dal browser.
-    chat_id = ADMIN_USER_CHAT_IDS.get(
-        email,
-        req.chat_id
-    )
 
+async def _execute_admin_chat(req: AdminChatRequest, email: str):
+    chat_id = ADMIN_USER_CHAT_IDS.get(email, req.chat_id)
     result = await forward_to_agent(
         ADMIN_AGENT,
         req.prompt,
@@ -919,8 +911,8 @@ async def admin_chat_router(
         },
     )
 
-    # La sintesi è opzionale: la risposta testuale deve restare disponibile
-    # anche se Piper/ffmpeg non sono installati o la generazione fallisce.
+    # La sintesi è opzionale: la risposta testuale resta disponibile anche
+    # se Piper/ffmpeg non sono installati o la generazione audio fallisce.
     if req.wants_tts and isinstance(result, dict):
         spoken_text = result.get("answer") or result.get("response") or ""
         if isinstance(spoken_text, str) and spoken_text.strip():
@@ -936,8 +928,72 @@ async def admin_chat_router(
                     result["audio_error"] = tts_response.text[:500]
             except httpx.RequestError as exc:
                 result["audio_error"] = str(exc)[:500]
-
     return result
+
+
+async def _run_admin_chat_job(job_id: str, req: AdminChatRequest, email: str):
+    try:
+        result = await _execute_admin_chat(req, email)
+        ADMIN_CHAT_JOBS[job_id].update(
+            status="completed",
+            result=result,
+            updated_at=time.time(),
+        )
+    except Exception as exc:
+        detail = exc.detail if isinstance(exc, HTTPException) else str(exc)
+        status_code = exc.status_code if isinstance(exc, HTTPException) else 500
+        ADMIN_CHAT_JOBS[job_id].update(
+            status="failed",
+            error=detail,
+            status_code=status_code,
+            updated_at=time.time(),
+        )
+
+
+@app.post("/api/admin/chat")
+@app.post("/api/admin/chat/")
+async def admin_chat_router(
+    req: AdminChatRequest,
+    authorization: str | None = Header(None),
+):
+    email = verify_admin_token(authorization)
+
+    if req.async_mode:
+        now = time.time()
+        # Scarta i job terminati/scaduti; non tocca quelli ancora in corso.
+        for key, job in list(ADMIN_CHAT_JOBS.items()):
+            if job.get("status") in ("completed", "failed") and now - job.get("updated_at", now) > ADMIN_CHAT_JOB_TTL:
+                ADMIN_CHAT_JOBS.pop(key, None)
+        if sum(1 for job in ADMIN_CHAT_JOBS.values() if job.get("status") in ("queued", "running")) >= 8:
+            raise HTTPException(status_code=429, detail="Troppe richieste Leles già in elaborazione.")
+        job_id = uuid.uuid4().hex
+        ADMIN_CHAT_JOBS[job_id] = {
+            "owner": email,
+            "status": "running",
+            "created_at": now,
+            "updated_at": now,
+        }
+        asyncio.create_task(_run_admin_chat_job(job_id, req, email))
+        return {"job_id": job_id, "status": "running"}
+
+    return await _execute_admin_chat(req, email)
+
+
+@app.get("/api/admin/chat/jobs/{job_id}")
+async def admin_chat_job_status(job_id: str, authorization: str | None = Header(None)):
+    email = verify_admin_token(authorization)
+    if not re.fullmatch(r"[a-f0-9]{32}", job_id):
+        raise HTTPException(status_code=400, detail="ID richiesta non valido.")
+    job = ADMIN_CHAT_JOBS.get(job_id)
+    if not job or job.get("owner") != email:
+        raise HTTPException(status_code=404, detail="Richiesta non trovata o scaduta.")
+    response = {"job_id": job_id, "status": job["status"]}
+    if job["status"] == "completed":
+        response["result"] = job.get("result")
+    elif job["status"] == "failed":
+        response["error"] = job.get("error")
+        response["status_code"] = job.get("status_code", 500)
+    return response
 
 
 @app.get("/api/admin/chat/tts/{filename}")
