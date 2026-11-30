@@ -1566,8 +1566,7 @@
     "newStory": "Nieuw verhaal",
     "tell": "Vertel me een verhaal",
     "yourStory": "Jouw verhaal"
-  }
-,
+  },
   "storyTrialAdvanced": {
     "heading": "Audio- en verhalenmaker",
     "agentAria": "Agent",
@@ -1617,6 +1616,7 @@
     "imageError": "Fout: {{error}}",
     "sceneError": "Scène {{n}}: {{error}}",
     "storyboardCompleted": "Storyboard voltooid · {{count}} afbeeldingen",
-    "scenePrompt": "Scèneprompt"
+    "scenePrompt": "Scèneprompt",
+    "stepUnit": "stappen"
   }
 }
