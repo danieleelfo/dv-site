@@ -1565,7 +1565,9 @@
     "copy": "Kopiëren",
     "newStory": "Nieuw verhaal",
     "tell": "Vertel me een verhaal",
-    "yourStory": "Jouw verhaal"
+    "yourStory": "Jouw verhaal",
+    "standardTab": "✨ Standaard",
+    "advancedTab": "🎙️ Geavanceerd"
   },
   "storyTrialAdvanced": {
     "heading": "Audio- en verhalenmaker",

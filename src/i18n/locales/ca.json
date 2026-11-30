@@ -1565,7 +1565,9 @@
     "copy": "Copia",
     "newStory": "Història nova",
     "tell": "Explica'm una història",
-    "yourStory": "La teva història"
+    "yourStory": "La teva història",
+    "standardTab": "✨ Estàndard",
+    "advancedTab": "🎙️ Avançat"
   },
   "storyTrialAdvanced": {
     "heading": "Generador d’àudio i històries",
