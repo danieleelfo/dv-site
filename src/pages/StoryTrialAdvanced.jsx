@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { IMG_STEPS } from '../lib/imageParams.js'
 import { createImageJob, planStoryScenes, PLANNER_FALLBACK_MODELS, resultToDataUrl, unloadOllama, waitForImageResult, fetchJobStatusWithRetry } from '../lib/imageJobs'
 
@@ -11,6 +12,7 @@ const ADV_LANGS = {
 }
 
 export default function StoryTrialAdvanced({ token, chatId, role, initialAgent = 'Story Whisper', initialLang = 'it' }) {
+  const { t } = useTranslation()
   const [agent, setAgent] = useState(initialAgent)
   const [language, setLanguage] = useState(() => ADV_LANGS[initialAgent]?.some(x => x[0] === initialLang) ? initialLang : 'it')
   const [prompt, setPrompt] = useState('')
@@ -86,7 +88,7 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
         streamRef.current = null
       }
       recorder.start(); setRecording(true)
-    } catch (err) { setError('Microfono non disponibile: ' + (err.message || String(err))) }
+    } catch (err) { setError(t('storyTrialAdvanced.microphoneError', { error: err.message || String(err) })) }
   }
   function stopRecording() {
     if (recorderRef.current && recorderRef.current.state !== 'inactive') recorderRef.current.stop()
@@ -115,11 +117,11 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
       const url = URL.createObjectURL(await r.blob())
       const a = document.createElement('a'); a.href = url; a.download = audioFile.split(/[\\\\/]/).pop() || 'story.ogg'; a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
-    } catch (err) { setError('Download audio: ' + err.message) }
+    } catch (err) { setError(t('storyTrialAdvanced.audioDownloadError', { error: err.message })) }
   }
   async function generateIllustrations() {
     if (!canPlanImages || !reply || imagesBusy) return
-    setImagesBusy(true); setImageError(''); setImages([]); setImageStatus('Pianificazione scene…')
+    setImagesBusy(true); setImageError(''); setImages([]); setImageStatus(t('storyTrialAdvanced.planningScenes'))
     const count = Math.max(1, Math.min(12, Number(imageCount) || 3))
     const styleExtra = imageStyle.trim().slice(0, 500)
     const artDirection = agent === 'Story Whisper' && kidsMode
@@ -132,32 +134,32 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
         idToken: token, storyText: reply, imageCount: count,
         artDirection, styleExtra: styleExtra ? 'Additional art direction: ' + styleExtra + '. ' : '',
         model: 'mistral', fallbackModels: PLANNER_FALLBACK_MODELS,
-        onStatus: s => setImageStatus(s.kind === 'batch' ? 'Pianificazione scene ' + s.from + '–' + s.to + '/' + s.total + ' (' + s.model + ')' : 'Preparazione storyboard…'),
+        onStatus: s => setImageStatus(s.kind === 'batch' ? t('storyTrialAdvanced.planningBatch', { from: s.from, to: s.to, total: s.total, model: s.model }) : t('storyTrialAdvanced.preparingStoryboard')),
       })
-      setImages(scenes.map((s, i) => ({ id: i + 1, title: s.title, prompt: s.prompt, src: '', status: 'In coda' })))
-      setImageStatus('Scarico il modello LLM dalla memoria…')
+      setImages(scenes.map((s, i) => ({ id: i + 1, title: s.title, prompt: s.prompt, src: '', status: t('storyTrialAdvanced.imageQueued') })))
+      setImageStatus(t('storyTrialAdvanced.unloadingModel'))
       try { await unloadOllama(token) } catch {}
       for (let i = 0; i < scenes.length; i++) {
         const scene = scenes[i], n = i + 1
         try {
-          setImageStatus('Generazione immagine ' + n + '/' + count + ': ' + scene.title)
-          setImages(old => old.map(x => x.id === n ? { ...x, status: 'Generazione…' } : x))
+          setImageStatus(t('storyTrialAdvanced.generatingImage', { n, count, title: scene.title }))
+          setImages(old => old.map(x => x.id === n ? { ...x, status: t('storyTrialAdvanced.generating') } : x))
           const [width, height] = imageFormat.split('x').map(Number)
           const preset = agent === 'Story Whisper' && kidsMode ? 'sw_kids' : agent === 'Night Story' ? 'ns_free' : ''
           const job = await createImageJob(token, scene.prompt, { width, height, steps: Math.max(1, Math.min(15, Number(imageSteps) || 8)), preset })
           const result = await waitForImageResult(token, job, {
             fetchStatus: id => fetchJobStatusWithRetry(token, id),
-            onProgress: (status, seconds) => setImageStatus('Immagine ' + n + '/' + count + ': ' + status + ' · ' + formatElapsed(seconds)),
+            onProgress: (status, seconds) => setImageStatus(t('storyTrialAdvanced.imageProgress', { n, count, status, elapsed: formatElapsed(seconds) })), 
           })
           const src = resultToDataUrl(result)
-          setImages(old => old.map(x => x.id === n ? { ...x, src, status: 'Completata' } : x))
+          setImages(old => old.map(x => x.id === n ? { ...x, src, status: t('storyTrialAdvanced.imageCompleted') } : x))
         } catch (err) {
-          setImages(old => old.map(x => x.id === n ? { ...x, status: 'Errore: ' + (err.message || String(err)) } : x))
-          throw new Error('Scena ' + n + ': ' + (err.message || String(err)))
+          setImages(old => old.map(x => x.id === n ? { ...x, status: t('storyTrialAdvanced.imageError', { error: err.message || String(err) }) } : x))
+          throw new Error(t('storyTrialAdvanced.sceneError', { n, error: err.message || String(err) }))
         }
         if (i < scenes.length - 1) await new Promise(resolve => setTimeout(resolve, 12000))
       }
-      setImageStatus('Storyboard completato · ' + count + ' immagini')
+      setImageStatus(t('storyTrialAdvanced.storyboardCompleted', { count }))
     } catch (err) { setImageError(err.message || String(err)); setImageStatus('') }
     finally { setImagesBusy(false) }
   }
@@ -166,48 +168,48 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
   const button = { ...field, cursor: 'pointer' }
   return <div style={{ color: '#e2e8f0' }}>
     <section style={panel}>
-      <h3 style={{ marginTop: 0 }}>🎙️ Audio & Story Generator</h3>
+      <h3 style={{ marginTop: 0 }}>{t('storyTrialAdvanced.heading')}</h3>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
-        <label style={{display:'flex',flexDirection:'column',gap:6,width:'100%'}}><select aria-label="Agent" style={{...field,width:'100%',boxSizing:'border-box'}} value={agent} disabled={busy} onChange={e => { const next = e.target.value; setAgent(next); if (!ADV_LANGS[next].some(x => x[0] === language)) setLanguage('it') }}><option>Story Whisper</option><option>Night Story</option></select></label>
-        <div style={{display:'flex',minWidth:0,maxWidth:'100%',width:'100%'}}><div style={{display:'flex',flexWrap:'nowrap',gap:2,alignItems:'center',width:'100%',minWidth:0,paddingBottom:2}}>{ADV_LANGS[agent].map(([code,flag,name]) => <button key={code} type="button" title={name} aria-label={name} aria-pressed={language===code} disabled={busy} onClick={() => setLanguage(code)} style={{...button,flex:'1 1 0',minWidth:0,minHeight:38,boxSizing:'border-box',padding:'4px 0',whiteSpace:'nowrap',display:'flex',alignItems:'center',justifyContent:'center',borderColor:language===code?'#a5b4fc':'#64748b',background:language===code?'rgba(99,102,241,.4)':'rgba(10,15,22,.55)',fontSize:13}}>{flag === CATALAN_FLAG ? <span aria-hidden="true" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',width:22,height:18,verticalAlign:'middle',flex:'0 0 auto',border:'1px solid rgba(255,255,255,.35)',borderRadius:2}}><span style={{display:'block',width:16,height:11,borderRadius:1,background:'repeating-linear-gradient(to bottom,#f5c842 0 1.5px,#c62828 1.5px 3px)'}}/></span> : flag === RUSSIAN_FLAG ? <span aria-label="Bandiera russa coperta da una bandiera pirata" role="img" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',position:'relative',width:18,height:14,verticalAlign:'middle',flex:'0 0 auto',border:'1px solid rgba(255,255,255,.35)',borderRadius:2,overflow:'hidden'}}><span style={{display:'block',position:'relative',overflow:'hidden',width:16,height:11,borderRadius:1,background:'linear-gradient(to bottom,#fff 0 33.33%,#2454a4 33.33% 66.66%,#d52b1e 66.66% 100%)'}}><span style={{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'68%',height:'125%',display:'flex',alignItems:'center',justifyContent:'center',background:'#111',color:'#fff',fontSize:10,lineHeight:1,textShadow:'0 0 1px #fff'}}>☠</span></span></span> : flag}</button>)}</div></div>
+        <label style={{display:'flex',flexDirection:'column',gap:6,width:'100%'}}><select aria-label={t('storyTrialAdvanced.agentAria')} style={{...field,width:'100%',boxSizing:'border-box'}} value={agent} disabled={busy} onChange={e => { const next = e.target.value; setAgent(next); if (!ADV_LANGS[next].some(x => x[0] === language)) setLanguage('it') }}><option>Story Whisper</option><option>Night Story</option></select></label>
+        <div style={{display:'flex',minWidth:0,maxWidth:'100%',width:'100%'}}><div style={{display:'flex',flexWrap:'nowrap',gap:2,alignItems:'center',width:'100%',minWidth:0,paddingBottom:2}}>{ADV_LANGS[agent].map(([code,flag,name]) => <button key={code} type="button" title={name} aria-label={name} aria-pressed={language===code} disabled={busy} onClick={() => setLanguage(code)} style={{...button,flex:'1 1 0',minWidth:0,minHeight:38,boxSizing:'border-box',padding:'4px 0',whiteSpace:'nowrap',display:'flex',alignItems:'center',justifyContent:'center',borderColor:language===code?'#a5b4fc':'#64748b',background:language===code?'rgba(99,102,241,.4)':'rgba(10,15,22,.55)',fontSize:13}}>{flag === CATALAN_FLAG ? <span aria-hidden="true" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',width:22,height:18,verticalAlign:'middle',flex:'0 0 auto',border:'1px solid rgba(255,255,255,.35)',borderRadius:2}}><span style={{display:'block',width:16,height:11,borderRadius:1,background:'repeating-linear-gradient(to bottom,#f5c842 0 1.5px,#c62828 1.5px 3px)'}}/></span> : flag === RUSSIAN_FLAG ? <span aria-label={t('storyTrialAdvanced.russianFlagAria')} role="img" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',boxSizing:'border-box',position:'relative',width:18,height:14,verticalAlign:'middle',flex:'0 0 auto',border:'1px solid rgba(255,255,255,.35)',borderRadius:2,overflow:'hidden'}}><span style={{display:'block',position:'relative',overflow:'hidden',width:16,height:11,borderRadius:1,background:'linear-gradient(to bottom,#fff 0 33.33%,#2454a4 33.33% 66.66%,#d52b1e 66.66% 100%)'}}><span style={{position:'absolute',left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'68%',height:'125%',display:'flex',alignItems:'center',justifyContent:'center',background:'#111',color:'#fff',fontSize:10,lineHeight:1,textShadow:'0 0 1px #fff'}}>☠</span></span></span> : flag}</button>)}</div></div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}><input type="checkbox" checked={wantsTts} onChange={e => setWantsTts(e.target.checked)} disabled={busy}/> Audio 🎧</label>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}>Ollama <select aria-label="Modello Ollama" value={chatModel} onChange={e => setChatModel(e.target.value)} disabled={busy} style={{ ...field, padding: '6px 8px', fontSize: 13 }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}><input type="checkbox" checked={wantsTts} onChange={e => setWantsTts(e.target.checked)} disabled={busy}/> {t('storyTrialAdvanced.audio')} 🎧</label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap' }}>Ollama <select aria-label={t('storyTrialAdvanced.modelAria')} value={chatModel} onChange={e => setChatModel(e.target.value)} disabled={busy} style={{ ...field, padding: '6px 8px', fontSize: 13 }}>
             {['gemma4', 'llama3', 'mistral', 'qwen2.5', 'deepseek-r1'].map(model => <option key={model} value={model}>{model}</option>)}
           </select></label>
         </div>
       </div>
       <form onSubmit={sendText}>
-        <textarea value={prompt} onChange={e => setPrompt(e.target.value)} rows={4} maxLength={4000} placeholder="Scrivi una richiesta o un'idea per la storia…" disabled={busy} style={{ ...field, width: '100%', boxSizing: 'border-box' }}/>
+        <textarea value={prompt} onChange={e => setPrompt(e.target.value)} rows={4} maxLength={4000} placeholder={t('storyTrialAdvanced.promptPlaceholder')} disabled={busy} style={{ ...field, width: '100%', boxSizing: 'border-box' }}/>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-          <button type="submit" disabled={busy || !prompt.trim()} style={button}>{busy ? 'Elaborazione…' : 'Invia testo'}</button>
-          {!recording ? <button type="button" disabled={busy} onClick={startRecording} style={button}>🎙️ Registra</button> : <button type="button" onClick={stopRecording} style={button}>⏹ Stop</button>}
-          {recordedBlob && <button type="button" disabled={busy} onClick={sendRecording} style={button}>Invia audio</button>}
-          {recordedBlob && <button type="button" onClick={() => { setRecordedBlob(null); setRecordedUrl('') }} style={button}>Scarta registrazione</button>}
+          <button type="submit" disabled={busy || !prompt.trim()} style={button}>{busy ? t('storyTrialAdvanced.processing') : t('storyTrialAdvanced.sendText')}</button>
+          {!recording ? <button type="button" disabled={busy} onClick={startRecording} style={button}>{t('storyTrialAdvanced.record')}</button> : <button type="button" onClick={stopRecording} style={button}>{t('storyTrialAdvanced.stop')}</button>}
+          {recordedBlob && <button type="button" disabled={busy} onClick={sendRecording} style={button} >{t('storyTrialAdvanced.sendAudio')}</button>}
+          {recordedBlob && <button type="button" onClick={() => { setRecordedBlob(null); setRecordedUrl('') }} style={button} >{t('storyTrialAdvanced.discardRecording')}</button>}
         </div>
       </form>
       {recordedUrl && <audio controls src={recordedUrl} style={{ width: '100%', marginTop: 12 }}/>}
       {error && <p role="alert" style={{ color: '#fca5a5' }}>{error}</p>}
     </section>
     {reply && <section style={panel}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}><h3 style={{ marginTop: 0 }}>Risposta</h3><button type="button" style={button} onClick={() => navigator.clipboard?.writeText(reply)}>Copia testo</button></div>
-      {audioUrl && <div style={{ marginBottom: 12 }}><audio ref={playerRef} controls preload="metadata" src={audioUrl} style={{ width: '100%' }}/><button type="button" style={button} onClick={downloadAudio}>⬇ Scarica OGG</button></div>}
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}><h3 style={{ marginTop: 0 }}>{t('storyTrialAdvanced.response')}</h3><button type="button" style={button} onClick={() => navigator.clipboard?.writeText(reply)}>{t('storyTrialAdvanced.copyText')}</button></div>
+      {audioUrl && <div style={{ marginBottom: 12 }}><audio ref={playerRef} controls preload="metadata" src={audioUrl} style={{ width: '100%' }}/><button type="button" style={button} onClick={downloadAudio}>{t('storyTrialAdvanced.downloadOgg')}</button></div>}
       <p style={{ whiteSpace: 'pre-wrap', lineHeight: 1.65 }}>{reply}</p>
     </section>}
     <section style={panel}>
-      <h3 style={{ marginTop: 0 }}>🖼️ Story generator · Illustrazioni</h3>
-      {!canPlanImages ? <p>La pianificazione delle scene usa l'endpoint admin: disponibile solo per il ruolo admin. La registrazione e l'audio restano disponibili.</p> : <>
+      <h3 style={{ marginTop: 0 }}>{t('storyTrialAdvanced.illustrationsTitle')}</h3>
+      {!canPlanImages ? <p>{t('storyTrialAdvanced.imageAdminOnly')}</p> : <>
         <div style={{ display: 'flex', flexWrap: 'nowrap', gap: 6, alignItems: 'end', width: '100%', minWidth: 0 }}>
-          <label style={{ display: 'flex', flex: '1.05 1 0', flexDirection: 'column', gap: 4, minWidth: 0, fontSize: 11 }}>Numero immagini <select value={imageCount} disabled={imagesBusy} onChange={e => setImageCount(Number(e.target.value))} style={{ ...field, width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '7px 3px', fontSize: 12 }}>{Array.from({ length: 12 }, (_, i) => i + 1).map(count => <option key={count} value={count}>{count} {count === 1 ? 'immagine' : 'immagini'}</option>)}</select></label>
-          <label style={{ display: 'flex', flex: '1.2 1 0', flexDirection: 'column', gap: 4, minWidth: 0, fontSize: 11 }}>Formato <select value={imageFormat} disabled={imagesBusy} onChange={e => setImageFormat(e.target.value)} style={{ ...field, width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '7px 3px', fontSize: 12 }}>{[['512x512', '1:1 · 512'], ['768x768', '1:1 · 768'], ['1024x1024', '1:1 · 1024'], ['768x576', '4:3 · 768'], ['1024x768', '4:3 · 1024'], ['1280x720', '16:9 · 1280'], ['960x640', '3:2 · 960']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-          <label style={{ display: 'flex', flex: '.8 1 0', flexDirection: 'column', gap: 4, minWidth: 0, fontSize: 11 }}>Steps <select value={imageSteps} disabled={imagesBusy} onChange={e => setImageSteps(Number(e.target.value))} style={{ ...field, width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '7px 3px', fontSize: 12 }}>{IMG_STEPS.map(step => <option key={step} value={step}>{step} step</option>)}</select></label>
-          {agent === 'Story Whisper' ? <label style={{ display: 'flex', flex: '1 1 0', minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 4, fontSize: 11, whiteSpace: 'nowrap' }}><input type="checkbox" checked={kidsMode} onChange={e => setKidsMode(e.target.checked)}/> Stile kids</label> : <label style={{ display: 'flex', flex: '1 1 0', flexDirection: 'column', gap: 4, minWidth: 0, fontSize: 11 }}>Genere <select value={genre} onChange={e => setGenre(e.target.value)} style={{ ...field, width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '7px 3px', fontSize: 12 }}>{['Random','Amore','Comico','Culturale','Drammatica','Horror','Osè','Ricerca'].map(x => <option key={x} value={x}>{x}</option>)}</select></label>}
+          <label style={{ display: 'flex', flex: '1.05 1 0', flexDirection: 'column', gap: 4, minWidth: 0, fontSize: 11 }}>{t('storyTrialAdvanced.imageCount')} <select value={imageCount} disabled={imagesBusy} onChange={e => setImageCount(Number(e.target.value))} style={{ ...field, width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '7px 3px', fontSize: 12 }}>{Array.from({ length: 12 }, (_, i) => i + 1).map(count => <option key={count} value={count}>{count} {count === 1 ? t('storyTrialAdvanced.imageSingular') : t('storyTrialAdvanced.imagePlural')}</option>)}</select></label>
+          <label style={{ display: 'flex', flex: '1.2 1 0', flexDirection: 'column', gap: 4, minWidth: 0, fontSize: 11 }}>{t('storyTrialAdvanced.format')} <select value={imageFormat} disabled={imagesBusy} onChange={e => setImageFormat(e.target.value)} style={{ ...field, width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '7px 3px', fontSize: 12 }}>{[['512x512', '1:1 · 512'], ['768x768', '1:1 · 768'], ['1024x1024', '1:1 · 1024'], ['768x576', '4:3 · 768'], ['1024x768', '4:3 · 1024'], ['1280x720', '16:9 · 1280'], ['960x640', '3:2 · 960']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          <label style={{ display: 'flex', flex: '.8 1 0', flexDirection: 'column', gap: 4, minWidth: 0, fontSize: 11 }}>{t('storyTrialAdvanced.steps')} <select value={imageSteps} disabled={imagesBusy} onChange={e => setImageSteps(Number(e.target.value))} style={{ ...field, width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '7px 3px', fontSize: 12 }}>{IMG_STEPS.map(step => <option key={step} value={step}>{step} {t('storyTrialAdvanced.stepUnit')}</option>)}</select></label>
+          {agent === 'Story Whisper' ? <label style={{ display: 'flex', flex: '1 1 0', minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 4, fontSize: 11, whiteSpace: 'nowrap' }}><input type="checkbox" checked={kidsMode} onChange={e => setKidsMode(e.target.checked)}/> {t('storyTrialAdvanced.kidsStyle')}</label> : <label style={{ display: 'flex', flex: '1 1 0', flexDirection: 'column', gap: 4, minWidth: 0, fontSize: 11 }}>{t('storyTrialAdvanced.genre')} <select value={genre} onChange={e => setGenre(e.target.value)} style={{ ...field, width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '7px 3px', fontSize: 12 }}>{[['Random','genreRandom'],['Amore','genreLove'],['Comico','genreComedy'],['Culturale','genreCultural'],['Drammatica','genreDrama'],['Horror','genreHorror'],['Osè','genreErotic'],['Ricerca','genreResearch']].map(([value,key]) => <option key={value} value={value}>{t('storyTrialAdvanced.' + key)}</option>)}</select></label>}
         </div>
-        <textarea value={imageStyle} onChange={e => setImageStyle(e.target.value)} rows={2} maxLength={500} placeholder="Direzione artistica aggiuntiva (opzionale)" style={{ ...field, width: '100%', boxSizing: 'border-box', marginTop: 12 }}/>
-        <button type="button" disabled={!reply || imagesBusy} onClick={generateIllustrations} style={{ ...button, marginTop: 10 }}>{imagesBusy ? 'Generazione…' : 'Genera storyboard'}</button>
+        <textarea value={imageStyle} onChange={e => setImageStyle(e.target.value)} rows={2} maxLength={500} placeholder={t('storyTrialAdvanced.artDirectionPlaceholder')} style={{ ...field, width: '100%', boxSizing: 'border-box', marginTop: 12 }}/>
+        <button type="button" disabled={!reply || imagesBusy} onClick={generateIllustrations} style={{ ...button, marginTop: 10 }}>{imagesBusy ? t('storyTrialAdvanced.generating') : t('storyTrialAdvanced.generateStoryboard')}</button>
         {imageStatus && <p aria-live="polite">{imageStatus}</p>}{imageError && <p role="alert" style={{ color: '#fca5a5' }}>{imageError}</p>}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 14, marginTop: 12 }}>
-          {images.map(item => <article key={item.id} style={{ ...panel, marginTop: 0 }}><strong>{item.id}. {item.title}</strong><p style={{ fontSize: 13 }}>{item.status}</p>{item.src && <img src={item.src} alt={item.title} style={{ width: '100%', borderRadius: 8 }}/>}<details><summary>Prompt scena</summary><p>{item.prompt}</p></details></article>)}
+          {images.map(item => <article key={item.id} style={{ ...panel, marginTop: 0 }}><strong>{item.id}. {item.title}</strong><p style={{ fontSize: 13 }}>{item.status}</p>{item.src && <img src={item.src} alt={item.title} style={{ width: '100%', borderRadius: 8 }}/>}<details><summary>{t('storyTrialAdvanced.scenePrompt')}</summary><p>{item.prompt}</p></details></article>)}
         </div>
       </>}
     </section>
