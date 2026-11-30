@@ -767,8 +767,9 @@ export default function LeleAdmin() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               prompt: `audio e testo ${cleanPrompt}`,
-              language: 'en',
+              language: AUDIO_LANGUAGE,
               chat_id: FORCED_ADMIN_CHAT_ID,
+              wants_tts: true,
               ...(superOptions || {}),
             }),
           })
@@ -1096,8 +1097,9 @@ export default function LeleAdmin() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             prompt: wantsTts ? `audio e testo ${lelesClean}` : text,
-            language: 'en',
+            language: AUDIO_LANGUAGE,
             chat_id: FORCED_ADMIN_CHAT_ID,
+            wants_tts: wantsTts,
           }),
         })
         applyAudioReply(data, LELES_AGENT)
