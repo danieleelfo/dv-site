@@ -880,7 +880,7 @@ export default function LeleAdmin() {
           text: String(storyText || '').slice(0, 60000),
           agent,
           audio_filename: String(audioFile || ''),
-          language: AUDIO_LANGUAGE,
+          language: 'auto',
           scenes: Array.isArray(scenes) ? scenes : [],
         }),
       })
