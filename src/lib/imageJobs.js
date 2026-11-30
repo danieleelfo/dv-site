@@ -17,47 +17,88 @@ export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // adminJson in Test2 e apiJson in StoriesTab).
 // ------------------------------------------------------------
 export async function apiJson(idToken, path, init = {}, timeoutMs = 310000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(`${API}${path}`, {
-      ...init,
-      headers: { ...(init.headers || {}), Authorization: `Bearer ${idToken}` },
-      signal: controller.signal,
-    });
-    if (res.status === 401 || res.status === 403) {
-      const err = new Error(
-        res.status === 401
-          ? "Sessione scaduta, effettua di nuovo il login."
-          : "Accesso non autorizzato per questo account Google. 🏴‍☠️"
-      );
-      err.status = res.status;
-      throw err;
-    }
-    if (!res.ok) {
-      let detail = `HTTP ${res.status}: ${res.statusText}`;
-      try {
-        const data = await res.json();
-        if (typeof data.detail === "string") detail = data.detail;
-        else if (data.detail) detail = JSON.stringify(data.detail);
-      } catch (e) {
-        /* formato inatteso: manteniamo il messaggio base */
-      }
-      const err = new Error(detail);
-      err.status = res.status;
-      throw err;
-    }
-    return await res.json();
-  } catch (err) {
-    if (err.name === "AbortError") {
-      throw new Error("Timeout: il server non ha risposto in tempo. 😵‍💫");
-    }
-    throw err;
-  } finally {
-    clearTimeout(timer);
-  }
-}
+  const isAdminChat = /\/api\/admin\/chat\/?$/.test(path)
+    && String(init.method || "GET").toUpperCase() === "POST";
+  const requestInit = { ...init };
 
+  // LeleAdmin chat uses short HTTP requests + authenticated polling.
+  // This works on mobile too: the LLM keeps running server-side when the
+  // browser backgrounds the page or the initial request has already returned.
+  if (isAdminChat) {
+    const headers = { ...(requestInit.headers || {}), "Content-Type": "application/json" };
+    let body = {};
+    try {
+      body = typeof requestInit.body === "string" ? JSON.parse(requestInit.body) : {};
+    } catch {
+      throw new Error("Payload chat non valido.");
+    }
+    requestInit.headers = headers;
+    requestInit.body = JSON.stringify({ ...body, async_mode: true });
+  }
+
+  const request = async (url, options = {}, requestTimeout = timeoutMs) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), requestTimeout);
+    try {
+      const res = await fetch(`${API}${url}`, {
+        ...options,
+        headers: { ...(options.headers || {}), Authorization: `Bearer ${idToken}` },
+        signal: controller.signal,
+      });
+      if (res.status === 401 || res.status === 403) {
+        const err = new Error(
+          res.status === 401
+            ? "Sessione scaduta, effettua di nuovo il login."
+            : "Accesso non autorizzato per questo account Google. 🏴‍☠️"
+        );
+        err.status = res.status;
+        throw err;
+      }
+      if (!res.ok) {
+        let detail = `HTTP ${res.status}: ${res.statusText}`;
+        try {
+          const data = await res.json();
+          if (typeof data.detail === "string") detail = data.detail;
+          else if (data.detail) detail = JSON.stringify(data.detail);
+        } catch { /* keep HTTP status */ }
+        const err = new Error(detail);
+        err.status = res.status;
+        throw err;
+      }
+      return await res.json();
+    } catch (err) {
+      if (err.name === "AbortError") {
+        throw new Error("Timeout: il server non ha risposto in tempo. 😵‍💫");
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+
+  const data = await request(path, requestInit);
+  if (!isAdminChat || !data?.job_id) return data;
+
+  const deadline = Date.now() + 30 * 60 * 1000;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    const status = await request(
+      `/api/admin/chat/jobs/${encodeURIComponent(data.job_id)}`,
+      { method: "GET" },
+      20000
+    );
+    if (status.status === "completed") return status.result;
+    if (status.status === "failed") {
+      const message = typeof status.error === "string"
+        ? status.error
+        : JSON.stringify(status.error || "Errore durante l'elaborazione Leles.");
+      const err = new Error(message);
+      err.status = status.status_code || 500;
+      throw err;
+    }
+  }
+  throw new Error("La richiesta Leles è ancora in elaborazione. Riapri la pagina e riprova a controllare lo stato.");
+}
 // Blob con auth header -> objectURL (per <audio> e <img> privati).
 export async function authBlobUrl(idToken, path, timeoutMs = 60000) {
   const res = await fetch(`${API}${path}`, {
