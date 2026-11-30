@@ -881,6 +881,7 @@ class AdminChatRequest(BaseModel):
     # Opzioni facoltative: i client legacy continuano a funzionare.
     use_memory: bool | None = None
     temperature: float | None = None
+    wants_tts: bool = False
 
 
 @app.post("/api/admin/chat")
@@ -901,7 +902,7 @@ async def admin_chat_router(
         req.chat_id
     )
 
-    return await forward_to_agent(
+    result = await forward_to_agent(
         ADMIN_AGENT,
         req.prompt,
         chat_id,
@@ -917,6 +918,48 @@ async def admin_chat_router(
             if value is not None
         },
     )
+
+    # La sintesi è opzionale: la risposta testuale deve restare disponibile
+    # anche se Piper/ffmpeg non sono installati o la generazione fallisce.
+    if req.wants_tts and isinstance(result, dict):
+        spoken_text = result.get("answer") or result.get("response") or ""
+        if isinstance(spoken_text, str) and spoken_text.strip():
+            try:
+                async with httpx.AsyncClient(timeout=180.0) as client:
+                    tts_response = await client.post(
+                        "http://127.0.0.1:8082/tts/synthesize",
+                        json={"text": spoken_text, "language": req.language},
+                    )
+                if tts_response.status_code == 200:
+                    result.update(tts_response.json())
+                else:
+                    result["audio_error"] = tts_response.text[:500]
+            except httpx.RequestError as exc:
+                result["audio_error"] = str(exc)[:500]
+
+    return result
+
+
+@app.get("/api/admin/chat/tts/{filename}")
+@app.get("/api/admin/chat/tts/{filename}/")
+async def admin_chat_tts(filename: str, authorization: str | None = Header(None)):
+    verify_admin_token(authorization)
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,200}", filename):
+        raise HTTPException(status_code=400, detail="Nome file audio non valido.")
+
+    target_url = f"http://127.0.0.1:8082/tts/{filename}"
+    async with httpx.AsyncClient(timeout=60.0) as client:
+        try:
+            response = await client.get(target_url)
+            if response.status_code == 404:
+                raise HTTPException(status_code=404, detail="Audio non trovato.")
+            if response.status_code >= 400:
+                raise HTTPException(status_code=502, detail="Errore nel recupero audio da Leles.")
+            return Response(content=response.content, media_type="audio/ogg")
+        except HTTPException:
+            raise
+        except httpx.RequestError as exc:
+            raise HTTPException(status_code=502, detail=f"Impossibile raggiungere Leles TTS: {exc}")
 
 
 # ==========================================================================
