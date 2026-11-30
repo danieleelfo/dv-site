@@ -13,6 +13,7 @@ import re
 
 from git_admin import build_git_admin_router
 from git_admin_branches import build_git_admin_branches_router
+from git_admin_patches import build_git_admin_patches_router
 from query_db import build_query_db_router
 from image_bubbles import build_bubbles_router
 from comic_page import build_comic_page_router
@@ -301,6 +302,11 @@ app.include_router(
 # Branches Admin:
 app.include_router(
     build_git_admin_branches_router(verify_admin_token)
+)
+
+# Patch Admin: applica una patch da incoming_files (preview + conferma)
+app.include_router(
+    build_git_admin_patches_router(verify_admin_token)
 )
 
 # QUERYDB — browse DB read-only per QueryDb.jsx

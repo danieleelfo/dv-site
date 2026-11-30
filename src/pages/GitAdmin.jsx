@@ -37,6 +37,7 @@ const DIFF_SCOPES = [
 const PR_STATE_LABEL = { open: "aperta", merged: "unita", closed: "chiusa", unknown: "non unita" };
 
 const BRANCH_ACTIONS = ["rebase", "promote"];
+const PATCH_ACTIONS = ["apply_patch"];
 
 function parseJwt(token) {
   try {
@@ -176,6 +177,7 @@ export default function Test2() {
   const [prs, setPrs] = useState(null);
   const [prBusy, setPrBusy] = useState(false);
   const [prFilter, setPrFilter] = useState("open");
+  const [patches, setPatches] = useState(null);
 
   const [fdFiles, setFdFiles] = useState([]);
   const [fdFile, setFdFile] = useState("");
@@ -308,6 +310,19 @@ export default function Test2() {
     }
   }, [api, project]);
 
+  const loadPatches = useCallback(async (selectedProject = project) => {
+    setBusy("patches");
+    try {
+      const data = await api("/api/git/admin/patches?project=" + encodeURIComponent(selectedProject));
+      setPatches(data);
+    } catch (e) {
+      setPatches(null);
+      setError(e.message || String(e));
+    } finally {
+      setBusy("");
+    }
+  }, [api, project]);
+
   // Seleziona un branch o una PR: mostra cosa aggiunge rispetto a main.
   const inspectRef = useCallback((ref) => {
     setBaseRef(ref);
@@ -397,8 +412,9 @@ export default function Test2() {
       loadBranches(project);
       setPrs(null);
       loadPrs(project);
+      loadPatches(project);
     }
-  }, [auth.token, auth.allowed, project, loadFdFiles, loadBranches, loadPrs]);
+  }, [auth.token, auth.allowed, project, loadFdFiles, loadBranches, loadPrs, loadPatches]);
 
   useEffect(() => {
     if (auth.token && auth.allowed) loadStatus(project);
@@ -418,16 +434,16 @@ export default function Test2() {
     setBusy("preview");
 
     const isBranchAction = BRANCH_ACTIONS.includes(kind);
-
+    const isPatchAction = PATCH_ACTIONS.includes(kind);
     try {
       const data = await api(
-        isBranchAction ? "/api/git/admin/branch-preview" : "/api/git/admin/preview",
+        isBranchAction ? "/api/git/admin/branch-preview" : isPatchAction ? "/api/git/admin/patch-preview" : "/api/git/admin/preview",
         {
           method: "POST",
           body: JSON.stringify({
             project,
             action: kind,
-            target: isBranchAction && target ? target : undefined,
+            target: (isBranchAction || isPatchAction) && target ? target : undefined,
             message: kind === "commit" ? commitMessage.trim() : undefined,
           }),
         }
@@ -463,6 +479,7 @@ export default function Test2() {
     }
 
     const isBranchAction = BRANCH_ACTIONS.includes(action);
+    const isPatchAction = PATCH_ACTIONS.includes(action);
 
     setBusy("execute");
     setError("");
@@ -470,7 +487,7 @@ export default function Test2() {
 
     try {
       const result = await api(
-        isBranchAction ? "/api/git/admin/branch-execute" : "/api/git/admin/execute",
+        isBranchAction ? "/api/git/admin/branch-execute" : isPatchAction ? "/api/git/admin/patch-execute" : "/api/git/admin/execute",
         {
           method: "POST",
           body: JSON.stringify({
@@ -479,7 +496,7 @@ export default function Test2() {
             message: action === "commit" ? commitMessage.trim() : undefined,
             confirmation_phrase: confirmText.trim(),
             preview_id: preview.preview_id,
-            target: isBranchAction && actionTarget ? actionTarget : undefined,
+            target: (isBranchAction || isPatchAction) && actionTarget ? actionTarget : undefined,
           }),
         }
       );
@@ -506,6 +523,7 @@ export default function Test2() {
       await loadStatus(project);
       await loadDiff(project, scope);
       await loadBranches(project);
+      await loadPatches(project);
     } catch (e) {
       setError(e.message || String(e));
     } finally {
@@ -829,6 +847,43 @@ export default function Test2() {
             {prs.api_error ? " " + prs.api_error + "." : ""}
           </p>
         )}
+      </section>
+
+      <section className="panel branch-panel">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">PATCH</p>
+            <h2>Patch da applicare</h2>
+            <p className="muted small-copy">
+              Patch caricate in {patches?.dir_name || "incoming_files"}
+              {patches?.applied_count ? " (" + patches.applied_count + " già applicate in applied/)" : ""}.
+              "Anteprima" controlla che si applichi pulita e chiede la conferma;
+              il push resta un passo separato.
+            </p>
+          </div>
+          <button className="btn btn-quiet" disabled={!!busy} onClick={() => loadPatches(project)}>Ricarica</button>
+        </div>
+        {patches?.patches?.length ? (
+          <div className="branch-list">
+            {patches.patches.map((pt) => (
+              <div key={pt.name} className="branch-row">
+                <code>{pt.name}</code>
+                <span className="branch-meta">
+                  {pt.error ? "⚠ " + pt.error : (pt.mode === "am" ? pt.commits + " commit" : "diff semplice") +
+                    " · " + pt.files + " file · +" + pt.added + " −" + pt.removed + (pt.subject ? " · " + pt.subject : "")}
+                  <br />
+                  {(pt.modified || "").replace("T", " ")} · {Math.max(1, Math.round(pt.size / 1024))} KB
+                </span>
+                <button className="btn btn-quiet" disabled={!!busy || !!pt.error} onClick={() => prepareAction("apply_patch", pt.name)}>Anteprima</button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="muted small-copy">
+            {busy === "patches" ? "Carico le patch…" : "Nessuna patch .patch trovata. Caricala in " + (patches?.dir_name || "incoming_files") + " e premi Ricarica."}
+          </p>
+        )}
+        {patches?.truncated && <p className="muted small-copy">Elenco limitato alle patch più recenti.</p>}
       </section>
 
       <section className="main-grid">
@@ -1313,7 +1368,9 @@ export default function Test2() {
               {t("git.confirm", {
                 action: action === "force_pull"
                   ? t("git.forcePull").toLowerCase()
-                  : action,
+                  : action === "apply_patch"
+                    ? "applica patch"
+                    : action,
               })}
             </h2>
 

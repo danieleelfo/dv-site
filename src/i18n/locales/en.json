@@ -562,7 +562,10 @@
       "gitPrs": "Lists repository pull requests.",
       "gitRefdiff": "Inspects what a branch or PR adds compared with main.",
       "gitBranchPreview": "One-time preview of a branch operation (rebase/promote).",
-      "gitBranchExecute": "Executes a branch operation after explicit confirmation."
+      "gitBranchExecute": "Executes a branch operation after explicit confirmation.",
+      "gitPatches": "Lists the .patch files in the incoming_files folder, with commits, files and changed lines.",
+      "gitPatchPreview": "One-time preview of applying a patch (git apply --check).",
+      "gitPatchExecute": "Applies the patch (git am or git apply) after explicit confirmation; never pushes."
     },
     "nt": {
       "imgCompose": "grid/side/stack/bg layouts, 0-0.45 cross-fade. The composite can then go to img2img.",
@@ -591,7 +594,10 @@
       "gitPrs": "Retrieves GitHub pull requests associated with the repository.",
       "gitRefdiff": "ref can be a branch or PR reference; base defaults to remote main/master.",
       "gitBranchPreview": "One-time preview, 5-minute TTL, bound to the user and repository fingerprint.",
-      "gitBranchExecute": "Requires GIT_ADMIN_ALLOW_WRITE=1, a valid preview, exact confirmation phrase and unchanged repository."
+      "gitBranchExecute": "Requires GIT_ADMIN_ALLOW_WRITE=1, a valid preview, exact confirmation phrase and unchanged repository.",
+      "gitPatches": "The client never sends paths: the server only reads valid names inside the patch folder (GIT_ADMIN_PATCH_DIR or INCOMING_PATH).",
+      "gitPatchPreview": "One-time preview, 5-minute TTL, bound to the user, repository, patch name and sha256.",
+      "gitPatchExecute": "Requires GIT_ADMIN_ALLOW_WRITE=1, a valid preview, the exact phrase, and an unchanged patch and repository. Creates backup/pre-patch-<date> and moves the patch to applied/."
     },
     "port": {
       "gw": "public API gateway (uvicorn)",

@@ -562,7 +562,10 @@
       "gitPrs": "Liste les pull requests du dépôt.",
       "gitRefdiff": "Examine les changements apportés par une branche ou PR par rapport à main.",
       "gitBranchPreview": "Aperçu à usage unique d'une opération de branche (rebase/promote).",
-      "gitBranchExecute": "Exécute l'opération de branche après confirmation explicite."
+      "gitBranchExecute": "Exécute l'opération de branche après confirmation explicite.",
+      "gitPatches": "Liste les fichiers .patch du dossier incoming_files, avec commits, fichiers et lignes modifiées.",
+      "gitPatchPreview": "Aperçu à usage unique de l’application d’un patch (git apply --check).",
+      "gitPatchExecute": "Applique le patch (git am ou git apply) après confirmation explicite ; ne fait jamais de push."
     },
     "nt": {
       "imgCompose": "Disposition grid/side/stack/bg, fondu 0-0,45. Le composite peut ensuite passer en img2img.",
@@ -591,7 +594,10 @@
       "gitPrs": "Récupère les pull requests GitHub associées au dépôt.",
       "gitRefdiff": "ref peut être une branche ou une référence de PR ; base utilise main/master distant par défaut.",
       "gitBranchPreview": "Aperçu à usage unique, TTL de 5 minutes, lié à l'utilisateur et à l'empreinte du dépôt.",
-      "gitBranchExecute": "Nécessite GIT_ADMIN_ALLOW_WRITE=1, un aperçu valide, la phrase exacte et un dépôt inchangé."
+      "gitBranchExecute": "Nécessite GIT_ADMIN_ALLOW_WRITE=1, un aperçu valide, la phrase exacte et un dépôt inchangé.",
+      "gitPatches": "Le client n’envoie jamais de chemins : le serveur ne lit que des noms valides dans le dossier des patchs (GIT_ADMIN_PATCH_DIR ou INCOMING_PATH).",
+      "gitPatchPreview": "Aperçu à usage unique, TTL de 5 minutes, lié à l’utilisateur, au dépôt, au nom et au sha256 du patch.",
+      "gitPatchExecute": "Nécessite GIT_ADMIN_ALLOW_WRITE=1, un aperçu valide, la phrase exacte, un patch et un dépôt inchangés. Crée backup/pre-patch-<date> et déplace le patch dans applied/."
     },
     "port": {
       "gw": "gateway API public (uvicorn)",

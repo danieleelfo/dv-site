@@ -562,7 +562,10 @@
       "gitPrs": "Llista les pull requests del repositori.",
       "gitRefdiff": "Examina què aporta una branca o PR respecte de main.",
       "gitBranchPreview": "Vista prèvia d'un sol ús d'una operació de branca (rebase/promote).",
-      "gitBranchExecute": "Executa l'operació de branca després de la confirmació explícita."
+      "gitBranchExecute": "Executa l'operació de branca després de la confirmació explícita.",
+      "gitPatches": "Llista els fitxers .patch de la carpeta incoming_files, amb commits, fitxers i línies modificades.",
+      "gitPatchPreview": "Previsualització d’un sol ús per aplicar una patch (git apply --check).",
+      "gitPatchExecute": "Aplica la patch (git am o git apply) després de confirmació explícita; mai fa push."
     },
     "nt": {
       "imgCompose": "Disposició grid/side/stack/bg, esvaït 0-0,45. El compost pot passar després a img2img.",
@@ -591,7 +594,10 @@
       "gitPrs": "Consulta les pull requests de GitHub associades al repositori.",
       "gitRefdiff": "ref pot ser una branca o una referència de PR; base per defecte és main/master remot.",
       "gitBranchPreview": "Preview d'un sol ús, TTL de 5 minuts, vinculada a l'usuari i a l'empremta del repositori.",
-      "gitBranchExecute": "Requereix GIT_ADMIN_ALLOW_WRITE=1, preview vàlida, frase exacta i repositori sense canvis."
+      "gitBranchExecute": "Requereix GIT_ADMIN_ALLOW_WRITE=1, preview vàlida, frase exacta i repositori sense canvis.",
+      "gitPatches": "El client mai no envia rutes: el servidor només llegeix noms vàlids dins la carpeta de patches (GIT_ADMIN_PATCH_DIR o INCOMING_PATH).",
+      "gitPatchPreview": "Previsualització d’un sol ús, TTL de 5 minuts, lligada a l’usuari, repositori, nom i sha256 de la patch.",
+      "gitPatchExecute": "Requereix GIT_ADMIN_ALLOW_WRITE=1, previsualització vàlida, frase exacta i patch i repositori sense canvis. Crea backup/pre-patch-<data> i mou la patch a applied/."
     },
     "port": {
       "gw": "gateway API públic (uvicorn)",

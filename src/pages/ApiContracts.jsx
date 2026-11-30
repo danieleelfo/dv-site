@@ -653,6 +653,27 @@ const GROUPS = [
         notes: "api.nt.gitBranchExecute",
       },
       {
+        method: "GET", path: "/api/git/admin/patches", auth: true,
+        summary: "api.ep.gitPatches",
+        request: "?project=...",
+        response: '{ "dir_name", "patches": [{ "name", "size", "modified", "commits", "subject", "mode", "files", "added", "removed", "error" }], "truncated", "applied_count" }',
+        notes: "api.nt.gitPatches",
+      },
+      {
+        method: "POST", path: "/api/git/admin/patch-preview", auth: true,
+        summary: "api.ep.gitPatchPreview",
+        request: '{ "project", "action": "apply_patch", "target": "<nome>.patch" }',
+        response: '{ "preview_id", "safe", "summary", "warnings", "files", "output", "confirmation_phrase", ... }',
+        notes: "api.nt.gitPatchPreview",
+      },
+      {
+        method: "POST", path: "/api/git/admin/patch-execute", auth: true,
+        summary: "api.ep.gitPatchExecute",
+        request: '{ "project", "action": "apply_patch", "target", "confirmation_phrase", "preview_id" }',
+        response: '{ "ok": true, "message" }',
+        notes: "api.nt.gitPatchExecute",
+      },
+      {
         method: "POST", path: "/api/git/admin/preview", auth: true,
         summary: "api.ep.gitPreview",
         request: '{ "project", "action": "commit|push|pull|force_pull", "message"? }',

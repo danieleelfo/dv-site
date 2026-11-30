@@ -562,7 +562,10 @@
       "gitPrs": "Toont de pull requests van de repository.",
       "gitRefdiff": "Bekijk wat een branch of PR toevoegt ten opzichte van main.",
       "gitBranchPreview": "Eenmalige preview van een branchbewerking (rebase/promote).",
-      "gitBranchExecute": "Voert de branchbewerking uit na expliciete bevestiging."
+      "gitBranchExecute": "Voert de branchbewerking uit na expliciete bevestiging.",
+      "gitPatches": "Toont de .patch-bestanden in de map incoming_files, met commits, bestanden en gewijzigde regels.",
+      "gitPatchPreview": "Eenmalige voorvertoning van het toepassen van een patch (git apply --check).",
+      "gitPatchExecute": "Past de patch toe (git am of git apply) na expliciete bevestiging; doet nooit een push."
     },
     "nt": {
       "imgCompose": "Layouts grid/side/stack/bg, crossfade 0-0,45. Het composit kan daarna naar img2img.",
@@ -591,7 +594,10 @@
       "gitPrs": "Haalt GitHub-pull requests op die bij de repository horen.",
       "gitRefdiff": "ref kan een branch of PR-referentie zijn; base is standaard remote main/master.",
       "gitBranchPreview": "Eenmalige preview, TTL van 5 minuten, gekoppeld aan gebruiker en repository-fingerprint.",
-      "gitBranchExecute": "Vereist GIT_ADMIN_ALLOW_WRITE=1, geldige preview, exacte bevestigingszin en ongewijzigde repository."
+      "gitBranchExecute": "Vereist GIT_ADMIN_ALLOW_WRITE=1, geldige preview, exacte bevestigingszin en ongewijzigde repository.",
+      "gitPatches": "De client stuurt nooit paden: de server leest alleen geldige namen in de patchmap (GIT_ADMIN_PATCH_DIR of INCOMING_PATH).",
+      "gitPatchPreview": "Eenmalige preview, TTL van 5 minuten, gekoppeld aan gebruiker, repository, patchnaam en sha256.",
+      "gitPatchExecute": "Vereist GIT_ADMIN_ALLOW_WRITE=1, een geldige voorvertoning, de exacte zin en een ongewijzigde patch en repository. Maakt backup/pre-patch-<datum> en verplaatst de patch naar applied/."
     },
     "port": {
       "gw": "publieke API-gateway (uvicorn)",

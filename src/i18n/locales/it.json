@@ -562,7 +562,10 @@
       "gitPrs": "Elenca le pull request del repository.",
       "gitRefdiff": "Esamina cosa aggiunge un branch o una PR rispetto a main.",
       "gitBranchPreview": "Anteprima monouso di un'operazione sul branch (rebase/promote).",
-      "gitBranchExecute": "Esegue l'operazione sul branch dopo la conferma esplicita."
+      "gitBranchExecute": "Esegue l'operazione sul branch dopo la conferma esplicita.",
+      "gitPatches": "Elenco delle patch .patch presenti nella cartella incoming_files, con commit, file e righe modificate.",
+      "gitPatchPreview": "Anteprima monouso dell’applicazione di una patch (controllo git apply --check).",
+      "gitPatchExecute": "Applica la patch (git am o git apply) dopo la conferma esplicita; non fa push."
     },
     "nt": {
       "imgCompose": "Layout griglia/fila/colonna/sfondo, dissolvenza 0-0.45. Il composito può poi andare all'img2img.",
@@ -591,7 +594,10 @@
       "gitPrs": "Recupera le pull request GitHub associate al repository.",
       "gitRefdiff": "ref può essere un branch o un riferimento PR; base predefinito è main/master remoto.",
       "gitBranchPreview": "Preview monouso, TTL 5 minuti, legata all'utente e al fingerprint del repository.",
-      "gitBranchExecute": "Richiede GIT_ADMIN_ALLOW_WRITE=1, preview valida, frase esatta e repository invariato."
+      "gitBranchExecute": "Richiede GIT_ADMIN_ALLOW_WRITE=1, preview valida, frase esatta e repository invariato.",
+      "gitPatches": "Il client non manda mai percorsi: il server legge solo i nomi validi dentro la cartella patch (GIT_ADMIN_PATCH_DIR o INCOMING_PATH).",
+      "gitPatchPreview": "Preview monouso, TTL 5 minuti, legata a utente, repository, nome e sha256 della patch.",
+      "gitPatchExecute": "Richiede GIT_ADMIN_ALLOW_WRITE=1, preview valida, frase esatta, patch e repository invariati. Crea backup/pre-patch-<data> e sposta la patch in applied/."
     },
     "port": {
       "gw": "API gateway pubblico (uvicorn)",

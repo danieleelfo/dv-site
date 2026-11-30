@@ -562,7 +562,10 @@
       "gitPrs": "Lista las pull requests del repositorio.",
       "gitRefdiff": "Examina qué aporta una rama o PR respecto a main.",
       "gitBranchPreview": "Vista previa de un solo uso de una operación de rama (rebase/promote).",
-      "gitBranchExecute": "Ejecuta la operación de rama tras la confirmación explícita."
+      "gitBranchExecute": "Ejecuta la operación de rama tras la confirmación explícita.",
+      "gitPatches": "Lista los archivos .patch de la carpeta incoming_files, con commits, archivos y líneas modificadas.",
+      "gitPatchPreview": "Vista previa de un solo uso para aplicar un parche (git apply --check).",
+      "gitPatchExecute": "Aplica el parche (git am o git apply) tras confirmación explícita; nunca hace push."
     },
     "nt": {
       "imgCompose": "Disposición grid/side/stack/bg, fundido 0-0.45. El compuesto puede pasar luego a img2img.",
@@ -591,7 +594,10 @@
       "gitPrs": "Consulta las pull requests de GitHub asociadas al repositorio.",
       "gitRefdiff": "ref puede ser una rama o referencia de PR; base usa main/master remoto por defecto.",
       "gitBranchPreview": "Vista previa de un solo uso, TTL de 5 minutos, vinculada al usuario y a la huella del repositorio.",
-      "gitBranchExecute": "Requiere GIT_ADMIN_ALLOW_WRITE=1, vista previa válida, frase exacta y repositorio sin cambios."
+      "gitBranchExecute": "Requiere GIT_ADMIN_ALLOW_WRITE=1, vista previa válida, frase exacta y repositorio sin cambios.",
+      "gitPatches": "El cliente nunca envía rutas: el servidor solo lee nombres válidos dentro de la carpeta de parches (GIT_ADMIN_PATCH_DIR o INCOMING_PATH).",
+      "gitPatchPreview": "Vista previa de un solo uso, TTL de 5 minutos, vinculada al usuario, repositorio, nombre y sha256 del parche.",
+      "gitPatchExecute": "Requiere GIT_ADMIN_ALLOW_WRITE=1, vista previa válida, frase exacta y parche y repositorio sin cambios. Crea backup/pre-patch-<fecha> y mueve el parche a applied/."
     },
     "port": {
       "gw": "gateway API público (uvicorn)",
