@@ -1064,11 +1064,10 @@ export default function LeleAdmin() {
 
     if (targetAgent === LELES_AGENT) {
       if (isDanger(text)) {
-        setAudioError(
-          t('lele.err.dangerAudio')
-        )
+        const message = t('lele.err.dangerAudio')
+        setAudioError(message)
         setAudioBusy(false)
-        return
+        throw new Error(message)
       }
       const lelesClean = text.replace(/^(audio e testo|audio)\s*/i, '')
       try {
@@ -1090,6 +1089,7 @@ export default function LeleAdmin() {
           return
         }
         setAudioError(err.message)
+        throw err
       } finally {
         setAudioBusy(false)
       }
