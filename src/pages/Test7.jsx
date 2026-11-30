@@ -761,7 +761,7 @@ export default function LeleAdmin() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            prompt: `audio e testo ${cmd.replace(/^(audio e testo|audio)\\s*/i, '')}`,
+            prompt: `audio e testo ${cmd.replace(/^(audio e testo|audio)\s*/i, '')}`,
             language: 'en',
             chat_id: FORCED_ADMIN_CHAT_ID,
             ...(superOptions || {}),
