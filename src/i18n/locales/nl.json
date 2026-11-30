@@ -406,7 +406,9 @@
     },
     "unifiedMemoryTitle": "GraDV-geünificeerd geheugen (modelserver: RAM + Metal-GPU), zoals het GraDV-vak in het Systeempaneel",
     "comicPanelsAria": "Strippanelen per afbeelding",
-    "downloadAudio": "Audio downloaden"
+    "downloadAudio": "Audio downloaden",
+    "noMemory": "Geen geheugen",
+    "useMemory": "Geheugen gebruiken"
   },
   "qdb": {
     "loginSub": "Read-only browser van de PostgreSQL-databases (Leles, Emergence). Schrijven is niet mogelijk.",
