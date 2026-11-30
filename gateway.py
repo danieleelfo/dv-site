@@ -925,7 +925,7 @@ async def admin_chat_router(
         spoken_text = result.get("answer") or result.get("response") or ""
         if isinstance(spoken_text, str) and spoken_text.strip():
             try:
-                async with httpx.AsyncClient(timeout=180.0) as client:
+                async with httpx.AsyncClient(timeout=300.0) as client:
                     tts_response = await client.post(
                         "http://127.0.0.1:8082/tts/synthesize",
                         json={"text": spoken_text, "language": req.language},
