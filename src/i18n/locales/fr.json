@@ -406,7 +406,9 @@
     },
     "unifiedMemoryTitle": "Mémoire unifiée GraDV (serveur de modèles : RAM + GPU Metal), comme la case GraDV du panneau Système",
     "comicPanelsAria": "Cases de bande dessinée par image",
-    "downloadAudio": "Télécharger l’audio"
+    "downloadAudio": "Télécharger l’audio",
+    "noMemory": "Sans mémoire",
+    "useMemory": "Utiliser la mémoire"
   },
   "qdb": {
     "loginSub": "Navigateur en lecture seule des bases PostgreSQL (Leles, Emergence). Aucune écriture possible.",
