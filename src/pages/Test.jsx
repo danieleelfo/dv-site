@@ -2,15 +2,13 @@ import { useState } from "react";
 import barBackground from "../assets/file_0000000022e481f48dcc21720e309739.png";
 import TestBarAI from "./TestBarAI.jsx";
 import Test6 from "./Test6.jsx";
-import BarAiLegacyAnalysis from "./BarAiLegacyAnalysis.jsx";
 
 const TABS = [
-  { id: "current", label: "Attuale" },
+  { id: "current", label: "Assistente" },
   { id: "inventory", label: "Magazzino" },
   { id: "recipes", label: "Ricette" },
   { id: "ingredients", label: "Ingredienti" },
   { id: "business", label: "Business" },
-  { id: "analysis", label: "Analisi" },
 ];
 
 export default function Test() {
@@ -22,7 +20,7 @@ export default function Test() {
         <div>
           <div className="bar-console-eyebrow">BAR AI · TEST & OPERATIONS</div>
           <h1>Bar AI Console</h1>
-          <p>Chat, analisi e gestione operativa del database.</p>
+          <p>Assistente e gestione operativa del database.</p>
         </div>
       </header>
 
@@ -46,7 +44,6 @@ export default function Test() {
         {active === "recipes" && <Test6 key="recipes" initialTab="recipes" hideTabs hideHeader />}
         {active === "ingredients" && <Test6 key="ingredients" initialTab="ingredients" hideTabs hideHeader />}
         {active === "business" && <Test6 key="business" initialTab="suppliers" hideHeader allowedTabs={["suppliers", "orders", "orderitems"]} />}
-        {active === "analysis" && <BarAiLegacyAnalysis />}
       </section>
 
       <style>{`
