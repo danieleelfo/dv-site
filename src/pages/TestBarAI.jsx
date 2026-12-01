@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 const API = "https://api.danielevillanova.com";
 const USER_ID_KEY = "bar_ai_user_id";
+const LELES_TOKEN_KEY = "leles_admin_id_token";
+const LELES_TTS_PATH = "/api/admin/chat/tts";
 
 function getUserId() {
   try {
@@ -45,11 +48,105 @@ export default function TestBarAI() {
   const [response, setResponse] = useState(null);
   const [history, setHistory] = useState([]);
 
+  useEffect(() => {
+    audioUrlRef.current = audioUrl;
+    if (audioUrl && audioRef.current) {
+      audioRef.current.src = audioUrl;
+      audioRef.current.play().catch(() => {});
+    }
+  }, [audioUrl]);
+
+  useEffect(() => () => {
+    if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
+  }, []);
+
+  async function listenToAnalysis() {
+    const text = String(response?.answer || "").trim();
+    if (!text || ttsLoading) return;
+
+    // Se l'audio è già stato generato, il pulsante lo riproduce senza
+    // richiedere una nuova sintesi.
+    if (audioUrl && audioRef.current) {
+      if (audioRef.current.paused) audioRef.current.play().catch(() => {});
+      else audioRef.current.pause();
+      return;
+    }
+
+    setTtsLoading(true);
+    setTtsError("");
+    try {
+      const token = window.sessionStorage.getItem(LELES_TOKEN_KEY);
+      if (!token) {
+        throw new Error("Accedi prima a Leles Admin: serve la sessione Google per autorizzare il TTS.");
+      }
+
+      const language = String(
+        i18n.resolvedLanguage || i18n.language || document.documentElement.lang || "en"
+      ).toLowerCase().split("-")[0];
+
+      // Stesso flusso TTS già usato da LeleAdmin: Leles riceve il testo
+      // di Bar_AI e genera la relativa risposta audio nella lingua della NAV.
+      const ttsResponse = await fetch(`${API}/api/admin/chat/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          prompt: `audio e testo ${text}`,
+          language,
+          chat_id: 1010101011,
+          wants_tts: true,
+          use_memory: false,
+        }),
+      });
+      const ttsData = await ttsResponse.json().catch(() => ({}));
+      if (!ttsResponse.ok) {
+        const detail = typeof ttsData.detail === "string"
+          ? ttsData.detail
+          : ttsData.detail ? JSON.stringify(ttsData.detail) : ttsResponse.statusText;
+        throw new Error(`TTS HTTP ${ttsResponse.status}: ${detail}`);
+      }
+
+      const filename = [ttsData.audio_filename, ttsData.audio_path, ttsData.audio]
+        .map((value) => {
+          if (typeof value !== "string") return "";
+          const clean = value.split(/[\\\\/]/).pop() || "";
+          return clean.includes(".") ? clean : "";
+        })
+        .find(Boolean);
+
+      if (!filename) {
+        throw new Error(ttsData.audio_error || "Leles non ha restituito il file audio.");
+      }
+
+      const audioResponse = await fetch(
+        `${API}${LELES_TTS_PATH}/${encodeURIComponent(filename)}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (!audioResponse.ok) throw new Error(`Recupero audio HTTP ${audioResponse.status}`);
+      const blob = await audioResponse.blob();
+      if (!blob.size) throw new Error("Il file audio ricevuto è vuoto.");
+
+      const nextUrl = URL.createObjectURL(blob);
+      setAudioUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return nextUrl;
+      });
+    } catch (e) {
+      setTtsError(e.message || String(e));
+    } finally {
+      setTtsLoading(false);
+    }
+  }
+
   async function ask(text = question) {
     const q = text.trim();
     if (!q || loading) return;
     setLoading(true);
     setError("");
+    setTtsError("");
+    setAudioUrl("");
     setResponse(null);
     try {
       const res = await fetch(`${API}/api/bar-ai/ask/`, {
@@ -183,6 +280,23 @@ export default function TestBarAI() {
             {response.agent_type && <span className="bat-chip">Agente: {response.agent_type}</span>}
           </div>
           <div className="bat-answer">{response.answer || "Nessuna risposta testuale."}</div>
+          {response.answer && (
+            <div className="bat-listen">
+              <button
+                type="button"
+                onClick={listenToAnalysis}
+                disabled={ttsLoading}
+                aria-label="Ascolta analisi con Leles"
+              >
+                {ttsLoading ? "Leles sta preparando l'audio…" : audioUrl && !audioRef.current?.paused ? "Pausa audio" : audioUrl ? "Riproduci analisi" : "🔊 Ascolta analisi"}
+              </button>
+              <span className="bat-tts-language">
+                Lingua: {(i18n.resolvedLanguage || i18n.language || "en").toUpperCase().slice(0, 2)}
+              </span>
+              {ttsError && <span className="bat-tts-error">{ttsError}</span>}
+              {audioUrl && <audio ref={audioRef} controls preload="auto" />}
+            </div>
+          )}
 
           {response.error && <div className="bat-inline-error">Dettaglio: {response.error}</div>}
 
@@ -265,6 +379,12 @@ export default function TestBarAI() {
         .bat-result-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
         .bat-chip{font-size:11px;color:#a7f3d0;border:1px solid #065f46;border-radius:999px;padding:4px 8px}
         .bat-answer{white-space:pre-wrap;line-height:1.65;font-size:14px}
+        .bat-listen{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+        .bat-listen button{border:1px solid #047857;border-radius:8px;background:#064e3b;color:#d1fae5;font-weight:800;padding:9px 13px}
+        .bat-listen button:hover{background:#065f46}
+        .bat-tts-language{font-size:11px;color:#9ca3af}
+        .bat-tts-error{width:100%;font-size:12px;color:#fca5a5;white-space:pre-wrap}
+        .bat-listen audio{max-width:100%;height:34px}
         .bat-inline-error{margin-top:12px;color:#fca5a5;font-size:12px}
         .bat-table-wrap{overflow:auto;margin-top:22px}
         .bat-table-wrap h3{font-size:14px;margin:0 0 10px}
