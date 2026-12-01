@@ -210,7 +210,7 @@ const TABS = {
 // ------------------------------------------------------------
 // PAGINA
 // ------------------------------------------------------------
-export default function Test6({ initialTab = "ingredients", hideTabs = false, hideHeader = false } = {}) {
+export default function Test6({ initialTab = "ingredients", hideTabs = false, hideHeader = false, allowedTabs = null } = {}) {
   const { idToken, email, buttonRef, logout } = useGoogleAuth();
 
   const [tab, setTab] = useState(TABS[initialTab] ? initialTab : "ingredients");
@@ -278,6 +278,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
     setBusy(true);
     try {
       const cfg = TABS[tab];
+  const visibleTabs = allowedTabs ? Object.entries(TABS).filter(([key]) => allowedTabs.includes(key)) : Object.entries(TABS);
       const fields = {};
       cfg.cols.forEach((c) => {
         if (!c.ro) fields[c.k] = row[c.k];
@@ -393,7 +394,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
 
       {!hideTabs && (
         <div className="bau-tabs">
-          {Object.entries(TABS).map(([key, t]) => (
+          {visibleTabs.map(([key, t]) => (
             <button
               key={key}
               className={"bau-btn " + (tab === key ? "bau-tab-active" : "")}
