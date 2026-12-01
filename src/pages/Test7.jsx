@@ -814,25 +814,15 @@ export default function LeleAdmin() {
       } else {
         const targetLanguage = getAudioLanguage()
         const targetName = AUDIO_LANGUAGE_NAMES[targetLanguage] || 'English'
-        const translated = await adminJson(idToken, '/api/admin/chat', {
+        const translated = await adminJson(idToken, '/api/admin/translate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            prompt: [
-              'Translate the following speech transcription into ' + targetName + '.',
-              'Return only the translation. Do not answer the content, explain, summarize, or add introductions.',
-              'Preserve names, numbers, URLs, formatting, and the original meaning.',
-              '',
-              transcript,
-            ].join('\\n'),
-            language: targetLanguage,
-            chat_id: Math.floor(Math.random() * 9000000000) + 1000000000,
-            use_memory: false,
-            temperature: 0.1,
-            wants_tts: false,
+            text: transcript,
+            target_language: targetName,
           }),
         })
-        const translatedText = String(translated.answer || '').trim()
+        const translatedText = String(translated.translation || '').trim()
         if (!translatedText) throw new Error('Whisper non ha identificato con sicurezza la lingua e la traduzione non ha prodotto testo.')
         transcript = translatedText
         setPromptTranscriptLanguage(targetLanguage)
