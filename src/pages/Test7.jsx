@@ -261,14 +261,14 @@ function decodeJwtPayload(token) {
   }
 }
 
-async function callAdmin(idToken, prompt, timeoutMs = 310000, superOptions = null) {
+async function callAdmin(idToken, prompt, timeoutMs = 310000, superOptions = null, language = 'en') {
   try {
     const data = await adminJson(idToken, '/api/admin/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         prompt,
-        language: 'en',
+        language,
         chat_id: FORCED_ADMIN_CHAT_ID,
         ...(superOptions || {}),
       }),
@@ -854,6 +854,9 @@ export default function LeleAdmin() {
       const transcription = await adminJson(idToken, '/api/admin/transcribe', { method: 'POST', body: form })
       const transcript = (transcription.transcript || '').trim()
       if (!transcript) throw new Error('Nessun testo riconosciuto nell’audio.')
+      // La risposta di Leles segue la lingua rilevata da Whisper;
+      // se non disponibile, usa la lingua selezionata nell'interfaccia.
+      const responseLanguage = normalizeAudioLanguage(transcription.language) || getAudioLanguage()
 
       // L'endpoint /api/admin/chat/audio non esiste: dopo la trascrizione
       // inviamo il testo all'endpoint Admin già usato dal primo box.
@@ -862,7 +865,7 @@ export default function LeleAdmin() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           prompt: transcript,
-          language: 'auto',
+          language: responseLanguage,
           chat_id: FORCED_ADMIN_CHAT_ID,
           wants_tts: wantsPromptAudio,
           use_memory: !noMemory,
@@ -911,7 +914,7 @@ export default function LeleAdmin() {
       if (wantsPromptAudio) {
         outcome = { text: await sendAudioText(null, cmd, true, LELES_AGENT, superOptions) }
       } else {
-        outcome = { text: await callAdmin(idToken, cmd, 310000, superOptions) }
+        outcome = { text: await callAdmin(idToken, cmd, 310000, superOptions, getAudioLanguage()) }
       }
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
