@@ -303,6 +303,7 @@ export default function LeleAdmin() {
   const [promptRecUrl, setPromptRecUrl] = useState(null)
   const [promptRecBlob, setPromptRecBlob] = useState(null)
   const [promptTranscribing, setPromptTranscribing] = useState(false)
+  const [promptAudioSending, setPromptAudioSending] = useState(false)
   const [promptRecordError, setPromptRecordError] = useState('')
   const promptRecorderRef = useRef(null)
   const promptChunksRef = useRef([])
@@ -740,6 +741,7 @@ export default function LeleAdmin() {
         setPromptRecBlob(blob)
         setPromptRecUrl(URL.createObjectURL(blob))
         stream.getTracks().forEach((track) => track.stop())
+        void transcribePromptRecording(blob)
       }
       recorder.start()
       setPromptRecording(true)
@@ -763,19 +765,20 @@ export default function LeleAdmin() {
     }
   }
 
-  async function transcribePromptRecording() {
-    if (!promptRecBlob || promptTranscribing) return
+  async function transcribePromptRecording(blobOverride = null) {
+    const blob = blobOverride || promptRecBlob
+    if (!blob || promptTranscribing) return
     setPromptTranscribing(true)
     setPromptRecordError('')
     try {
       const form = new FormData()
-      const mime = (promptRecBlob.type || 'audio/webm').toLowerCase()
+      const mime = (blob.type || 'audio/webm').toLowerCase()
       const extension = mime.includes('mp4') || mime.includes('m4a') ? 'm4a'
         : mime.includes('ogg') ? 'ogg'
           : mime.includes('wav') ? 'wav'
             : mime.includes('mpeg') || mime.includes('mp3') ? 'mp3'
               : 'webm'
-      form.append('audio', promptRecBlob, `recording.${extension}`)
+      form.append('audio', blob, `recording.${extension}`)
       form.append('language', AUDIO_LANGUAGE)
       const data = await adminJson(idToken, '/api/admin/transcribe', { method: 'POST', body: form })
       const transcript = (data.transcript || '').trim()
@@ -794,9 +797,34 @@ export default function LeleAdmin() {
     }
   }
 
+  async function sendPromptAudio() {
+    if (!promptRecBlob || promptAudioSending || promptRecording || promptTranscribing) return
+    setPromptAudioSending(true)
+    setAudioError('')
+    resetAudioReply()
+    try {
+      const form = new FormData()
+      form.append('audio', promptRecBlob, 'recording.webm')
+      form.append('language', AUDIO_LANGUAGE)
+      form.append('wants_tts', wantsPromptAudio ? 'true' : 'false')
+      form.append('use_memory', noMemory ? 'false' : 'true')
+      form.append('chat_id', String(FORCED_ADMIN_CHAT_ID))
+      const data = await adminJson(idToken, LELES_AUDIO_PATH, { method: 'POST', body: form })
+      applyAudioReply(data, LELES_AGENT)
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        logout(err.message)
+        return
+      }
+      setAudioError(err.message)
+    } finally {
+      setPromptAudioSending(false)
+    }
+  }
+
   async function run(e) {
     e?.preventDefault()
-    if (promptTranscribing || promptRecording) return
+    if (promptTranscribing || promptRecording || promptAudioSending) return
     const raw = prompt.trim()
     const imgMatch = raw.match(/^immagina\s+(.+)$/i)
     if (imgMatch) {
@@ -1476,38 +1504,21 @@ export default function LeleAdmin() {
                   }}
                 />
               </div>
-              <div className="lc-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '8px 0' }}>
-                <button
-                  type="button"
-                  className={`lc-btn${promptRecording ? ' lc-btn--rec' : ''}`}
-                  disabled={promptTranscribing || isLoading || imageBusy || audioBusy}
-                  onClick={promptRecording ? stopPromptRecording : startPromptRecording}
-                >
-                  {promptRecording ? `⏹ ${formatTime(promptRecordingTime)}` : '🎙️ Record'}
-                </button>
-                {promptRecUrl && (
-                  <>
-                    <audio controls src={promptRecUrl} className="lc-rec-audio" />
-                    <button
-                      type="button"
-                      className="lc-btn"
-                      disabled={promptTranscribing || promptRecording}
-                      onClick={transcribePromptRecording}
-                    >
-                      {promptTranscribing ? <><span className="lc-spin" /> Trascrivo…</> : 'Trascrivi'}
-                    </button>
-                    <button
-                      type="button"
-                      className="lc-btn"
-                      disabled={promptTranscribing || promptRecording}
-                      onClick={startPromptRecording}
-                    >
-                      Registra di nuovo
-                    </button>
-                  </>
-                )}
-                {promptRecordError && <span className="lc-err lc-small">{promptRecordError}</span>}
-              </div>
+              {promptRecUrl && (
+                <div className="lc-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '8px 0' }}>
+                  <audio controls src={promptRecUrl} className="lc-rec-audio" />
+                  <button
+                    type="button"
+                    className="lc-btn"
+                    disabled={promptTranscribing || promptRecording || promptAudioSending}
+                    onClick={startPromptRecording}
+                  >
+                    Registra di nuovo
+                  </button>
+                  {promptTranscribing && <span className="lc-dim lc-small"><span className="lc-spin" /> Trascrivo automaticamente…</span>}
+                </div>
+              )}
+              {promptRecordError && <p className="lc-err lc-small">{promptRecordError}</p>}
               <div className="lc-prompt-foot">
                 <button
                   type="button"
@@ -1600,8 +1611,26 @@ export default function LeleAdmin() {
                     {t('lele.clear')}
                   </button>
                   <button
+                    type="button"
+                    className={`lc-btn${promptRecording ? ' lc-btn--rec' : ''}`}
+                    disabled={promptTranscribing || promptAudioSending || isLoading || imageBusy || audioBusy}
+                    onClick={promptRecording ? stopPromptRecording : startPromptRecording}
+                  >
+                    {promptRecording ? `⏹ ${formatTime(promptRecordingTime)}` : '🎙️ Record'}
+                  </button>
+                  {promptRecBlob && (
+                    <button
+                      type="button"
+                      className="lc-btn"
+                      disabled={promptRecording || promptTranscribing || promptAudioSending || audioBusy}
+                      onClick={sendPromptAudio}
+                    >
+                      {promptAudioSending ? <><span className="lc-spin" /> Invio audio…</> : 'Invia solo audio'}
+                    </button>
+                  )}
+                  <button
                     type="submit"
-                    disabled={isLoading || !prompt.trim()}
+                    disabled={isLoading || !prompt.trim() || promptRecording || promptTranscribing || promptAudioSending}
                     className={`lc-btn lc-btn--run${armed ? ' lc-btn--warn' : ''}`}
                   >
                     {isLoading ? (
