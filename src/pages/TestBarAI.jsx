@@ -118,9 +118,12 @@ export default function TestBarAI() {
           <label>
             Modello SQL
             <select value={sqlModel} onChange={(e) => setSqlModel(e.target.value)}>
+              <option value="gemma4">Gemma 4</option>
               <option value="llama3">Llama 3</option>
-              <option value="qwen2.5-coder:7b">Qwen 2.5 Coder 7B</option>
               <option value="mistral">Mistral</option>
+              <option value="qwen2.5">Qwen 2.5</option>
+              <option value="qwen2.5-coder:7b">Qwen 2.5 Coder 7B</option>
+              <option value="deepseek-r1">DeepSeek R1</option>
             </select>
           </label>
         </div>
