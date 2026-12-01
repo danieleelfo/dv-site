@@ -411,7 +411,7 @@
     "downloadAudio": "Télécharger l’audio",
     "noMemory": "Sans mémoire",
     "useMemory": "Utiliser la mémoire",
-    "transcribingAudio": "Transcription automatique…"
+    "transcribingAudio": "Transcription…"
   },
   "qdb": {
     "loginSub": "Navigateur en lecture seule des bases PostgreSQL (Leles, Emergence). Aucune écriture possible.",
