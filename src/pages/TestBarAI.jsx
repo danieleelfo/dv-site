@@ -30,6 +30,26 @@ function formatMs(value) {
   return value >= 1000 ? `${(value / 1000).toFixed(2)} s` : `${Math.round(value)} ms`;
 }
 
+function buildSpeechText(data) {
+  const answer = String(data?.answer || "").trim();
+  const rows = Array.isArray(data?.sql_result) ? data.sql_result : [];
+  if (!rows.length) return answer;
+
+  const genericThanks = /^(grazie\s+(per\s+)?i\s+dati|thanks?\s+for\s+the\s+data|thank\s+you\s+for\s+the\s+data|gracias\s+por\s+los\s+datos|merci\s+pour\s+les\s+donn[ée]es|bedankt\s+voor\s+de\s+gegevens)[.!\s]*$/i;
+  const intro = answer && !genericThanks.test(answer) ? answer + ". " : "";
+  const columns = [...new Set(rows.flatMap((row) => Object.keys(row || {})))];
+  const spokenRows = rows.map((row, index) => {
+    const values = columns.map((column) => {
+      const value = row?.[column];
+      const readable = value == null ? "non disponibile" :
+        typeof value === "object" ? JSON.stringify(value) : String(value);
+      return `${column}: ${readable}`;
+    });
+    return `Riga ${index + 1}. ${values.join(". ")}.`;
+  });
+  return `${intro}Risultati della query. ${rows.length} righe. ${spokenRows.join(" ")}`;
+}
+
 const EXAMPLES = [
   "Mostrami tutte le ricette con il nome del prodotto, ingrediente e quantità per porzione.",
   "Quali ingredienti sono presenti nel database?",
@@ -68,7 +88,7 @@ export default function TestBarAI() {
   }, []);
 
   async function listenToAnalysis() {
-    const text = String(response?.answer || "").trim();
+    const text = buildSpeechText(response);
     if (!text || ttsLoading) return;
 
     // Se l'audio è già stato generato, il pulsante lo riproduce senza
@@ -297,7 +317,7 @@ export default function TestBarAI() {
             {response.agent_type && <span className="bat-chip">Agente: {response.agent_type}</span>}
           </div>
           <div className="bat-answer">{response.answer || "Nessuna risposta testuale."}</div>
-          {response.answer && (
+          {(response.answer || rows.length > 0) && (
             <div className="bat-listen">
               <button
                 type="button"
