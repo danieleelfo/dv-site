@@ -146,7 +146,17 @@ export default function TestBarAI() {
     setLoading(true);
     setError("");
     setTtsError("");
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.removeAttribute("src");
+      audioRef.current.load();
+    }
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current);
+      audioUrlRef.current = "";
+    }
     setAudioUrl("");
+    setIsAudioPlaying(false);
     setResponse(null);
     try {
       const res = await fetch(`${API}/api/bar-ai/ask/`, {
@@ -288,13 +298,22 @@ export default function TestBarAI() {
                 disabled={ttsLoading}
                 aria-label="Ascolta analisi con Leles"
               >
-                {ttsLoading ? "Leles sta preparando l'audio…" : audioUrl && !audioRef.current?.paused ? "Pausa audio" : audioUrl ? "Riproduci analisi" : "🔊 Ascolta analisi"}
+                {ttsLoading ? "Leles sta preparando l'audio…" : isAudioPlaying ? "Pausa audio" : audioUrl ? "Riproduci analisi" : "🔊 Ascolta analisi"}
               </button>
               <span className="bat-tts-language">
                 Lingua: {(i18n.resolvedLanguage || i18n.language || "en").toUpperCase().slice(0, 2)}
               </span>
               {ttsError && <span className="bat-tts-error">{ttsError}</span>}
-              {audioUrl && <audio ref={audioRef} controls preload="auto" />}
+              {audioUrl && (
+                <audio
+                  ref={audioRef}
+                  controls
+                  preload="auto"
+                  onPlay={() => setIsAudioPlaying(true)}
+                  onPause={() => setIsAudioPlaying(false)}
+                  onEnded={() => setIsAudioPlaying(false)}
+                />
+              )}
             </div>
           )}
 
