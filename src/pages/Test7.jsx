@@ -820,7 +820,7 @@ export default function LeleAdmin() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           prompt: transcript,
-          language: transcription.language || getAudioLanguage(),
+          language: 'auto',
           chat_id: FORCED_ADMIN_CHAT_ID,
           wants_tts: wantsPromptAudio,
           use_memory: !noMemory,
@@ -1282,7 +1282,7 @@ export default function LeleAdmin() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             prompt: transcript,
-            language: transcription.language || getAudioLanguage(),
+            language: 'auto',
             chat_id: FORCED_ADMIN_CHAT_ID,
             wants_tts: wantsTts,
             use_memory: audioUseMemory,
