@@ -411,7 +411,9 @@
     "downloadAudio": "Audio downloaden",
     "noMemory": "Geen geheugen",
     "useMemory": "Geheugen gebruiken",
-    "transcribingAudio": "Transcriberen…"
+    "transcribingAudio": "Transcriberen…",
+    "sendAudioOnly": "Alleen audio verzenden",
+    "sendingAudioOnly": "Audio verzenden…"
   },
   "qdb": {
     "loginSub": "Read-only browser van de PostgreSQL-databases (Leles, Emergence). Schrijven is niet mogelijk.",
