@@ -2,6 +2,7 @@ import { useState } from "react";
 import barBackground from "../assets/file_0000000022e481f48dcc21720e309739.png";
 import TestBarAI from "./TestBarAI.jsx";
 import Test6 from "./Test6.jsx";
+import InventoryDashboard from "./InventoryDashboard.jsx";
 
 const TABS = [
   { id: "current", label: "Assistente" },
@@ -40,7 +41,7 @@ export default function Test() {
 
       <section className="bar-console-content">
         {active === "current" && <TestBarAI />}
-        {active === "inventory" && <Test6 key="inventory" initialTab="inventory" hideTabs hideHeader />}
+        {active === "inventory" && <InventoryDashboard />}
         {active === "recipes" && <Test6 key="recipes" initialTab="recipes" hideTabs hideHeader />}
         {active === "ingredients" && <Test6 key="ingredients" initialTab="ingredients" hideTabs hideHeader />}
         {active === "business" && <Test6 key="business" initialTab="suppliers" hideHeader allowedTabs={["suppliers", "orders", "orderitems"]} />}
