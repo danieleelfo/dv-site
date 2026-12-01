@@ -57,7 +57,7 @@ const AUDIO_AGENTS = [
   { value: LELES_AGENT, label: 'Leles 🏴‍☠️' },
 ]
 const AUDIO_CHAT_ID_KEY = 'lele_chat_id'
-const AUDIO_LANGUAGE = 'it'
+const getAudioLanguage = () => (i18n.resolvedLanguage || i18n.language || 'it').split('-')[0].toLowerCase()
 
 const SUPER_MODELS = [
   'mistral',
@@ -779,7 +779,7 @@ export default function LeleAdmin() {
             : mime.includes('mpeg') || mime.includes('mp3') ? 'mp3'
               : 'webm'
       form.append('audio', blob, `recording.${extension}`)
-      form.append('language', AUDIO_LANGUAGE)
+      form.append('language', '') // Whisper rileva automaticamente la lingua parlata.
       const data = await adminJson(idToken, '/api/admin/transcribe', { method: 'POST', body: form })
       const transcript = (data.transcript || '').trim()
       if (!transcript) throw new Error('Nessun testo riconosciuto nell’audio.')
@@ -805,11 +805,24 @@ export default function LeleAdmin() {
     try {
       const form = new FormData()
       form.append('audio', promptRecBlob, 'recording.webm')
-      form.append('language', AUDIO_LANGUAGE)
-      form.append('wants_tts', wantsPromptAudio ? 'true' : 'false')
-      form.append('use_memory', noMemory ? 'false' : 'true')
-      form.append('chat_id', String(FORCED_ADMIN_CHAT_ID))
-      const data = await adminJson(idToken, LELES_AUDIO_PATH, { method: 'POST', body: form })
+      form.append('language', '') // Whisper rileva automaticamente la lingua parlata.
+      const transcription = await adminJson(idToken, '/api/admin/transcribe', { method: 'POST', body: form })
+      const transcript = (transcription.transcript || '').trim()
+      if (!transcript) throw new Error('Nessun testo riconosciuto nell’audio.')
+
+      // L'endpoint /api/admin/chat/audio non esiste: dopo la trascrizione
+      // inviamo il testo all'endpoint Admin già usato dal primo box.
+      const data = await adminJson(idToken, '/api/admin/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: transcript,
+          language: getAudioLanguage(),
+          chat_id: FORCED_ADMIN_CHAT_ID,
+          wants_tts: wantsPromptAudio,
+          use_memory: !noMemory,
+        }),
+      })
       applyAudioReply(data, LELES_AGENT)
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
@@ -1182,7 +1195,7 @@ export default function LeleAdmin() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             prompt: useTts ? `audio e testo ${lelesClean}` : text,
-            language: AUDIO_LANGUAGE,
+            language: getAudioLanguage(),
             chat_id: FORCED_ADMIN_CHAT_ID,
             wants_tts: useTts,
             use_memory: audioUseMemory,
@@ -1214,7 +1227,7 @@ export default function LeleAdmin() {
         body: JSON.stringify({
           agent: targetAgent,
           prompt: promptToSend,
-          language: AUDIO_LANGUAGE,
+          language: getAudioLanguage(),
           chat_id: audioChatIdRef.current,
           fresh_context: !audioUseMemory,
         }),
@@ -1242,7 +1255,7 @@ export default function LeleAdmin() {
       if (isLeles && wantsDictation) {
         const form = new FormData()
         form.append('audio', blob, 'recording.webm')
-        form.append('language', AUDIO_LANGUAGE)
+        form.append('language', getAudioLanguage())
         const data = await adminJson(idToken, '/api/admin/dettatura', { method: 'POST', body: form })
         setAudioReply(data.content || '')
         setAudioReplyAgent(audioAgent)
@@ -1251,7 +1264,7 @@ export default function LeleAdmin() {
       const form = new FormData()
       form.append('audio', blob, 'recording.webm')
       if (!isLeles) form.append('agent', audioAgent)
-      form.append('language', AUDIO_LANGUAGE)
+      form.append('language', getAudioLanguage())
       form.append('wants_tts', wantsTts ? 'true' : 'false')
       if (isLeles) form.append('use_memory', audioUseMemory ? 'true' : 'false')
       else form.append('fresh_context', audioUseMemory ? 'false' : 'true')
@@ -1505,7 +1518,7 @@ export default function LeleAdmin() {
                 />
               </div>
               {promptRecUrl && (
-                <div className="lc-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '8px 0' }}>
+                <div className="lc-row lc-prompt-rec-preview" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '8px 0' }}>
                   <audio controls src={promptRecUrl} className="lc-rec-audio" />
                   <button
                     type="button"
@@ -1599,7 +1612,7 @@ export default function LeleAdmin() {
                     ? t('lele.armed')
                     : t('lele.ctrl')}
                 </span>
-                <div className="lc-row">
+                <div className="lc-row lc-prompt-actions">
                   <button
                     type="button"
                     className="lc-btn"
@@ -1621,7 +1634,7 @@ export default function LeleAdmin() {
                   {promptRecBlob && (
                     <button
                       type="button"
-                      className="lc-btn"
+                      className="lc-btn lc-btn--audio-only"
                       disabled={promptRecording || promptTranscribing || promptAudioSending || audioBusy}
                       onClick={sendPromptAudio}
                     >
@@ -2530,6 +2543,12 @@ const css = `
   .lc-prompt textarea{height:56px;font-size:13px}
   .lc-prompt-foot{gap:6px;margin-top:6px;padding-top:8px}
   .lc-prompt-foot .lc-btn{padding:6px 10px;font-size:12px}
+  .lc-prompt-rec-preview{display:flex;flex-direction:column;align-items:stretch!important;gap:8px!important}
+  .lc-prompt-rec-preview .lc-rec-audio{width:100%;min-width:0}
+  .lc-prompt-rec-preview .lc-btn{width:100%;min-height:42px}
+  .lc-prompt-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .lc-prompt-actions .lc-btn{width:100%;min-width:0;min-height:42px;white-space:normal}
+  .lc-prompt-actions .lc-btn--audio-only,.lc-prompt-actions .lc-btn--run{grid-column:1/-1}
   .lc-hint-kbd{display:none}
 }
 @media (max-width:980px){
