@@ -2663,6 +2663,93 @@ async def improve_save_file(
         "saved_path": saved_path,
         "bytes": os.path.getsize(saved_path),
     }
+
+# --------------------------------------------------------------------------
+# IMPROVE — copia/sposta file tra root autorizzate
+# Stesse regole di lettura/salvataggio: solo root in IMPROVE_ROOTS, solo
+# estensioni ammesse, niente uscita dalla root, niente overwrite.
+# "sposta" solo da root di staging (come "incoming"); i repo si possono
+# solo copiare, mai svuotare dalla UI.
+# --------------------------------------------------------------------------
+_IMPROVE_MOVE_FROM = {"incoming"}  # allineato a MOVE_FROM in FileTransfer.jsx
+
+
+def _improve_dest(root_name: str, rel_path: str) -> str:
+    """Path assoluto di destinazione (anche non esistente) dentro una root ammessa."""
+    root, cfg = _improve_root(root_name)
+    rel_path = (rel_path or "").strip().lstrip("/\\")
+    if not rel_path:
+        raise HTTPException(
+            status_code=400,
+            detail="Percorso di destinazione mancante.",
+        )
+    target = os.path.realpath(os.path.join(root, rel_path))
+    if not target.startswith(root + os.sep):
+        raise HTTPException(
+            status_code=400,
+            detail="Destinazione fuori dalla root.",
+        )
+    rel = os.path.relpath(target, root).replace(os.sep, "/")
+    if not _improve_allowed(rel, cfg):
+        raise HTTPException(
+            status_code=400,
+            detail="Destinazione non ammessa per questa root.",
+        )
+    if any(part in _IMPROVE_SKIP_DIRS for part in rel.split("/")[:-1]):
+        raise HTTPException(
+            status_code=400,
+            detail="Cartella di destinazione non ammessa.",
+        )
+    return target
+
+
+@app.post("/api/improve/transfer")
+async def improve_transfer_file(
+    req: dict,
+    authorization: str | None = Header(None),
+):
+    """Copia o sposta un file tra root autorizzate (mai sovrascrive)."""
+    verify_admin_token(authorization)
+
+    mode = (req.get("mode") or "copy").strip().lower()
+    if mode not in ("copy", "move"):
+        raise HTTPException(status_code=400, detail="Modalita non valida.")
+
+    src_root = (req.get("src_root") or "").strip()
+    dst_root = (req.get("dst_root") or "").strip()
+    src_rel = (req.get("src_path") or "").strip()
+
+    if mode == "move" and src_root not in _IMPROVE_MOVE_FROM:
+        raise HTTPException(
+            status_code=403,
+            detail="Sposta ammesso solo da: " + ", ".join(sorted(_IMPROVE_MOVE_FROM)),
+        )
+
+    src = _improve_resolve(src_root, src_rel)
+    dst = _improve_dest(dst_root, req.get("dst_path") or "")
+
+    if os.path.realpath(src) == dst:
+        raise HTTPException(status_code=400, detail="Sorgente e destinazione coincidono.")
+    if os.path.lexists(dst):
+        raise HTTPException(status_code=409, detail="La destinazione esiste gia.")
+
+    import shutil
+
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    if mode == "copy":
+        shutil.copy2(src, dst)
+    else:
+        shutil.move(src, dst)
+
+    dst_base, _ = _improve_root(dst_root)
+    return {
+        "mode": mode,
+        "src": {"root": src_root, "path": src_rel},
+        "dst": {"root": dst_root, "path": os.path.relpath(dst, dst_base).replace(os.sep, "/")},
+        "bytes": os.path.getsize(dst),
+    }
+
+
 # --------------------------------------------------------------------------
 # BAR AI SUMMARY (dati del giorno per la dashboard demo, no LLM)
 # --------------------------------------------------------------------------
