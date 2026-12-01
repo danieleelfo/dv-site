@@ -410,7 +410,8 @@
     "comicPanelsAria": "Strippanelen per afbeelding",
     "downloadAudio": "Audio downloaden",
     "noMemory": "Geen geheugen",
-    "useMemory": "Geheugen gebruiken"
+    "useMemory": "Geheugen gebruiken",
+    "transcribingAudio": "Automatisch transcriberen…"
   },
   "qdb": {
     "loginSub": "Read-only browser van de PostgreSQL-databases (Leles, Emergence). Schrijven is niet mogelijk.",
