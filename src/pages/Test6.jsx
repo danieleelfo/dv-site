@@ -214,6 +214,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
   const { idToken, email, buttonRef, logout } = useGoogleAuth();
 
   const [tab, setTab] = useState(TABS[initialTab] ? initialTab : "ingredients");
+  const visibleTabs = allowedTabs ? Object.entries(TABS).filter(([key]) => allowedTabs.includes(key)) : Object.entries(TABS);
   const [rows, setRows] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [opts, setOpts] = useState({ products: [], ingredients: [], suppliers: [], orders: [] });
@@ -278,7 +279,6 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
     setBusy(true);
     try {
       const cfg = TABS[tab];
-  const visibleTabs = allowedTabs ? Object.entries(TABS).filter(([key]) => allowedTabs.includes(key)) : Object.entries(TABS);
       const fields = {};
       cfg.cols.forEach((c) => {
         if (!c.ro) fields[c.k] = row[c.k];
