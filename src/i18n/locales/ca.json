@@ -411,7 +411,9 @@
     "downloadAudio": "Descarrega l’àudio",
     "noMemory": "Sense memòria",
     "useMemory": "Utilitza la memòria",
-    "transcribingAudio": "Transcrivint…"
+    "transcribingAudio": "Transcrivint…",
+    "sendAudioOnly": "Envia només l’àudio",
+    "sendingAudioOnly": "Enviant l’àudio…"
   },
   "qdb": {
     "loginSub": "Navegador de només lectura de les bases PostgreSQL (Leles, Emergence). No és possible escriure.",
