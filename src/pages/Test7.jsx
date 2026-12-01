@@ -740,6 +740,7 @@ export default function LeleAdmin() {
   async function startPromptRecording() {
     try {
       setPromptRecordError('')
+      setPromptTranscriptLanguage('')
       if (promptRecUrl) URL.revokeObjectURL(promptRecUrl)
       setPromptRecUrl(null)
       setPromptRecBlob(null)
@@ -914,7 +915,7 @@ export default function LeleAdmin() {
       if (wantsPromptAudio) {
         outcome = { text: await sendAudioText(null, cmd, true, LELES_AGENT, superOptions) }
       } else {
-        outcome = { text: await callAdmin(idToken, cmd, 310000, superOptions, getAudioLanguage()) }
+        outcome = { text: await callAdmin(idToken, cmd, 310000, superOptions, promptTranscriptLanguage || getAudioLanguage()) }
       }
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
@@ -1582,6 +1583,7 @@ export default function LeleAdmin() {
                   placeholder={t('lele.prompt.placeholder')}
                   onChange={(e) => {
                     setPrompt(e.target.value)
+                    setPromptTranscriptLanguage('')
                     setArmed(false)
                   }}
                   onKeyDown={(e) => {
