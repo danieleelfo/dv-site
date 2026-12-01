@@ -57,8 +57,23 @@ const AUDIO_AGENTS = [
   { value: LELES_AGENT, label: 'Leles 🏴‍☠️' },
 ]
 const AUDIO_CHAT_ID_KEY = 'lele_chat_id'
-const getAudioLanguage = () => (i18n.resolvedLanguage || i18n.language || 'it').split('-')[0].toLowerCase()
-const audioLanguageFlag = (language) => ({ en: '🇬🇧', it: '🇮🇹', es: '🇪🇸', ca: '🌐', fr: '🇫🇷', nl: '🇳🇱', de: '🇩🇪', pt: '🇵🇹' }[String(language || '').split('-')[0].toLowerCase()] || '🌐')
+const normalizeAudioLanguage = (language) => {
+  const raw = String(language || '').trim().toLowerCase().replace(/_/g, '-')
+  const aliases = {
+    english: 'en', inglese: 'en', 'en-us': 'en', 'en-gb': 'en',
+    italian: 'it', italiano: 'it',
+    spanish: 'es', español: 'es', castellano: 'es',
+    catalan: 'ca', català: 'ca',
+    french: 'fr', français: 'fr',
+    dutch: 'nl', nederlands: 'nl',
+    german: 'de', deutsch: 'de',
+    portuguese: 'pt', português: 'pt',
+  }
+  return aliases[raw] || raw.split('-')[0]
+}
+const getAudioLanguage = () => normalizeAudioLanguage(i18n.resolvedLanguage || i18n.language || 'it')
+const AUDIO_LANGUAGE_NAMES = { en: 'English', it: 'Italian', es: 'Spanish', ca: 'Catalan', fr: 'French', nl: 'Dutch', de: 'German', pt: 'Portuguese' }
+const audioLanguageFlag = (language) => ({ en: '🇬🇧', it: '🇮🇹', es: '🇪🇸', ca: '🏴󠁥󠁳󠁣󠁴󠁿', fr: '🇫🇷', nl: '🇳🇱', de: '🇩🇪', pt: '🇵🇹' }[normalizeAudioLanguage(language)] || '🌐')
 
 const SUPER_MODELS = [
   'mistral',
@@ -783,9 +798,46 @@ export default function LeleAdmin() {
       form.append('audio', blob, `recording.${extension}`)
       form.append('language', '') // Whisper rileva automaticamente la lingua parlata.
       const data = await adminJson(idToken, '/api/admin/transcribe', { method: 'POST', body: form })
-      const transcript = (data.transcript || '').trim()
-      setPromptTranscriptLanguage(data.language || '')
+      let transcript = (data.transcript || '').trim()
       if (!transcript) throw new Error('Nessun testo riconosciuto nell’audio.')
+
+      // Se Whisper identifica una lingua supportata con sufficiente confidenza,
+      // manteniamo la trascrizione originale. Altrimenti traduciamo nella lingua
+      // selezionata dall'utente tramite la bandierina dell'interfaccia.
+      const detectedLanguage = normalizeAudioLanguage(data.language)
+      const confidence = Number(data.language_probability)
+      const supportedLanguage = Boolean(AUDIO_LANGUAGE_NAMES[detectedLanguage])
+      const reliableDetection = supportedLanguage && Number.isFinite(confidence) && confidence >= 0.55
+
+      if (reliableDetection) {
+        setPromptTranscriptLanguage(detectedLanguage)
+      } else {
+        const targetLanguage = getAudioLanguage()
+        const targetName = AUDIO_LANGUAGE_NAMES[targetLanguage] || 'English'
+        const translated = await adminJson(idToken, '/api/admin/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: [
+              'Translate the following speech transcription into ' + targetName + '.',
+              'Return only the translation. Do not answer the content, explain, summarize, or add introductions.',
+              'Preserve names, numbers, URLs, formatting, and the original meaning.',
+              '',
+              transcript,
+            ].join('\\n'),
+            language: targetLanguage,
+            chat_id: Math.floor(Math.random() * 9000000000) + 1000000000,
+            use_memory: false,
+            temperature: 0.1,
+            wants_tts: false,
+          }),
+        })
+        const translatedText = String(translated.answer || '').trim()
+        if (!translatedText) throw new Error('Whisper non ha identificato con sicurezza la lingua e la traduzione non ha prodotto testo.')
+        transcript = translatedText
+        setPromptTranscriptLanguage(targetLanguage)
+      }
+
       setPrompt(transcript)
       setArmed(false)
       textareaRef.current?.focus()
