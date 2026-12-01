@@ -919,6 +919,45 @@ async def admin_transcribe(
         raise HTTPException(status_code=502, detail=f"Impossibile raggiungere Leles: {exc}")
 
 
+
+# --------------------------------------------------------------------------
+# ADMIN TRANSLATION — isolata dalla chat e senza memoria
+# --------------------------------------------------------------------------
+class AdminTranslationRequest(BaseModel):
+    text: str
+    target_language: str
+
+
+@app.post("/api/admin/translate")
+async def admin_translate(
+    req: AdminTranslationRequest,
+    authorization: str | None = Header(None),
+):
+    verify_admin_token(authorization)
+    if not req.text.strip():
+        raise HTTPException(status_code=400, detail="Testo da tradurre mancante.")
+    try:
+        async with httpx.AsyncClient(timeout=300.0) as client:
+            response = await client.post(
+                "http://127.0.0.1:8082/translate",
+                json={
+                    "text": req.text,
+                    "target_language": req.target_language,
+                },
+            )
+        if response.status_code >= 400:
+            try:
+                detail = response.json().get("detail", response.text)
+            except ValueError:
+                detail = response.text
+            raise HTTPException(status_code=response.status_code, detail=detail)
+        return response.json()
+    except HTTPException:
+        raise
+    except httpx.RequestError as exc:
+        raise HTTPException(status_code=502, detail=f"Impossibile raggiungere Leles: {exc}")
+
+
 # --------------------------------------------------------------------------
 # ADMIN CHAT
 # --------------------------------------------------------------------------
