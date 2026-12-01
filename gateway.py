@@ -526,6 +526,8 @@ class BarAIRequest(BaseModel):
     plan: str = "Basic"
     restaurant_id: int = 1
     user_id: str = "default"
+    sql_model: str = "llama3"
+    business_model: str = "gemma4"
 
 
 @app.api_route("/api/bar-ai/ask", methods=["POST", "OPTIONS"])
@@ -544,6 +546,8 @@ async def bar_ai_ask(req: BarAIRequest | None = None):
         "plan": req.plan,
         "restaurant_id": req.restaurant_id,
         "user_id": req.user_id,
+        "sql_model": req.sql_model,
+        "business_model": req.business_model,
     }
 
     async with httpx.AsyncClient(timeout=300.0) as client:
