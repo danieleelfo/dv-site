@@ -33,6 +33,7 @@ export default function TestBarAI() {
   const [question, setQuestion] = useState(EXAMPLES[0]);
   const [plan, setPlan] = useState("Premium");
   const [restaurantId, setRestaurantId] = useState(2);
+  const [sqlModel, setSqlModel] = useState("llama3");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [response, setResponse] = useState(null);
@@ -53,6 +54,7 @@ export default function TestBarAI() {
           plan,
           restaurant_id: Number(restaurantId),
           user_id: getUserId(),
+          sql_model: sqlModel,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -63,7 +65,7 @@ export default function TestBarAI() {
         throw new Error(`HTTP ${res.status}: ${detail}`);
       }
       setResponse(data);
-      setHistory((items) => [{ question: q, at: new Date().toLocaleTimeString(), data }, ...items].slice(0, 8));
+      setHistory((items) => [{ question: q, at: new Date().toLocaleTimeString(), model: sqlModel, data }, ...items].slice(0, 8));
     } catch (e) {
       setError(e.message || String(e));
     } finally {
@@ -113,6 +115,14 @@ export default function TestBarAI() {
               <option value={3}>Locale 3</option>
             </select>
           </label>
+          <label>
+            Modello SQL
+            <select value={sqlModel} onChange={(e) => setSqlModel(e.target.value)}>
+              <option value="llama3">Llama 3</option>
+              <option value="qwen2.5-coder:7b">Qwen 2.5 Coder 7B</option>
+              <option value="mistral">Mistral</option>
+            </select>
+          </label>
         </div>
 
         <label className="bat-question-label" htmlFor="bat-question">Che cosa vuoi sapere?</label>
@@ -147,6 +157,7 @@ export default function TestBarAI() {
         <section className="bat-results">
           <div className="bat-result-heading">
             <h2>Risposta</h2>
+            <span className="bat-chip">SQL: {history.find((item) => item.data === response)?.model || sqlModel}</span>
             {response.agent_type && <span className="bat-chip">Agente: {response.agent_type}</span>}
           </div>
           <div className="bat-answer">{response.answer || "Nessuna risposta testuale."}</div>
@@ -189,7 +200,7 @@ export default function TestBarAI() {
           <h2>Ultime richieste</h2>
           {history.map((item, i) => (
             <button key={item.at + i} onClick={() => { setQuestion(item.question); setResponse(item.data); setError(""); }}>
-              <span>{item.at}</span>{item.question}
+              <span>{item.at} · {item.model}</span>{item.question}
             </button>
           ))}
         </section>
