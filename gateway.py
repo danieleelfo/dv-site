@@ -857,8 +857,7 @@ async def tts_proxy(agent: str, filename: str):
 @app.post("/api/admin/dettatura")
 async def admin_dictation(
     audio: UploadFile = File(...),
-    # Vuoto = rilevamento automatico Whisper; non forzare l'italiano.
-    language: str = Form(""),
+    language: str = Form("it"),
     authorization: str | None = Header(None),
 ):
     verify_admin_token(authorization)
@@ -890,7 +889,8 @@ async def admin_dictation(
 @app.post("/api/admin/transcribe")
 async def admin_transcribe(
     audio: UploadFile = File(...),
-    language: str = Form("it"),
+    # Vuoto = rilevamento automatico Whisper.
+    language: str = Form(""),
     authorization: str | None = Header(None),
 ):
     verify_admin_token(authorization)
