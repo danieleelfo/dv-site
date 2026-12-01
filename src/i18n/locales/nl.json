@@ -340,6 +340,8 @@
     "audio": "Audio",
     "agentAria": "Audio-agent",
     "audioPlaceholder": "Schrijf naar {{agent}}…",
+    "receiveAudio": "🎧 Audio ontvangen",
+    "recordAgain": "Opnieuw opnemen",
     "tts": "Audioantwoord (TTS)",
     "record": "🎤 Opnemen",
     "send": "Versturen",
