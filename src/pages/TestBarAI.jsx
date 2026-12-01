@@ -22,6 +22,11 @@ function pretty(value) {
   return JSON.stringify(value, null, 2);
 }
 
+function formatMs(value) {
+  if (value == null) return "—";
+  return value >= 1000 ? `${(value / 1000).toFixed(2)} s` : `${Math.round(value)} ms`;
+}
+
 const EXAMPLES = [
   "Mostrami tutte le ricette con il nome del prodotto, ingrediente e quantità per porzione.",
   "Quali ingredienti sono presenti nel database?",
@@ -195,10 +200,15 @@ export default function TestBarAI() {
             </div>
           )}
 
-          {response.sql && (
+          {(response.sql || response.sql_generation_ms != null || response.sql_execution_ms != null || response.sql_total_ms != null) && (
             <details className="bat-details">
-              <summary>Query SQL generata {response.sql_execution_ms != null && <span className="bat-sql-time">· SQL {response.sql_execution_ms >= 1000 ? `${(response.sql_execution_ms / 1000).toFixed(2)} s` : `${Math.round(response.sql_execution_ms)} ms`}</span>}</summary>
-              <pre>{response.sql}</pre>
+              <summary>
+                {response.sql ? "Query SQL generata" : "Tempi SQL"}
+                <span className="bat-sql-time">
+                  Generazione: {formatMs(response.sql_generation_ms)} · DB: {formatMs(response.sql_execution_ms)} · Totale: {formatMs(response.sql_total_ms)}
+                </span>
+              </summary>
+              {response.sql && <pre>{response.sql}</pre>}
             </details>
           )}
 
@@ -263,7 +273,7 @@ export default function TestBarAI() {
         .bat-results th{color:#9ca3af;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
         .bat-details{margin-top:18px}
         .bat-details summary{cursor:pointer;color:#a7f3d0;font-size:12px}
-        .bat-sql-time{margin-left:8px;color:#6ee7b7;font-weight:700;font-variant-numeric:tabular-nums}
+        .bat-sql-time{display:inline-block;margin-left:12px;color:#6ee7b7;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.7}
         .bat-details pre{background:#0b0e14;border:1px solid #293241;border-radius:8px;padding:12px;overflow:auto;white-space:pre-wrap}
         .bat-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
         .bat-kpi{display:flex;flex-direction:column;gap:7px;padding:12px;border:1px solid #293241;border-radius:9px}
