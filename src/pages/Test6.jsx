@@ -210,10 +210,10 @@ const TABS = {
 // ------------------------------------------------------------
 // PAGINA
 // ------------------------------------------------------------
-export default function Test6() {
+export default function Test6({ initialTab = "ingredients", hideTabs = false, hideHeader = false } = {}) {
   const { idToken, email, buttonRef, logout } = useGoogleAuth();
 
-  const [tab, setTab] = useState("ingredients");
+  const [tab, setTab] = useState(TABS[initialTab] ? initialTab : "ingredients");
   const [rows, setRows] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [opts, setOpts] = useState({ products: [], ingredients: [], suppliers: [], orders: [] });
@@ -381,26 +381,29 @@ export default function Test6() {
 
   return (
     <div className="bau-page">
-      <div className="bau-head">
-        <h1>Bar AI — Gestione dati</h1>
-        <div className="bau-auth">
-          <span>{email}</span>
-          <button onClick={logout} className="bau-btn">Logout</button>
+      {!hideHeader && (
+        <div className="bau-head">
+          <h1>Bar AI — Gestione dati</h1>
+          <div className="bau-auth">
+            <span>{email}</span>
+            <button onClick={logout} className="bau-btn">Logout</button>
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className="bau-tabs">
-        {Object.entries(TABS).map(([key, t]) => (
-          <button
-            key={key}
-            className={"bau-btn " + (tab === key
- ? "bau-tab-active" : "")}
-            onClick={() => { setTab(key); setError(""); setNote(""); setNewRow({}); }}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      {!hideTabs && (
+        <div className="bau-tabs">
+          {Object.entries(TABS).map(([key, t]) => (
+            <button
+              key={key}
+              className={"bau-btn " + (tab === key ? "bau-tab-active" : "")}
+              onClick={() => { setTab(key); setError(""); setNote(""); setNewRow({}); }}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {error && <div className="bau-error">! {error}</div>}
       {note && <div className="bau-ok">{note}</div>}
