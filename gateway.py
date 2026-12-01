@@ -660,7 +660,19 @@ async def chat_router(req: ChatRequest, authorization: str | None = Header(None)
                     },
                 )
 
-            return response.json()
+            try:
+                return response.json()
+            except ValueError as exc:
+                raise HTTPException(
+                    status_code=502,
+                    detail={
+                        "agent": req.agent,
+                        "target": target_url,
+                        "error": "L'agente ha restituito una risposta non JSON.",
+                        "content_type": response.headers.get("content-type"),
+                        "response": response.text[:500],
+                    },
+                ) from exc
 
         except HTTPException:
             raise
@@ -845,7 +857,8 @@ async def tts_proxy(agent: str, filename: str):
 @app.post("/api/admin/dettatura")
 async def admin_dictation(
     audio: UploadFile = File(...),
-    language: str = Form("it"),
+    # Vuoto = rilevamento automatico Whisper; non forzare l'italiano.
+    language: str = Form(""),
     authorization: str | None = Header(None),
 ):
     verify_admin_token(authorization)
