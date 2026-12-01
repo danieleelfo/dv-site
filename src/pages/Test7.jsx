@@ -796,6 +796,7 @@ export default function LeleAdmin() {
 
   async function run(e) {
     e?.preventDefault()
+    if (promptTranscribing || promptRecording) return
     const raw = prompt.trim()
     const imgMatch = raw.match(/^immagina\s+(.+)$/i)
     if (imgMatch) {
