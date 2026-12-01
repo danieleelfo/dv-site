@@ -65,6 +65,16 @@ export default function TestBarAI() {
   const [ttsError, setTtsError] = useState("");
   const [audioUrl, setAudioUrl] = useState("");
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordingTime, setRecordingTime] = useState(0);
+  const [recBlob, setRecBlob] = useState(null);
+  const [recUrl, setRecUrl] = useState("");
+  const [sttLoading, setSttLoading] = useState(false);
+  const [sttError, setSttError] = useState("");
+  const recorderRef = useRef(null);
+  const chunksRef = useRef([]);
+  const streamRef = useRef(null);
+  const recTimerRef = useRef(null);
   const [question, setQuestion] = useState(EXAMPLES[0]);
   const [plan, setPlan] = useState("Premium");
   const [restaurantId, setRestaurantId] = useState(2);
@@ -166,6 +176,113 @@ export default function TestBarAI() {
       setTtsLoading(false);
     }
   }
+
+  async function startRecording() {
+    try {
+      setSttError("");
+      setRecBlob(null);
+      if (recUrl) URL.revokeObjectURL(recUrl);
+      setRecUrl("");
+      setRecordingTime(0);
+
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+        throw new Error("Registrazione audio non supportata da questo browser.");
+      }
+
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const options = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? { mimeType: "audio/webm;codecs=opus" }
+        : {};
+      const recorder = new MediaRecorder(stream, options);
+      recorderRef.current = recorder;
+      chunksRef.current = [];
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(chunksRef.current, {
+          type: recorder.mimeType || "audio/webm",
+        });
+        setRecBlob(blob);
+        setRecUrl(URL.createObjectURL(blob));
+        stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+      };
+
+      recorder.start();
+      setIsRecording(true);
+      recTimerRef.current = window.setInterval(() => {
+        setRecordingTime((value) => value + 1);
+      }, 1000);
+    } catch (e) {
+      setSttError(e.message || "Impossibile accedere al microfono.");
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+      }
+    }
+  }
+
+  function stopRecording() {
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      recorderRef.current.stop();
+    }
+    setIsRecording(false);
+    if (recTimerRef.current) {
+      window.clearInterval(recTimerRef.current);
+      recTimerRef.current = null;
+    }
+  }
+
+  async function sendRecording() {
+    if (!recBlob || sttLoading || loading) return;
+    setSttLoading(true);
+    setSttError("");
+    try {
+      const token = window.sessionStorage.getItem(LELES_TOKEN_KEY);
+      if (!token) {
+        throw new Error("Accedi prima a Leles Admin: serve la sessione Google per usare la trascrizione.");
+      }
+      const language = String(
+        i18n.resolvedLanguage || i18n.language || document.documentElement.lang || "en"
+      ).toLowerCase().split("-")[0];
+      const form = new FormData();
+      form.append("audio", recBlob, "recording.webm");
+      form.append("language", language);
+
+      // Leles esegue soltanto STT: la trascrizione viene poi inviata
+      // al normale endpoint di Bar_AI, senza coinvolgere il suo backend.
+      const sttResponse = await fetch(`${API}/api/admin/dettatura`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+      });
+      const sttData = await sttResponse.json().catch(() => ({}));
+      if (!sttResponse.ok) {
+        const detail = typeof sttData.detail === "string"
+          ? sttData.detail
+          : sttData.detail ? JSON.stringify(sttData.detail) : sttResponse.statusText;
+        throw new Error(`Leles STT HTTP ${sttResponse.status}: ${detail}`);
+      }
+      const transcript = String(sttData.content || sttData.text || sttData.transcription || "").trim();
+      if (!transcript) throw new Error("Leles non ha restituito una trascrizione.");
+      setQuestion(transcript);
+      await ask(transcript);
+    } catch (e) {
+      setSttError(e.message || String(e));
+    } finally {
+      setSttLoading(false);
+    }
+  }
+
+  useEffect(() => () => {
+    if (recTimerRef.current) window.clearInterval(recTimerRef.current);
+    if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
+    if (streamRef.current) streamRef.current.getTracks().forEach((track) => track.stop());
+    if (recUrl) URL.revokeObjectURL(recUrl);
+  }, [recUrl]);
 
   async function ask(text = question) {
     const q = text.trim();
@@ -289,6 +406,28 @@ export default function TestBarAI() {
           placeholder="Es. Mostrami tutte le ricette con ingredienti e quantità..."
           rows={4}
         />
+        <div className="bat-record">
+          <div className="bat-record-actions">
+            {!isRecording ? (
+              <button type="button" className="bat-record-start" onClick={startRecording} disabled={loading || sttLoading}>
+                ● Registra audio
+              </button>
+            ) : (
+              <button type="button" className="bat-record-stop" onClick={stopRecording}>
+                ■ Stop · {Math.floor(recordingTime / 60)}:{String(recordingTime % 60).padStart(2, "0")}
+              </button>
+            )}
+            {recBlob && !isRecording && (
+              <button type="button" className="bat-record-send" onClick={sendRecording} disabled={sttLoading || loading}>
+                {sttLoading ? "Leles trascrive e invia…" : "Invia a Bar AI"}
+              </button>
+            )}
+          </div>
+          {recUrl && <audio className="bat-record-preview" controls src={recUrl} />}
+          {sttError && <div className="bat-tts-error">{sttError}</div>}
+          <span className="bat-hint">Leles trascrive l'audio nella lingua selezionata; Bar AI riceve il testo.</span>
+        </div>
+
         <div className="bat-actions">
           <span className="bat-hint">Invio per inviare · Shift+Invio per andare a capo</span>
           <button onClick={() => ask()} disabled={loading || !question.trim()}>
@@ -410,6 +549,13 @@ export default function TestBarAI() {
         .bat-settings select,.bat-page textarea{background:#0b0e14;border:1px solid #374151;border-radius:8px;color:#e5e7eb;padding:10px;font:inherit}
         .bat-question-label{display:block;font-size:12px;color:#9ca3af;margin-bottom:8px}
         .bat-page textarea{width:100%;resize:vertical;box-sizing:border-box;line-height:1.5}
+        .bat-record{display:flex;flex-direction:column;gap:9px;margin-top:14px;padding:12px;border:1px solid #293241;border-radius:10px;background:#0b0e14}
+        .bat-record-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+        .bat-record button{border-radius:8px;padding:9px 13px;font-weight:750}
+        .bat-record-start{background:#3f151b;border:1px solid #ef4444;color:#fecaca}
+        .bat-record-stop{background:#7f1d1d;border:1px solid #ef4444;color:#fff}
+        .bat-record-send{background:#064e3b;border:1px solid #10b981;color:#d1fae5}
+        .bat-record-preview{width:100%;max-width:460px;height:34px}
         .bat-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap}
         .bat-hint{font-size:11px;color:#6b7280}
         .bat-page button{cursor:pointer}
