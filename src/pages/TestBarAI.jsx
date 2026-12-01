@@ -34,6 +34,7 @@ export default function TestBarAI() {
   const [plan, setPlan] = useState("Premium");
   const [restaurantId, setRestaurantId] = useState(2);
   const [sqlModel, setSqlModel] = useState("llama3");
+  const [businessModel, setBusinessModel] = useState("gemma4");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [response, setResponse] = useState(null);
@@ -55,6 +56,7 @@ export default function TestBarAI() {
           restaurant_id: Number(restaurantId),
           user_id: getUserId(),
           sql_model: sqlModel,
+          business_model: businessModel,
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -65,7 +67,7 @@ export default function TestBarAI() {
         throw new Error(`HTTP ${res.status}: ${detail}`);
       }
       setResponse(data);
-      setHistory((items) => [{ question: q, at: new Date().toLocaleTimeString(), model: sqlModel, data }, ...items].slice(0, 8));
+      setHistory((items) => [{ question: q, at: new Date().toLocaleTimeString(), sqlModel, businessModel, data }, ...items].slice(0, 8));
     } catch (e) {
       setError(e.message || String(e));
     } finally {
@@ -126,6 +128,17 @@ export default function TestBarAI() {
               <option value="deepseek-r1">DeepSeek R1</option>
             </select>
           </label>
+          <label>
+            Modello Business
+            <select value={businessModel} onChange={(e) => setBusinessModel(e.target.value)}>
+              <option value="gemma4">Gemma 4</option>
+              <option value="llama3">Llama 3</option>
+              <option value="mistral">Mistral</option>
+              <option value="qwen2.5">Qwen 2.5</option>
+              <option value="qwen2.5-coder:7b">Qwen 2.5 Coder 7B</option>
+              <option value="deepseek-r1">DeepSeek R1</option>
+            </select>
+          </label>
         </div>
 
         <label className="bat-question-label" htmlFor="bat-question">Che cosa vuoi sapere?</label>
@@ -160,7 +173,8 @@ export default function TestBarAI() {
         <section className="bat-results">
           <div className="bat-result-heading">
             <h2>Risposta</h2>
-            <span className="bat-chip">SQL: {history.find((item) => item.data === response)?.model || sqlModel}</span>
+            <span className="bat-chip">SQL: {history.find((item) => item.data === response)?.sqlModel || sqlModel}</span>
+            <span className="bat-chip">Business: {history.find((item) => item.data === response)?.businessModel || businessModel}</span>
             {response.agent_type && <span className="bat-chip">Agente: {response.agent_type}</span>}
           </div>
           <div className="bat-answer">{response.answer || "Nessuna risposta testuale."}</div>
@@ -203,7 +217,7 @@ export default function TestBarAI() {
           <h2>Ultime richieste</h2>
           {history.map((item, i) => (
             <button key={item.at + i} onClick={() => { setQuestion(item.question); setResponse(item.data); setError(""); }}>
-              <span>{item.at} · {item.model}</span>{item.question}
+              <span>{item.at} · SQL: {item.sqlModel} · Business: {item.businessModel}</span>{item.question}
             </button>
           ))}
         </section>
