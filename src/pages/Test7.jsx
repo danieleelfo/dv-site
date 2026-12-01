@@ -58,6 +58,7 @@ const AUDIO_AGENTS = [
 ]
 const AUDIO_CHAT_ID_KEY = 'lele_chat_id'
 const getAudioLanguage = () => (i18n.resolvedLanguage || i18n.language || 'it').split('-')[0].toLowerCase()
+const audioLanguageFlag = (language) => ({ en: '🇬🇧', it: '🇮🇹', es: '🇪🇸', ca: '🌐', fr: '🇫🇷', nl: '🇳🇱', de: '🇩🇪', pt: '🇵🇹' }[String(language || '').split('-')[0].toLowerCase()] || '🌐')
 
 const SUPER_MODELS = [
   'mistral',
@@ -303,6 +304,7 @@ export default function LeleAdmin() {
   const [promptRecUrl, setPromptRecUrl] = useState(null)
   const [promptRecBlob, setPromptRecBlob] = useState(null)
   const [promptTranscribing, setPromptTranscribing] = useState(false)
+  const [promptTranscriptLanguage, setPromptTranscriptLanguage] = useState('')
   const [promptAudioSending, setPromptAudioSending] = useState(false)
   const [promptRecordError, setPromptRecordError] = useState('')
   const promptRecorderRef = useRef(null)
@@ -782,6 +784,7 @@ export default function LeleAdmin() {
       form.append('language', '') // Whisper rileva automaticamente la lingua parlata.
       const data = await adminJson(idToken, '/api/admin/transcribe', { method: 'POST', body: form })
       const transcript = (data.transcript || '').trim()
+      setPromptTranscriptLanguage(data.language || '')
       if (!transcript) throw new Error('Nessun testo riconosciuto nell’audio.')
       setPrompt(transcript)
       setArmed(false)
@@ -1528,7 +1531,8 @@ export default function LeleAdmin() {
                   >
                     {t('lele.recordAgain')}
                   </button>
-                  {promptTranscribing && <span className="lc-dim lc-small"><span className="lc-spin" /> Trascrivo automaticamente…</span>}
+                  {promptTranscribing && <span className="lc-dim lc-small"><span className="lc-spin" /> {t('lele.transcribingAudio')}</span>}
+                  {!promptTranscribing && promptTranscriptLanguage && <span className="lc-small" role="img" aria-label={promptTranscriptLanguage} title={promptTranscriptLanguage}>{audioLanguageFlag(promptTranscriptLanguage)}</span>}
                 </div>
               )}
               {promptRecordError && <p className="lc-err lc-small">{promptRecordError}</p>}
