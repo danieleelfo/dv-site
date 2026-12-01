@@ -95,6 +95,17 @@ const GIT_PROJECTS = [
 ];
 const ADMIN_CHAT_ID = 8733881519;
 
+const LOG_SERVICES = [
+  { key: "leles", label: "Leles", files: [{ key: "api", label: "API — uvicorn_restart.log" }, { key: "telegram", label: "Telegram — leles_bot_restart.log" }] },
+  { key: "bar_ai", label: "Bar AI", files: [{ key: "api", label: "API — uvicorn_restart.log" }, { key: "telegram", label: "Telegram — telegram_bot_restart.log" }] },
+  { key: "story_whisper", label: "Story Whisper", files: [{ key: "api", label: "API — uvicorn_whisper.log" }, { key: "telegram", label: "Telegram — story_whisper_run.log" }] },
+  { key: "night_story", label: "Night Story", files: [{ key: "api", label: "API — uvicorn_ns.log" }, { key: "telegram", label: "Telegram — lele_ns_bot.log" }] },
+  { key: "lele", label: "Lelé", files: [{ key: "api", label: "API — uvicorn_lele.log" }, { key: "telegram", label: "Telegram — lele_bot_run.log" }] },
+  { key: "dv_site", label: "Gateway / dv-site", files: [{ key: "gateway", label: "Gateway — gateway_restart.log" }] },
+  { key: "bn2_v2", label: "BN2 v2", files: [{ key: "server", label: "Server — bn2_v2_restart.log" }] },
+];
+
+
 const LANG_BY_EXT = {
   py: "python",
   jsx: "jsx",
@@ -454,6 +465,13 @@ export default function Improve() {
   const [usersError, setUsersError] = useState("");
   const [userForm, setUserForm] = useState({ name: "", email: "", chat_id: "", note: "" });
   const [userChatIdEdits, setUserChatIdEdits] = useState({});
+  const [logsService, setLogsService] = useState("leles");
+  const [logsFile, setLogsFile] = useState("api");
+  const [logsLines, setLogsLines] = useState("300");
+  const [logsData, setLogsData] = useState(null);
+  const [logsBusy, setLogsBusy] = useState(false);
+  const [logsError, setLogsError] = useState("");
+  const [logsCopied, setLogsCopied] = useState(false);
   const leftUploadRef = useRef(null);
   const rightUploadRef = useRef(null);
 
@@ -857,6 +875,37 @@ export default function Improve() {
         f.path.toLowerCase().includes(diffFileFilter.toLowerCase())
     );
 
+
+  async function loadLogs() {
+    setLogsBusy(true);
+    setLogsError("");
+    try {
+      const params = new URLSearchParams({ service: logsService, log: logsFile, lines: logsLines });
+      const r = await fetch(API + "/api/improve/logs?" + params.toString(), {
+        headers: { Authorization: "Bearer " + idToken },
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : "HTTP " + r.status);
+      setLogsData(d);
+    } catch (e) {
+      setLogsError(e.message || String(e));
+      setLogsData(null);
+    } finally {
+      setLogsBusy(false);
+    }
+  }
+
+  async function copyLogs() {
+    if (!logsData?.content) return;
+    try {
+      await navigator.clipboard.writeText(logsData.content);
+      setLogsCopied(true);
+      setTimeout(() => setLogsCopied(false), 1800);
+    } catch {
+      setLogsError("Copia negli appunti non riuscita.");
+    }
+  }
+
   async function loadUsers() {
     setUsersBusy(true);
     setUsersError("");
@@ -989,6 +1038,11 @@ export default function Improve() {
     if (mode === "users" && idToken && !usersLoaded && !usersBusy) loadUsers();
   }, [mode, idToken]);
 
+  // Aggiorna i log quando cambia servizio/file o si apre il tab. DAG esclusi.
+  useEffect(() => {
+    if (mode === "logs" && idToken) loadLogs();
+  }, [mode, idToken, logsService, logsFile, logsLines]);
+
   if (!idToken) {
     return (
       <div className="imp-page">
@@ -1082,6 +1136,14 @@ export default function Improve() {
           title={t("imp.dagAdminTitle")}
         >
           DAG Admin ↗
+        </button>
+        <button
+          className={"imp-btn " + (mode === "logs" ? "imp-tab-active" : "")}
+          onClick={() => setMode("logs")}
+          role="tab"
+          aria-selected={mode === "logs"}
+        >
+          Logs
         </button>
       </div>
 
@@ -1292,6 +1354,46 @@ export default function Improve() {
               )}
             </section>
           )}
+        </div>
+      ) : mode === "logs" ? (
+        <div className="imp-diff-workspace">
+          <div className="imp-diff-intro">
+            <h2>Logs</h2>
+            <p>Log applicativi e dei processi gestiti da Process Agent. Solo lettura; i log Airflow/DAG restano in DAG Admin. Le credenziali riconosciute vengono oscurate prima della visualizzazione.</p>
+          </div>
+          <section className="imp-col">
+            <div className="imp-actions" style={{ flexWrap: "wrap", alignItems: "center" }}>
+              <label className="imp-label" htmlFor="imp-log-service">Servizio</label>
+              <select id="imp-log-service" className="imp-select" value={logsService}
+                onChange={(e) => {
+                  const next = LOG_SERVICES.find((s) => s.key === e.target.value);
+                  setLogsService(e.target.value);
+                  setLogsFile(next?.files?.[0]?.key || "");
+                }}>
+                {LOG_SERVICES.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+              </select>
+              <label className="imp-label" htmlFor="imp-log-file">File</label>
+              <select id="imp-log-file" className="imp-select" value={logsFile} onChange={(e) => setLogsFile(e.target.value)}>
+                {(LOG_SERVICES.find((s) => s.key === logsService)?.files || []).map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
+              </select>
+              <label className="imp-label" htmlFor="imp-log-lines">Righe</label>
+              <select id="imp-log-lines" className="imp-select" value={logsLines} onChange={(e) => setLogsLines(e.target.value)}>
+                <option value="100">100</option><option value="300">300</option>
+                <option value="600">600</option><option value="1000">1000</option>
+              </select>
+              <button className="imp-btn imp-primary" disabled={logsBusy} onClick={loadLogs}>{logsBusy ? "Caricamento…" : "Aggiorna"}</button>
+              <button className="imp-btn" disabled={!logsData?.content} onClick={copyLogs}>{logsCopied ? "Copiato" : "Copia log"}</button>
+            </div>
+            {logsError && <div className="imp-error">! {logsError}</div>}
+            {logsData && <>
+              <div className="imp-diff-result-head">
+                <strong>{logsData.label}</strong>
+                <span className="imp-dim">{logsData.exists ? logsData.lines + " righe" : "File non presente"} · {logsData.filename}</span>
+              </div>
+              {logsData.truncated && <p className="imp-note">Visualizzata la coda del file (limite 512 KB / numero righe selezionato).</p>}
+              <pre className="imp-msg" style={{ maxHeight: "65vh", overflow: "auto", whiteSpace: "pre-wrap", overflowWrap: "anywhere", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 12 }}>{logsData.content}</pre>
+            </>}
+          </section>
         </div>
       ) : mode === "users" ? (
         <div className="imp-diff-workspace">
