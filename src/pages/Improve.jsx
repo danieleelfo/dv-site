@@ -26,6 +26,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import FileTransfer from "../components/FileTransfer.jsx";
 
 const API = "https://api.danielevillanova.com";
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
@@ -1145,6 +1146,14 @@ export default function Improve() {
         >
           Logs
         </button>
+        <button
+          className={"imp-btn " + (mode === "transfer" ? "imp-tab-active" : "")}
+          onClick={() => setMode("transfer")}
+          role="tab"
+          aria-selected={mode === "transfer"}
+        >
+          File
+        </button>
       </div>
 
       {mode === "git" ? (
@@ -1204,6 +1213,8 @@ export default function Improve() {
             </section>
           )}
         </div>
+      ) : mode === "transfer" ? (
+        <FileTransfer api={API} idToken={idToken} roots={roots} rootLabels={ROOT_LABELS} />
       ) : mode === "diff" ? (
         <div className="imp-diff-workspace">
           <div className="imp-diff-intro">
