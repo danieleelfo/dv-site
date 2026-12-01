@@ -410,7 +410,8 @@
     "comicPanelsAria": "Pannelli fumetto per immagine",
     "downloadAudio": "Scarica audio",
     "noMemory": "Senza memoria",
-    "useMemory": "Usa memoria"
+    "useMemory": "Usa memoria",
+    "transcribingAudio": "Trascrivo automaticamente…"
   },
   "qdb": {
     "loginSub": "Browser read-only dei database PostgreSQL (Leles, Emergence). Nessuna scrittura possibile.",
