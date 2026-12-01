@@ -2471,6 +2471,81 @@ def _improve_resolve(root_name: str, rel_path: str) -> str:
     return target
 
 
+
+# --------------------------------------------------------------------------
+# IMPROVE LOG VIEWER — sola lettura, allowlist esplicita, DAG esclusi
+# Percorsi allineati a quelli configurati in leles/scripts/process_agent.py.
+# --------------------------------------------------------------------------
+_LOG_SOURCES = {
+    "leles": {"label": "Leles", "root": os.environ.get("LELES_REPO_PATH", "/Users/danny/Desktop/Danny/leles"),
+              "files": {"api": ("API Leles", "uvicorn_restart.log"), "telegram": ("Bot Telegram Leles", "leles_bot_restart.log")}},
+    "bar_ai": {"label": "Bar AI", "root": "/Users/danny/Desktop/Danny/Work/bar_ai_demo/backend",
+               "files": {"api": ("API Bar AI", "uvicorn_restart.log"), "telegram": ("Bot Telegram Bar AI", "telegram_bot_restart.log")}},
+    "story_whisper": {"label": "Story Whisper", "root": "/Users/danny/Desktop/Danny/lele_story_whisper",
+                      "files": {"api": ("API Story Whisper", "uvicorn_whisper.log"), "telegram": ("Bot Telegram Story Whisper", "story_whisper_run.log")}},
+    "night_story": {"label": "Night Story", "root": "/Users/danny/Desktop/Danny/lele_night_story",
+                    "files": {"api": ("API Night Story", "uvicorn_ns.log"), "telegram": ("Bot Telegram Night Story", "lele_ns_bot.log")}},
+    "lele": {"label": "Lelé", "root": "/Users/danny/Desktop/Danny/lele",
+             "files": {"api": ("API Lelé", "uvicorn_lele.log"), "telegram": ("Bot Telegram Lelé", "lele_bot_run.log")}},
+    "dv_site": {"label": "Gateway / dv-site", "root": os.environ.get("DV_SITE_PATH", "/Users/danny/Desktop/Danny/dv-site"),
+                "files": {"gateway": ("Gateway", "gateway_restart.log")}},
+    "bn2_v2": {"label": "BN2 v2", "root": "/Users/danny/Desktop/Danny/dv-site/public/games/bn2-v2",
+               "files": {"server": ("Server BN2 v2", "bn2_v2_restart.log")}},
+}
+
+
+def _redact_log_secrets(content: str) -> str:
+    """Oscura credenziali riconoscibili prima di restituire qualsiasi log."""
+    content = re.sub(r"(?i)(/bot)\d{6,}:[A-Za-z0-9_-]{20,}", r"\1[REDACTED]", content)
+    content = re.sub(r"(?i)((?:telegram[_-]?)?bot[_-]?token\s*[:=]\s*)[^\s,;]+", r"\1[REDACTED]", content)
+    content = re.sub(r"(?i)(authorization\s*[:=]\s*bearer\s+)[^\s]+", r"\1[REDACTED]", content)
+    content = re.sub(r"(?i)((?:api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*)[^\s,;]+", r"\1[REDACTED]", content)
+    return content
+
+
+@app.get("/api/improve/logs")
+async def improve_read_logs(
+    service: str,
+    log: str,
+    lines: int = 300,
+    authorization: str | None = Header(None),
+):
+    """Legge solo i file allowlistati; non espone percorsi arbitrari."""
+    verify_admin_token(authorization)
+    cfg = _LOG_SOURCES.get(service)
+    if not cfg:
+        raise HTTPException(status_code=400, detail="Servizio log non valido.")
+    log_cfg = cfg["files"].get(log)
+    if not log_cfg:
+        raise HTTPException(status_code=400, detail="File log non valido.")
+
+    lines = max(1, min(int(lines), 1000))
+    label, filename = log_cfg
+    root = os.path.realpath(cfg["root"])
+    target = os.path.realpath(os.path.join(root, filename))
+    if not target.startswith(root + os.sep):
+        raise HTTPException(status_code=400, detail="Percorso log non valido.")
+    if not os.path.isfile(target):
+        return {"service": service, "service_label": cfg["label"], "log": log,
+                "label": label, "filename": filename, "exists": False,
+                "content": "Log non ancora creato.", "lines": 0}
+
+    try:
+        with open(target, "rb") as f:
+            f.seek(0, os.SEEK_END)
+            size = f.tell()
+            f.seek(max(0, size - 512_000), os.SEEK_SET)
+            raw = f.read()
+        all_lines = raw.decode("utf-8", errors="replace").splitlines()
+        selected = all_lines[-lines:]
+        content = _redact_log_secrets("\n".join(selected))
+        return {"service": service, "service_label": cfg["label"], "log": log,
+                "label": label, "filename": filename, "exists": True,
+                "content": content or "(log vuoto)", "lines": len(selected),
+                "truncated": len(all_lines) > len(selected) or size > 512_000}
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Impossibile leggere il log: {exc}")
+
 @app.get("/api/improve/files")
 async def improve_list_files(authorization: str | None = Header(None)):
     """Elenco file di tutte le root disponibili."""
