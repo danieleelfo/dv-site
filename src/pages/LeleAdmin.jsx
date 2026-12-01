@@ -58,6 +58,21 @@ const AUDIO_AGENTS = [
 ]
 const AUDIO_CHAT_ID_KEY = 'lele_chat_id'
 const AUDIO_LANGUAGE = 'it'
+const normalizeAudioLanguage = (language) => {
+  const raw = String(language || '').trim().toLowerCase().replace(/_/g, '-')
+  const aliases = {
+    english: 'en', inglese: 'en', 'en-us': 'en', 'en-gb': 'en',
+    italian: 'it', italiano: 'it',
+    spanish: 'es', español: 'es', castellano: 'es',
+    catalan: 'ca', català: 'ca',
+    french: 'fr', français: 'fr',
+    dutch: 'nl', nederlands: 'nl',
+    german: 'de', deutsch: 'de',
+    portuguese: 'pt', português: 'pt',
+  }
+  return aliases[raw] || raw.split('-')[0]
+}
+const getAudioLanguage = () => normalizeAudioLanguage(i18n.resolvedLanguage || i18n.language || 'it')
 
 const SUPER_MODELS = [
   'mistral',
@@ -245,14 +260,14 @@ function decodeJwtPayload(token) {
   }
 }
 
-async function callAdmin(idToken, prompt, timeoutMs = 310000, superOptions = null) {
+async function callAdmin(idToken, prompt, timeoutMs = 310000, superOptions = null, language = getAudioLanguage()) {
   try {
     const data = await adminJson(idToken, '/api/admin/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         prompt,
-        language: 'en',
+        language,
         chat_id: FORCED_ADMIN_CHAT_ID,
         ...(superOptions || {}),
       }),
