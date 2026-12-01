@@ -2401,7 +2401,7 @@ const css = `
 .lc-pages{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
 .lc-pages-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .lc-pages-head h2{font-size:15px;font-weight:650}
-.lc-pages-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.lc-pages-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .lc-pagecard{display:flex;flex-direction:column;gap:3px;padding:11px 14px;border-radius:12px;
   border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);
   text-decoration:none;transition:background .15s,border-color .15s,transform .15s}
