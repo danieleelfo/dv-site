@@ -161,6 +161,7 @@ export default function QueryDb() {
   const [fModel, setFModel] = useState("");
   const [facets, setFacets] = useState({});
   const [copyMsg, setCopyMsg] = useState(null);
+  const [selCell, setSelCell] = useState(null); // { ri, ci } cella selezionata
   const [usersInfo, setUsersInfo] = useState(null);
   const [usersOff, setUsersOff] = useState(null);
   const [uSearch, setUSearch] = useState("");
@@ -173,6 +174,7 @@ export default function QueryDb() {
   const [sumList, setSumList] = useState([]);
   const [sumBusy, setSumBusy] = useState("");
   const [sumMsg, setSumMsg] = useState(null);
+  useEffect(() => { setSelCell(null); }, [tableData]);
 
   const areaInfo = useMemo(() => AREAS.find((a) => a.id === area) || AREAS[0], [area]);
 
@@ -679,12 +681,42 @@ export default function QueryDb() {
                 <tbody>
                   {(tableData.rows || []).map((r, ri) => {
                     const cells = Array.isArray(r) ? r : tableData.columns.map((c) => (typeof r === "object" ? r[c] : r));
-                    return <tr key={ri}>{cells.map((cell, ci) => <td key={ci} title={asText(cell)}>{cellText(cell)}</td>)}</tr>;
+                    return (
+                      <tr key={ri}>
+                        {cells.map((cell, ci) => {
+                          const sel = selCell && selCell.ri === ri && selCell.ci === ci;
+                          return (
+                            <td key={ci} className={"cell" + (sel ? " sel" : "")} title={asText(cell)} onClick={() => setSelCell({ ri, ci })}>
+                              <div className="cell-clip">{cellText(cell)}</div>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
                   })}
                 </tbody>
               </table>
             </div>
           )}
+          {tableData?.columns?.length > 0 && (() => {
+            const r = selCell ? (tableData.rows || [])[selCell.ri] : null;
+            const raw = r == null ? undefined : (Array.isArray(r) ? r[selCell.ci] : (typeof r === "object" ? r[tableData.columns[selCell.ci]] : r));
+            const full = selCell ? (raw == null ? "NULL" : asText(raw)) : "";
+            return (
+              <div className="cell-detail">
+                <div className="cell-detail-head">
+                  <span className="cell-detail-title">
+                    {selCell ? `${tableData.columns[selCell.ci]} · ${t("qdb.cellRow", { defaultValue: "riga" })} ${page * PAGE_SIZE + selCell.ri + 1}` : t("qdb.cellDetail", { defaultValue: "Dettaglio cella" })}
+                  </span>
+                  {selCell && <span className="muted small-copy">{full.length.toLocaleString("it-IT")} {t("qdb.cellChars", { defaultValue: "caratteri" })}</span>}
+                  {selCell && <button className="btn btn-quiet" onClick={() => { try { navigator.clipboard.writeText(full); } catch {} }}>{t("qdb.cellCopy", { defaultValue: "Copia" })}</button>}
+                </div>
+                {selCell
+                  ? <pre className="cell-detail-body">{full}</pre>
+                  : <p className="muted small-copy">{t("qdb.cellHint", { defaultValue: "Clicca su una cella per vederne il contenuto completo." })}</p>}
+              </div>
+            );
+          })()}
           {!busy && tableData && (tableData.rows || []).length === 0 && <p className="muted small-copy">{t("qdb.noRows")}</p>}
         </section>
       )}
@@ -744,7 +776,12 @@ function QdbStyles() {
     .data-table-wrap{overflow:auto;max-height:480px;border:1px solid #202e3a;border-radius:0 0 10px 10px}
     .data-table{border-collapse:collapse;width:100%;font-size:11.5px}
     .data-table th{position:sticky;top:0;background:#0d1720;color:var(--teal);text-align:left;padding:9px 12px;border-bottom:1px solid #273644;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-    .data-table td{padding:8px 12px;border-bottom:1px solid #1c2a36;overflow-wrap:anywhere;max-width:340px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#c3d0db}
+    .data-table td{padding:7px 12px;border-bottom:1px solid #1c2a36;vertical-align:top;min-width:90px;max-width:280px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#c3d0db}
+    .data-table td.cell{cursor:pointer}.data-table td.cell:hover{background:#142230}.data-table td.sel{background:#173a3a;outline:1px solid var(--teal);outline-offset:-1px}
+    .cell-clip{white-space:normal;overflow-wrap:break-word;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+    .cell-detail{margin-top:12px;border:1px solid #202e3a;border-radius:10px;background:#0b141c;padding:12px 14px}
+    .cell-detail-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}.cell-detail-title{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--teal);font-weight:800;margin-right:auto}
+    .cell-detail-body{margin:0;max-height:280px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.55;color:#dbe6ef;user-select:text}
     .user-panel{max-width:1500px;margin:0 auto 14px;border:1px solid var(--line);border-radius:12px;padding:13px 15px;background:#0b141d}
     .user-panel-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
     .user-panel-title{font-size:10px;letter-spacing:.12em;font-weight:800;color:var(--teal)}
