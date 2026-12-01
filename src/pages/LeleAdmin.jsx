@@ -300,6 +300,7 @@ export default function LeleAdmin() {
   const [prompt, setPrompt] = useState('')
   const [wantsPromptAudio, setWantsPromptAudio] = useState(false)
   const [superMode, setSuperMode] = useState(false)
+  const [noMemory, setNoMemory] = useState(true)
   const [useSuperMemory, setUseSuperMemory] = useState(() => {
     try {
       const stored = window.localStorage.getItem(SUPER_MEMORY_KEY)
@@ -737,29 +738,7 @@ export default function LeleAdmin() {
         ? { use_memory: useSuperMemory, temperature: Number(superTemperature) }
         : null
       if (wantsPromptAudio) {
-        resetAudioReply()
-        setAudioBusy(true)
-        try {
-          const cleanPrompt = cmd
-            .replace(/^(super|super-leles|sl)\s*/i, '')
-            .replace(/^(audio e testo|audio)\s*/i, '')
-          const data = await adminJson(idToken, '/api/admin/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              prompt: `audio e testo ${cleanPrompt}`,
-              language: AUDIO_LANGUAGE,
-              chat_id: FORCED_ADMIN_CHAT_ID,
-              wants_tts: true,
-              ...(superOptions || {}),
-            }),
-          })
-          applyAudioReply(data, LELES_AGENT)
-          // Keep the generated answer in the audio player, not duplicated in history.
-          outcome = { text: 'Audio response generated. See the player below.' }
-        } finally {
-          setAudioBusy(false)
-        }
+        outcome = { text: await sendAudioText(null, cmd, true, LELES_AGENT, superOptions) }
       } else {
         outcome = { text: await callAdmin(idToken, cmd, 310000, superOptions) }
       }
@@ -787,6 +766,7 @@ export default function LeleAdmin() {
   const [audioAgent, setAudioAgent] = useState(AUDIO_AGENTS[0].value)
   const [audioPrompt, setAudioPrompt] = useState('')
   const [wantsTts, setWantsTts] = useState(false)
+  const [audioUseMemory, setAudioUseMemory] = useState(true)
   const [wantsDictation, setWantsDictation] = useState(false)
   const [audioReply, setAudioReply] = useState('')
   const [audioReplyFile, setAudioReplyFile] = useState(null)
@@ -881,7 +861,7 @@ export default function LeleAdmin() {
           text: String(storyText || '').slice(0, 60000),
           agent,
           audio_filename: String(audioFile || ''),
-          language: AUDIO_LANGUAGE,
+          language: 'auto',
           scenes: Array.isArray(scenes) ? scenes : [],
         }),
       })
@@ -1056,21 +1036,22 @@ export default function LeleAdmin() {
     }
   }
 
-  async function sendAudioText(e) {
+  async function sendAudioText(e, promptOverride = null, forceTts = false, agentOverride = null, extraOptions = null) {
     e?.preventDefault()
-    const text = audioPrompt.trim()
+    const text = String(promptOverride ?? audioPrompt).trim()
+    const useTts = forceTts || wantsTts
+    const targetAgent = agentOverride || audioAgent
     if (!text || audioBusy || isRecording) return
 
     resetAudioReply()
     setAudioBusy(true)
 
-    if (audioAgent === LELES_AGENT) {
+    if (targetAgent === LELES_AGENT) {
       if (isDanger(text)) {
-        setAudioError(
-          t('lele.err.dangerAudio')
-        )
+        const message = t('lele.err.dangerAudio')
+        setAudioError(message)
         setAudioBusy(false)
-        return
+        throw new Error(message)
       }
       const lelesClean = text.replace(/^(audio e testo|audio)\s*/i, '')
       try {
@@ -1078,19 +1059,23 @@ export default function LeleAdmin() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            prompt: wantsTts ? `audio e testo ${lelesClean}` : text,
+            prompt: useTts ? `audio e testo ${lelesClean}` : text,
             language: AUDIO_LANGUAGE,
             chat_id: FORCED_ADMIN_CHAT_ID,
-            wants_tts: wantsTts,
+            wants_tts: useTts,
+            use_memory: audioUseMemory,
+            ...(extraOptions || {}),
           }),
         })
         applyAudioReply(data, LELES_AGENT)
+        return audioText(data)
       } catch (err) {
         if (err.status === 401 || err.status === 403) {
           logout(err.message)
           return
         }
         setAudioError(err.message)
+        throw err
       } finally {
         setAudioBusy(false)
       }
@@ -1098,22 +1083,25 @@ export default function LeleAdmin() {
     }
 
     const clean = text.replace(/^(audio e testo|audio)\s*/i, '')
-    const promptToSend = wantsTts ? `audio e testo ${clean}` : audioPrompt
+    const promptToSend = useTts ? `audio e testo ${clean}` : text
 
     try {
       const data = await audioRequest('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          agent: audioAgent,
+          agent: targetAgent,
           prompt: promptToSend,
           language: AUDIO_LANGUAGE,
           chat_id: audioChatIdRef.current,
+          fresh_context: !audioUseMemory,
         }),
       })
-      applyAudioReply(data, audioAgent)
+      applyAudioReply(data, targetAgent)
+      return audioText(data)
     } catch (err) {
       setAudioError(err.message)
+      throw err
     } finally {
       setAudioBusy(false)
     }
@@ -1143,6 +1131,8 @@ export default function LeleAdmin() {
       if (!isLeles) form.append('agent', audioAgent)
       form.append('language', AUDIO_LANGUAGE)
       form.append('wants_tts', wantsTts ? 'true' : 'false')
+      if (isLeles) form.append('use_memory', audioUseMemory ? 'true' : 'false')
+      else form.append('fresh_context', audioUseMemory ? 'false' : 'true')
       form.append(
         'chat_id',
         String(isLeles ? FORCED_ADMIN_CHAT_ID : audioChatIdRef.current)
@@ -1402,6 +1392,10 @@ export default function LeleAdmin() {
                 >
                   {superMode ? '⚡ ' + t('lele.superOn') : '⚡ ' + t('lele.super')}
                 </button>
+                <label className="lc-check" title="Disattiva l'uso della memoria per questa richiesta">
+                  <input type="checkbox" checked={noMemory} disabled={isLoading || imageBusy || audioBusy} onChange={(e) => setNoMemory(e.target.checked)} />
+                  {t('lele.noMemory')}
+                </label>
                 <label className="lc-check" title="Genera anche una risposta vocale nella sezione Audio sottostante">
                   <input
                     type="checkbox"
@@ -1884,6 +1878,10 @@ export default function LeleAdmin() {
                   }}
                 />
                 <div className="lc-audio-foot">
+                  <label className="lc-check" title="Usa la memoria nelle risposte di Leles e mantiene il contesto per Story Whisper / Night Story">
+                    <input type="checkbox" checked={audioUseMemory} disabled={isRecording || audioBusy} onChange={(e) => setAudioUseMemory(e.target.checked)} />
+                    {t('lele.useMemory')}
+                  </label>
                   <label className="lc-check">
                     <input
                       type="checkbox"
