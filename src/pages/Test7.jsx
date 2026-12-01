@@ -1264,22 +1264,46 @@ export default function LeleAdmin() {
         setAudioReplyAgent(audioAgent)
         return
       }
-      const form = new FormData()
-      form.append('audio', blob, 'recording.webm')
-      if (!isLeles) form.append('agent', audioAgent)
-      form.append('language', getAudioLanguage())
-      form.append('wants_tts', wantsTts ? 'true' : 'false')
-      if (isLeles) form.append('use_memory', audioUseMemory ? 'true' : 'false')
-      else form.append('fresh_context', audioUseMemory ? 'false' : 'true')
-      form.append(
-        'chat_id',
-        String(isLeles ? FORCED_ADMIN_CHAT_ID : audioChatIdRef.current)
-      )
+      if (isLeles) {
+        // Leles non espone /api/admin/chat/audio: trascrivi e passa il testo
+        // allo stesso endpoint chat usato dal primo box.
+        const form = new FormData()
+        form.append('audio', blob, 'recording.webm')
+        form.append('language', '')
+        const transcription = await adminJson(idToken, '/api/admin/transcribe', {
+          method: 'POST',
+          body: form,
+        })
+        const transcript = (transcription.transcript || '').trim()
+        if (!transcript) throw new Error('Nessun testo riconosciuto nell’audio.')
 
-      const data = isLeles
-        ? await adminJson(idToken, LELES_AUDIO_PATH, { method: 'POST', body: form })
-        : await audioRequest('/api/chat/audio', { method: 'POST', body: form })
-      applyAudioReply(data, audioAgent)
+        const data = await adminJson(idToken, '/api/admin/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: transcript,
+            language: transcription.language || getAudioLanguage(),
+            chat_id: FORCED_ADMIN_CHAT_ID,
+            wants_tts: wantsTts,
+            use_memory: audioUseMemory,
+          }),
+        })
+        applyAudioReply(data, LELES_AGENT)
+      } else {
+        const form = new FormData()
+        form.append('audio', blob, 'recording.webm')
+        form.append('agent', audioAgent)
+        form.append('language', getAudioLanguage())
+        form.append('wants_tts', wantsTts ? 'true' : 'false')
+        form.append('fresh_context', audioUseMemory ? 'false' : 'true')
+        form.append('chat_id', String(audioChatIdRef.current))
+
+        const data = await audioRequest('/api/chat/audio', {
+          method: 'POST',
+          body: form,
+        })
+        applyAudioReply(data, audioAgent)
+      }
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
         logout(err.message)
