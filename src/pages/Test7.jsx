@@ -1526,7 +1526,7 @@ export default function LeleAdmin() {
                     disabled={promptTranscribing || promptRecording || promptAudioSending}
                     onClick={startPromptRecording}
                   >
-                    Registra di nuovo
+                    {t('audio.recordAgain')}
                   </button>
                   {promptTranscribing && <span className="lc-dim lc-small"><span className="lc-spin" /> Trascrivo automaticamente…</span>}
                 </div>
@@ -1546,14 +1546,14 @@ export default function LeleAdmin() {
                   <input type="checkbox" checked={noMemory} disabled={isLoading || imageBusy || audioBusy} onChange={(e) => setNoMemory(e.target.checked)} />
                   {t('lele.noMemory')}
                 </label>
-                <label className="lc-check" title="Genera anche una risposta vocale nella sezione Audio sottostante">
+                <label className="lc-check" title={t('audio.receiveAudio')}>
                   <input
                     type="checkbox"
                     checked={wantsPromptAudio}
                     disabled={isLoading || imageBusy || audioBusy}
                     onChange={(e) => setWantsPromptAudio(e.target.checked)}
                   />
-                  🔊 Rispondi anche con audio
+                  {t('audio.receiveAudio')}
                 </label>
                 {superMode && (
                   <div className="lc-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
