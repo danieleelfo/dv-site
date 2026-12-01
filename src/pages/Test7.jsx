@@ -1700,7 +1700,7 @@ export default function LeleAdmin() {
                       disabled={promptRecording || promptTranscribing || promptAudioSending || audioBusy}
                       onClick={sendPromptAudio}
                     >
-                      {promptAudioSending ? <><span className="lc-spin" /> Invio audio…</> : 'Invia solo audio'}
+                      {promptAudioSending ? <><span className="lc-spin" /> {t('lele.sendingAudioOnly')}</> : t('lele.sendAudioOnly')}
                     </button>
                   )}
                   <button
@@ -2456,6 +2456,8 @@ const css = `
   margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
 .lc-prompt-foot>.lc-btn,.lc-prompt-foot>.lc-check{flex:0 0 auto;white-space:nowrap}
 .lc-prompt-foot>.lc-row{flex:0 0 auto;flex-wrap:nowrap;gap:8px}
+.lc-prompt-foot>.lc-prompt-actions{flex:1 1 360px;min-width:0;flex-wrap:wrap;gap:8px}
+.lc-prompt-actions .lc-btn--run{margin-left:auto}
 
 .lc-cmd-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .lc-search{flex:1;min-width:180px;max-width:300px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
