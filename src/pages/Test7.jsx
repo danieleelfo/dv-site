@@ -1674,11 +1674,6 @@ export default function LeleAdmin() {
                 >
                   🖼️ {t('lele.imagina')}
                 </button>
-                <span className={`lc-dim lc-small${armed ? '' : ' lc-hint-kbd'}`}>
-                  {armed
-                    ? t('lele.armed')
-                    : t('lele.ctrl')}
-                </span>
                 <div className="lc-row lc-prompt-actions">
                   <button
                     type="button"
@@ -2457,8 +2452,11 @@ const css = `
 .lc-prompt textarea{flex:1;min-width:0;resize:vertical;background:transparent;border:0;color:var(--ink);
   font-family:var(--mono);font-size:14px;line-height:1.6;padding:2px 0}
 .lc-prompt textarea:focus{outline:none}
-.lc-prompt-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+.lc-prompt-foot{display:flex;justify-content:flex-start;align-items:center;gap:12px;flex-wrap:nowrap;
   margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.lc-prompt-foot>.lc-btn,.lc-prompt-foot>.lc-check{flex:0 0 auto;white-space:nowrap}
+.lc-prompt-foot>.lc-row{flex:0 0 auto;flex-wrap:nowrap;gap:8px}
+
 .lc-cmd-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .lc-search{flex:1;min-width:180px;max-width:300px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
   background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:13px}
@@ -2560,6 +2558,8 @@ const css = `
   .lc-side{position:static;max-height:none;overflow:visible}
 }
 @media (max-width:560px){
+  .lc-prompt-foot{flex-wrap:wrap;justify-content:flex-start;gap:10px}
+  .lc-prompt-foot>.lc-row{flex-wrap:wrap}
   .lc-wrap{padding:20px 14px 56px}
   .lc-entry header{flex-wrap:wrap}
   .lc-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
