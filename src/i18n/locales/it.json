@@ -340,6 +340,8 @@
     "audio": "Audio",
     "agentAria": "Agente audio",
     "audioPlaceholder": "Scrivi a {{agent}}…",
+    "receiveAudio": "🎧 Ricevi audio",
+    "recordAgain": "Registra di nuovo",
     "tts": "Risposta audio (TTS)",
     "record": "🎤 Registra",
     "send": "Invia",
