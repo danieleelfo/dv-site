@@ -2456,8 +2456,10 @@ const css = `
   margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
 .lc-prompt-foot>.lc-btn,.lc-prompt-foot>.lc-check{flex:0 0 auto;white-space:nowrap}
 .lc-prompt-foot>.lc-row{flex:0 0 auto;flex-wrap:nowrap;gap:8px}
-.lc-prompt-foot>.lc-prompt-actions{flex:1 1 360px;min-width:0;flex-wrap:wrap;gap:8px}
-.lc-prompt-actions .lc-btn--run{margin-left:auto}
+.lc-prompt-foot>.lc-prompt-actions{flex:1 1 360px;min-width:0;flex-wrap:nowrap;align-items:center;gap:6px}
+.lc-prompt-foot>.lc-btn:first-child{padding:6px 9px;font-size:12px;min-height:32px}
+.lc-prompt-actions>.lc-btn{padding:6px 9px;font-size:12px;line-height:1.2;min-height:32px;white-space:nowrap}
+.lc-prompt-actions .lc-btn--run{margin-left:auto;min-width:96px;padding:6px 10px}
 
 .lc-cmd-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .lc-search{flex:1;min-width:180px;max-width:300px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
