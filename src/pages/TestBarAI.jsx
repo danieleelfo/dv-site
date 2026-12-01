@@ -254,7 +254,7 @@ export default function TestBarAI() {
 
       // Leles esegue soltanto STT: la trascrizione viene poi inviata
       // al normale endpoint di Bar_AI, senza coinvolgere il suo backend.
-      const sttResponse = await fetch(`${API}/api/admin/dettatura`, {
+      const sttResponse = await fetch(`${API}/api/admin/transcribe`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },
         body: form,
@@ -266,7 +266,7 @@ export default function TestBarAI() {
           : sttData.detail ? JSON.stringify(sttData.detail) : sttResponse.statusText;
         throw new Error(`Leles STT HTTP ${sttResponse.status}: ${detail}`);
       }
-      const transcript = String(sttData.content || sttData.text || sttData.transcription || "").trim();
+      const transcript = String(sttData.transcript || sttData.text || sttData.content || sttData.transcription || "").trim();
       if (!transcript) throw new Error("Leles non ha restituito una trascrizione.");
       setQuestion(transcript);
       await ask(transcript);
@@ -552,7 +552,7 @@ export default function TestBarAI() {
         .bat-record{display:flex;flex-direction:column;gap:9px;margin-top:14px;padding:12px;border:1px solid #293241;border-radius:10px;background:#0b0e14}
         .bat-record-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
         .bat-record button{border-radius:8px;padding:9px 13px;font-weight:750}
-        .bat-record-start{background:#3f151b;border:1px solid #ef4444;color:#fecaca}
+        .bat-record-start{background:#123b3b;border:1px solid #2dd4bf;color:#ccfbf1}
         .bat-record-stop{background:#7f1d1d;border:1px solid #ef4444;color:#fff}
         .bat-record-send{background:#064e3b;border:1px solid #10b981;color:#d1fae5}
         .bat-record-preview{width:100%;max-width:460px;height:34px}
