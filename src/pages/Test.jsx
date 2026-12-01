@@ -44,7 +44,7 @@ export default function Test() {
         {active === "inventory" && <Test6 key="inventory" initialTab="inventory" hideTabs hideHeader />}
         {active === "recipes" && <Test6 key="recipes" initialTab="recipes" hideTabs hideHeader />}
         {active === "ingredients" && <Test6 key="ingredients" initialTab="ingredients" hideTabs hideHeader />}
-        {active === "business" && <Test6 key="business" initialTab="suppliers" hideHeader />}
+        {active === "business" && <Test6 key="business" initialTab="suppliers" hideHeader allowedTabs={["suppliers", "orders", "orderitems"]} />}
         {active === "analysis" && <BarAiLegacyAnalysis />}
       </section>
 
