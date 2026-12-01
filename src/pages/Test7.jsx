@@ -1523,14 +1523,6 @@ export default function LeleAdmin() {
               {promptRecUrl && (
                 <div className="lc-row lc-prompt-rec-preview" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '8px 0' }}>
                   <audio controls src={promptRecUrl} className="lc-rec-audio" />
-                  <button
-                    type="button"
-                    className="lc-btn"
-                    disabled={promptTranscribing || promptRecording || promptAudioSending}
-                    onClick={startPromptRecording}
-                  >
-                    {t('lele.recordAgain')}
-                  </button>
                   {promptTranscribing && <span className="lc-dim lc-small"><span className="lc-spin" /> {t('lele.transcribingAudio')}</span>}
                   {!promptTranscribing && promptTranscriptLanguage && <span className="lc-small" role="img" aria-label={promptTranscriptLanguage} title={promptTranscriptLanguage}>{audioLanguageFlag(promptTranscriptLanguage)}</span>}
                 </div>
