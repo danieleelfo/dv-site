@@ -411,7 +411,9 @@
     "downloadAudio": "Download audio",
     "noMemory": "No memory",
     "useMemory": "Use memory",
-    "transcribingAudio": "Transcribing audio…"
+    "transcribingAudio": "Transcribing audio…",
+    "sendAudioOnly": "Send audio only",
+    "sendingAudioOnly": "Sending audio…"
   },
   "qdb": {
     "loginSub": "Read-only browser for the PostgreSQL databases (Leles, Emergence). No writes possible.",
