@@ -2,7 +2,7 @@
 // API CONTRACTS (contratti API del gateway)
 // Pagina statica di documentazione: nessuna chiamata al backend
 // oltre alla verifica del login Google. Nessuna modifica backend.
-// Dati allineati a gateway.py / git_admin.py / git_admin_branches.py / query_db.py / admin_routes.py / news_draft.py / gradv_proc.py (27 novembre 2026).
+// Dati verificati su gateway.py e router registrati (1 dicembre 2026).
 // ============================================================
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -157,9 +157,30 @@ const GROUPS = [
       {
         method: "POST", path: "/api/admin/chat", auth: true,
         summary: "api.ep.adminChat",
-        request: '{\n  "prompt": "...",\n  "chat_id": 1010101010,\n  "language": "en"\n}',
-        response: "{ ...risposta Lele Admin... }",
-        notes: "api.nt.adminChat",
+        request: '{\n  "prompt": "...",\n  "chat_id": 1010101010,\n  "language": "en",\n  "use_memory": true,       // opzionale\n  "temperature": 0.2,      // opzionale\n  "wants_tts": false,      // genera audio Piper\n  "async_mode": false      // true = job + polling\n}',
+        response: '{ risposta diretta: { ... }  |  async_mode: { "job_id": "...", "status": "running" } }',
+        notes: "Richiede Google ID token admin. Con async_mode=true il lavoro continua anche se il browser si disconnette: leggere lo stato da GET /api/admin/chat/jobs/{job_id}. wants_tts aggiunge audio_filename alla risposta quando la sintesi riesce.",
+      },
+      {
+        method: "GET", path: "/api/admin/chat/jobs/{job_id}", auth: true,
+        summary: "Stato e risultato di una richiesta Admin asincrona",
+        request: "—",
+        response: '{ "job_id", "status": "running|completed|failed", "result"?: { ... }, "error"?: "...", "status_code"?: 500 }',
+        notes: "Il job è visibile soltanto all'account admin che lo ha creato. ID esadecimale di 32 caratteri; i job terminati vengono mantenuti fino a 1 ora.",
+      },
+      {
+        method: "GET", path: "/api/admin/chat/tts/{filename}", auth: true,
+        summary: "Recupera l'audio Piper generato dalla chat Admin",
+        request: "—",
+        response: "audio/ogg (stream)",
+        notes: "Filename validato; audio servito dal motore TTS locale Leles.",
+      },
+      {
+        method: "POST", path: "/api/admin/transcribe", auth: true,
+        summary: "Trascrive un audio senza LLM e senza salvare una dettatura",
+        request: 'Content-Type: multipart/form-data\\n\\naudio: <file webm/wav/mp3/m4a/mp4/ogg/oga/aac/flac/mpeg/mpga, max 25 MB>\\nlanguage: "it" (opzionale)',
+        response: '{ "transcript": "testo riconosciuto" }',
+        notes: "Usa faster-whisper locale tramite Leles. Il file temporaneo viene eliminato anche in caso di errore. Nessun prefisso obbligatorio e nessun file persistente; endpoint usato dal Record del primo box Test7.",
       },
       {
         method: "POST", path: "/api/admin/dettatura", auth: true,
@@ -370,7 +391,7 @@ const GROUPS = [
   },
   {
     id: "gradv", label: "GraDV", icon: "▧",
-    note: "Archivio immagini (history.db, sola lettura) + controllo processo GraDV: UI Gradio (7860) e model server (7999).",
+    note: "Archivio immagini (history.db, sola lettura) + controllo processo GraDV: UI Gradio (7860) e model server (7999). L'archivio richiede ruolo admin o super; il controllo processo richiede admin.",
     endpoints: [
       {
         method: "GET", path: "/api/gradv/archive", auth: true,
@@ -532,6 +553,62 @@ const GROUPS = [
         request: '{ "number"?, "slug", "date", "readTime", "sources", "image"? }',
         response: '{ "published": true, "mode": "insert|update", "slug", "number", "commit", "sha" }',
         notes: "git pull --ff-only, node dump/serialize di aiEthics.js + node --check con rollback, poi commit + push su main. En obbligatorio.",
+      },
+    ],
+  },
+  {
+    id: "personaggi", label: "Personaggi", icon: "🎭",
+    note: "CRUD dei personaggi usati dalle storie; dati su PostgreSQL e foto nella cartella PERSONAGGI_DIR. Tutte le route richiedono Google ID token admin.",
+    endpoints: [
+      {
+        method: "GET", path: "/api/admin/personaggi", auth: true,
+        summary: "Elenca i personaggi disponibili",
+        request: "—",
+        response: '{ "items": [{ "id", "nome", "descrizione", "has_image", "created_at" }, ...] }',
+      },
+      {
+        method: "POST", path: "/api/admin/personaggi", auth: true,
+        summary: "Crea un personaggio con foto",
+        request: 'Content-Type: multipart/form-data\\n\\nnome: <string, max 200>\\ndescrizione: <string, max 4000>\\nimage: <file png/jpeg/webp, obbligatorio, max 15 MB>',
+        response: '{ "id": 123, "nome": "..." }',
+      },
+      {
+        method: "PUT", path: "/api/admin/personaggi/{personaggio_id}", auth: true,
+        summary: "Aggiorna nome, descrizione e/o foto",
+        request: 'Content-Type: multipart/form-data\\n\\nnome?: <string>\\ndescrizione?: <string>\\nimage?: <file png/jpeg/webp, max 15 MB>',
+        response: '{ "ok": true }',
+        notes: "Tutti i campi sono opzionali; la foto precedente viene rimossa dopo la sostituzione.",
+      },
+      {
+        method: "DELETE", path: "/api/admin/personaggi/{personaggio_id}", auth: true,
+        summary: "Elimina personaggio e relativa foto",
+        request: "—",
+        response: '{ "ok": true }',
+      },
+      {
+        method: "GET", path: "/api/admin/personaggi/{personaggio_id}/image", auth: true,
+        summary: "Recupera la foto del personaggio",
+        request: "—",
+        response: "File immagine (FileResponse)",
+      },
+    ],
+  },
+  {
+    id: "i18n", label: "I18n Admin", icon: "🌐",
+    note: "Editor dei sei file src/i18n/locales (en, it, es, fr, ca, nl). Tutte le route richiedono Google ID token admin.",
+    endpoints: [
+      {
+        method: "GET", path: "/api/admin/i18n", auth: true,
+        summary: "Carica i sei file di traduzione del sito",
+        request: "—",
+        response: '{ "langs": { "en": { ... }, "it": { ... }, "es": { ... }, "fr": { ... }, "ca": { ... }, "nl": { ... } } }',
+      },
+      {
+        method: "POST", path: "/api/admin/i18n/save", auth: true,
+        summary: "Applica modifiche alle chiavi locale e pubblica su main",
+        request: '{ "changes": { "it": { "nav.home": "Home", "footer.text": "..." }, "fr": { ... } }, "message": "opzionale" }',
+        response: '{ "saved": true, "langs": ["it", "fr"], "commit": "...", "sha": "..." }',
+        notes: "Esegue git pull --ff-only, modifica solo le lingue inviate, crea commit e push su origin/main. Chiavi annidate con notazione puntata; valori stringa.",
       },
     ],
   },
@@ -750,6 +827,7 @@ const PORTS = [
   { port: "8080", name: "Lele I", detail: "api.port.agent" },
   { port: "8081", name: "Bar_AI", detail: "api.port.barai" },
   { port: "8082", name: "Leles", detail: "api.port.leles" },
+  { port: "8085", name: "Airflow", detail: "Orchestrazione DAG" },
   { port: "8088", name: "Story Whisper", detail: "api.port.sw" },
   { port: "8666", name: "Night Story", detail: "api.port.ns" },
   { port: "7860", name: "Gradio Z-Image-Turbo", detail: "api.port.gradio" },
