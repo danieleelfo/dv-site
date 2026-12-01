@@ -298,6 +298,15 @@ export default function LeleAdmin() {
   const [gsiReady, setGsiReady] = useState(false)
 
   const [prompt, setPrompt] = useState('')
+  const [promptRecording, setPromptRecording] = useState(false)
+  const [promptRecordingTime, setPromptRecordingTime] = useState(0)
+  const [promptRecUrl, setPromptRecUrl] = useState(null)
+  const [promptRecBlob, setPromptRecBlob] = useState(null)
+  const [promptTranscribing, setPromptTranscribing] = useState(false)
+  const [promptRecordError, setPromptRecordError] = useState('')
+  const promptRecorderRef = useRef(null)
+  const promptChunksRef = useRef([])
+  const promptTimerRef = useRef(null)
   const [wantsPromptAudio, setWantsPromptAudio] = useState(false)
   const [superMode, setSuperMode] = useState(false)
   const [noMemory, setNoMemory] = useState(true)
@@ -710,6 +719,81 @@ export default function LeleAdmin() {
     }
   }
 
+  async function startPromptRecording() {
+    try {
+      setPromptRecordError('')
+      if (promptRecUrl) URL.revokeObjectURL(promptRecUrl)
+      setPromptRecUrl(null)
+      setPromptRecBlob(null)
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? { mimeType: 'audio/webm;codecs=opus' }
+        : {}
+      const recorder = new MediaRecorder(stream, options)
+      promptRecorderRef.current = recorder
+      promptChunksRef.current = []
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) promptChunksRef.current.push(event.data)
+      }
+      recorder.onstop = () => {
+        const blob = new Blob(promptChunksRef.current, { type: recorder.mimeType || 'audio/webm' })
+        setPromptRecBlob(blob)
+        setPromptRecUrl(URL.createObjectURL(blob))
+        stream.getTracks().forEach((track) => track.stop())
+      }
+      recorder.start()
+      setPromptRecording(true)
+      setPromptRecordingTime(0)
+      promptTimerRef.current = setInterval(() => {
+        setPromptRecordingTime((time) => time + 1)
+      }, 1000)
+    } catch (err) {
+      setPromptRecordError(t('lele.err.mic'))
+    }
+  }
+
+  function stopPromptRecording() {
+    if (promptRecorderRef.current && promptRecorderRef.current.state !== 'inactive') {
+      promptRecorderRef.current.stop()
+    }
+    setPromptRecording(false)
+    if (promptTimerRef.current) {
+      clearInterval(promptTimerRef.current)
+      promptTimerRef.current = null
+    }
+  }
+
+  async function transcribePromptRecording() {
+    if (!promptRecBlob || promptTranscribing) return
+    setPromptTranscribing(true)
+    setPromptRecordError('')
+    try {
+      const form = new FormData()
+      const mime = (promptRecBlob.type || 'audio/webm').toLowerCase()
+      const extension = mime.includes('mp4') || mime.includes('m4a') ? 'm4a'
+        : mime.includes('ogg') ? 'ogg'
+          : mime.includes('wav') ? 'wav'
+            : mime.includes('mpeg') || mime.includes('mp3') ? 'mp3'
+              : 'webm'
+      form.append('audio', promptRecBlob, `recording.${extension}`)
+      form.append('language', AUDIO_LANGUAGE)
+      const data = await adminJson(idToken, '/api/admin/transcribe', { method: 'POST', body: form })
+      const transcript = (data.transcript || '').trim()
+      if (!transcript) throw new Error('Nessun testo riconosciuto nell’audio.')
+      setPrompt(transcript)
+      setArmed(false)
+      textareaRef.current?.focus()
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        logout(err.message)
+        return
+      }
+      setPromptRecordError(err.message)
+    } finally {
+      setPromptTranscribing(false)
+    }
+  }
+
   async function run(e) {
     e?.preventDefault()
     const raw = prompt.trim()
@@ -722,7 +806,7 @@ export default function LeleAdmin() {
     }
     const isSuperRequest = superMode || /^(super|super-leles|sl)\b/i.test(raw)
     const cmd = superMode && !/^(super|super-leles|sl|modellosl)\b/i.test(raw) ? 'super ' + raw : raw
-    if (!cmd || !idToken || isLoading) return
+    if (!cmd || !idToken || isLoading || promptTranscribing || promptRecording) return
 
     if (isDanger(cmd) && !armed) {
       setArmed(true)
@@ -815,10 +899,19 @@ export default function LeleAdmin() {
 
   useEffect(() => {
     return () => {
+      if (promptRecUrl) URL.revokeObjectURL(promptRecUrl)
+    }
+  }, [promptRecUrl])
+
+  useEffect(() => {
+    return () => {
       if (recTimerRef.current) clearInterval(recTimerRef.current)
+      if (promptTimerRef.current) clearInterval(promptTimerRef.current)
       if (lelesAudioRef.current) URL.revokeObjectURL(lelesAudioRef.current.url)
       const tracks = recorderRef.current?.stream?.getTracks?.() || []
       tracks.forEach((track) => track.stop())
+      const promptTracks = promptRecorderRef.current?.stream?.getTracks?.() || []
+      promptTracks.forEach((track) => track.stop())
     }
   }, [])
 
@@ -1381,6 +1474,38 @@ export default function LeleAdmin() {
                     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) run(e)
                   }}
                 />
+              </div>
+              <div className="lc-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '8px 0' }}>
+                <button
+                  type="button"
+                  className={`lc-btn${promptRecording ? ' lc-btn--rec' : ''}`}
+                  disabled={promptTranscribing || isLoading || imageBusy || audioBusy}
+                  onClick={promptRecording ? stopPromptRecording : startPromptRecording}
+                >
+                  {promptRecording ? `⏹ ${formatTime(promptRecordingTime)}` : '🎙️ Record'}
+                </button>
+                {promptRecUrl && (
+                  <>
+                    <audio controls src={promptRecUrl} className="lc-rec-audio" />
+                    <button
+                      type="button"
+                      className="lc-btn"
+                      disabled={promptTranscribing || promptRecording}
+                      onClick={transcribePromptRecording}
+                    >
+                      {promptTranscribing ? <><span className="lc-spin" /> Trascrivo…</> : 'Trascrivi'}
+                    </button>
+                    <button
+                      type="button"
+                      className="lc-btn"
+                      disabled={promptTranscribing || promptRecording}
+                      onClick={startPromptRecording}
+                    >
+                      Registra di nuovo
+                    </button>
+                  </>
+                )}
+                {promptRecordError && <span className="lc-err lc-small">{promptRecordError}</span>}
               </div>
               <div className="lc-prompt-foot">
                 <button
