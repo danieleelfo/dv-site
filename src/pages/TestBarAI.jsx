@@ -38,6 +38,13 @@ const EXAMPLES = [
 ];
 
 export default function TestBarAI() {
+  const { i18n } = useTranslation();
+  const audioRef = useRef(null);
+  const audioUrlRef = useRef("");
+  const [ttsLoading, setTtsLoading] = useState(false);
+  const [ttsError, setTtsError] = useState("");
+  const [audioUrl, setAudioUrl] = useState("");
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [question, setQuestion] = useState(EXAMPLES[0]);
   const [plan, setPlan] = useState("Premium");
   const [restaurantId, setRestaurantId] = useState(2);
