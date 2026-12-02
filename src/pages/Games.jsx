@@ -156,14 +156,19 @@ export default function Games() {
 
         .games-tabs {
           display: flex;
-          flex-wrap: wrap;
+          flex-wrap: nowrap;
           gap: 10px;
           margin-bottom: 24px;
+          width: 100%;
         }
 
         .games-tab {
+          flex: 1 1 0;
+          min-width: 0;
+          white-space: nowrap;
           font: inherit;
-          padding: 10px 18px;
+          font-size: clamp(0.72rem, 1.8vw, 1rem);
+          padding: 10px 8px;
           border-radius: 10px;
           border: 1px solid var(--border, rgba(128,128,128,.4));
           background: transparent;
