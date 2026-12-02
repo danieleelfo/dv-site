@@ -231,11 +231,11 @@ export default function Test7StoryLab() {
     error:{background:'rgba(255,100,100,.2)',border:'1px solid #ff6b6b',borderRadius:8,padding:12,marginTop:16,color:'#ff8585'},
     story:{color:'#e2e8f0',fontSize:17,lineHeight:1.65,whiteSpace:'pre-wrap',margin:0},
   }
-  const header = <div style={{marginBottom:12}}>
-    <div style={{display:'flex',justifyContent:'flex-end',alignItems:'center',gap:8,minHeight:28}}>
-      {token && role!=='loading' ? <><span title={email} style={{color:'#94a3b8',fontSize:11,maxWidth:190,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{email}</span><button onClick={logout} style={{...styles.small,padding:'4px 8px',fontSize:11}}>{t('storyTrial.logout')}</button></> : token ? <span style={styles.hint}>…</span> : <div ref={loginRef} style={{transform:'scale(.88)',transformOrigin:'top right'}}/>}
+  const header = <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,marginBottom:12,minWidth:0}}>
+    <h2 style={{color:'#f8fafc',fontSize:'clamp(1.15rem,4.5vw,2rem)',lineHeight:1.15,whiteSpace:'nowrap',margin:0,letterSpacing:'-.025em',minWidth:0}}>🌙 {t('storyTrial.title')}</h2>
+    <div style={{display:'flex',justifyContent:'flex-end',alignItems:'center',gap:6,minHeight:28,minWidth:0,flexShrink:0}}>
+      {token && role!=='loading' ? <><span title={email} style={{color:'#94a3b8',fontSize:10,maxWidth:145,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{email}</span><button onClick={logout} style={{...styles.small,padding:'4px 7px',fontSize:10,whiteSpace:'nowrap'}}>{t('storyTrial.logout')}</button></> : token ? <span style={styles.hint}>…</span> : <div ref={loginRef} style={{transform:'scale(.88)',transformOrigin:'top right'}}/>}
     </div>
-    <h2 style={{color:'#f8fafc',fontSize:'clamp(1.2rem,5vw,2rem)',lineHeight:1.15,whiteSpace:'nowrap',margin:'5px 0 0',letterSpacing:'-.025em'}}>🌙 {t('storyTrial.title')}</h2>
   </div>
   if(!token||role==='loading')return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}>{header}<div style={{...styles.card,marginTop:12}}><h3 style={styles.label}>{t('storyTrial.loginTitle')}</h3><p style={styles.hint}>{t('storyTrial.loginHint')}</p>{!CLIENT_ID&&<p style={styles.error}>{t('storyTrial.clientIdMissing')}</p>}</div></div></section>
   if(!authorized||!chatId)return <section className="section container" style={styles.wrap}><img src={bgImage} alt="" style={styles.bg}/><div style={styles.overlay}/><div style={styles.content}>{header}<div style={styles.card}><p style={styles.error} role="alert">{authorized?t('storyTrial.chatIdMissing'):t('storyTrial.notAuthorized')}</p></div></div></section>
