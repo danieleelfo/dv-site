@@ -1678,7 +1678,7 @@
     "idea4": "Een reis door een stad tussen de wolken",
     "promptLabel": "Waar moet het verhaal over gaan?",
     "promptPlaceholder": "Beschrijf je verhaalidee…",
-    "withAudio": "Genereer naast tekst ook audio",
+    "withAudio": "Audio ook",
     "freshStory": "Nieuwe context ",
     "writing": "Je verhaal wordt geschreven…",
     "waitHint": "Even geduld… {{seconds}} s",

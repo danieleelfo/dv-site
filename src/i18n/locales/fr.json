@@ -1678,7 +1678,7 @@
     "idea4": "Un voyage dans une ville au-dessus des nuages",
     "promptLabel": "Quel sera le sujet de l’histoire ?",
     "promptPlaceholder": "Décrivez votre idée…",
-    "withAudio": "Générer aussi l’audio en plus du texte",
+    "withAudio": "Aussi l’audio",
     "freshStory": "Nouveau contexte ",
     "writing": "Votre histoire est en cours d’écriture…",
     "waitHint": "Veuillez patienter… {{seconds}} s",

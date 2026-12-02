@@ -1678,7 +1678,7 @@
     "idea4": "A journey through a city in the clouds",
     "promptLabel": "What should the story be about?",
     "promptPlaceholder": "Describe your story idea…",
-    "withAudio": "Generate audio as well as text",
+    "withAudio": "Audio too",
     "freshStory": "New context ",
     "writing": "Writing your story…",
     "waitHint": "Please wait… {{seconds}} s",

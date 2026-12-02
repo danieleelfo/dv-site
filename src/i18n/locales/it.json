@@ -1678,7 +1678,7 @@
     "idea4": "Un viaggio in una città tra le nuvole",
     "promptLabel": "Di cosa deve parlare la storia?",
     "promptPlaceholder": "Descrivi la tua idea…",
-    "withAudio": "Genera anche l'audio oltre al testo",
+    "withAudio": "Anche audio",
     "freshStory": "Nuovo contesto ",
     "writing": "Sto scrivendo la storia…",
     "waitHint": "Attendi… {{seconds}} s",
