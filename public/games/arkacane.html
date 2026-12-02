@@ -60,7 +60,7 @@ function launch(){
   if(st==='menu'||st==='over'){newGame();return}
   if(st==='next'){st='play';ov.classList.add('hide');return}
   if(st==='play'&&ball.stuck){
-    const s=Math.min(8.8,7.2+(lvl-1)*0.45),a=(-60+Math.random()*30)*Math.PI/180;
+    const s=Math.min(15,12+(lvl-1)*0.7),a=(-60+Math.random()*30)*Math.PI/180;
     ball.vx=s*Math.sin(a+Math.PI/6*0);ball.vy=-s*Math.cos(a);ball.stuck=false;
   }
 }
@@ -91,7 +91,7 @@ function step(){
   if(ball.y<ball.r){ball.y=ball.r;ball.vy*=-1}
   if(ball.y>H+ball.r){lose();return}
   if(ball.vy>0&&ball.y+ball.r>=pad.y&&ball.y+ball.r<=pad.y+pad.h+8&&ball.x>pad.x-4&&ball.x<pad.x+pad.w+4){
-    const off=(ball.x-(pad.x+pad.w/2))/(pad.w/2),s=Math.min(10,Math.hypot(ball.vx,ball.vy)*1.003),a=off*62*Math.PI/180;
+    const off=(ball.x-(pad.x+pad.w/2))/(pad.w/2),s=Math.min(16,Math.hypot(ball.vx,ball.vy)*1.006),a=off*62*Math.PI/180;
     ball.vx=s*Math.sin(a);ball.vy=-Math.abs(s*Math.cos(a));ball.y=pad.y-ball.r;
   }
   for(const b of bricks){
