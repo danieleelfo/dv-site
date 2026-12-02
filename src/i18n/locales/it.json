@@ -1048,7 +1048,9 @@
       "endpointMissing": "Endpoint non ancora presente nel gateway (404). La pagina è pronta per il test; il backend va aggiunto dopo.",
       "noJobOrImage": "Il server non ha restituito un job_id o un'immagine.",
       "jobNoImage": "Il lavoro è terminato, ma il server non ha restituito un'immagine.",
-      "photoAlt": "Foto {{index}} di {{count}}"
+      "photoAlt": "Foto {{index}} di {{count}}",
+      "footerCompose": "Multifoto · composizione:",
+      "footerEdit": "· modifica:"
     },
     "comics": {
       "title": "Editor fumetti",
@@ -1195,7 +1197,24 @@
         "shapeDiagLeft": "Diagonale ↙",
         "shapeTrapezoid": "Trapezio",
         "shapeDiamond": "Rombo"
-      }
+      },
+      "layoutPageTitle": "Layout della pagina",
+      "layoutPageHint": "Scegli una struttura: potrai cambiare layout senza modificare foto e balloon.",
+      "layoutPanelCount": "{{n}} vignette",
+      "layoutAvailable": "Layout disponibili",
+      "layoutSingleOnly": "Disponibile con una sola vignetta",
+      "layoutNoteDiagonal": "Le vignette vengono disposte in strisce con tagli obliqui.",
+      "layoutNoteSingle": "Una singola immagine a tutta pagina.",
+      "layoutNoteDefault": "La composizione usa le proporzioni delle immagini originali.",
+      "maxBubbles": "Massimo {{max}} balloon per vignetta.",
+      "panelTooLong": "La vignetta {{n}} ha {{len}} caratteri (max {{max}}): aggiungi vignette o accorcia il testo.",
+      "selectScene": "Seleziona almeno una scena con immagine.",
+      "scenesOverLimit": "Aggiunte {{n}} scene: limite massimo di {{max}} vignette.",
+      "importingScenes": "Importo scene…",
+      "addSelected": "＋ Aggiungi selezionate allo storyboard",
+      "photoCount": "{{n}} foto",
+      "narrativeInfo": "{{n}} caratteri · Originale conservato separatamente",
+      "charCount": "{{len}} / {{max}} caratteri"
     },
     "archive": {
       "kicker": "GRADV · ARCHIVIO PRINCIPALE",
@@ -1232,7 +1251,8 @@
       "label": "Anteprima layout del sito",
       "modeAria": "Modalità layout sito",
       "rotateHint": "Ruota il telefono in orizzontale per controllare il layout desktop."
-    }
+    },
+    "footerLocal": "100% Locale ⚓️"
   },
   "dga": {
     "unauthorized": "Accesso non autorizzato per questo account Google.",
@@ -1472,7 +1492,24 @@
     "illustrationVersions": "Versioni illustrazioni:",
     "illustrationsLabel": "🖼 Illustrazioni",
     "deleteStoryTitle": "Elimina la storia",
-    "kidsPreset": "Cartoon per bambini (sw_kids)"
+    "kidsPreset": "Cartoon per bambini (sw_kids)",
+    "ideaRequired": "Scrivi l’idea della storia.",
+    "imageError": "Immagine {{n}}/{{total}} ({{title}}), {{stage}}: {{message}}",
+    "unknownError": "errore sconosciuto",
+    "savedButIllustrationsFailed": "Storia salvata, ma aggiornamento illustrazioni non riuscito: {{message}}",
+    "translating": "Traduzione in corso…",
+    "translateHint": "Traduce il testo e rigenera l’audio (nuovo ogg); le illustrazioni restano quelle di prima.",
+    "working": "Lavoro in corso…",
+    "regenAsVersion": "🔁 Rigenera come V{{n}}",
+    "presetSameAsStory": "Come la storia ({{preset}})",
+    "presetSameAsVersion": "Come V{{version}} ({{count}})",
+    "scenesReady": "Scene pronte: {{done}}/{{total}}",
+    "currentImage": "⏱ Immagine corrente: {{time}}",
+    "regenHint": "Stessa storia, nuova selezione scene e nuove immagini (ora vedi V{{version}}). Stile base {{preset}} ({{style}}), modificabile sopra per test. Se il modello scelto non produce JSON validi, riprova in cascata con mistral → qwen2.5.",
+    "comicPdfTitle": "📖 Crea fumetto PDF (V{{version}})",
+    "captions": "Didascalie",
+    "extractNarration": "📜 Estrai narrazione",
+    "pdfHint": "Il PDF si compone sul Mac dalle illustrazioni V{{version}} e si scarica subito nel browser (niente Telegram)."
   },
   "imgHist": {
     "createdImages": "Immagini create",

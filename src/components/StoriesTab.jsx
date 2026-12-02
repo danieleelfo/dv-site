@@ -434,7 +434,7 @@ export default function StoriesTab({ idToken }) {
 
     if (!idToken || busy) return;
     if (!prompt.trim()) {
-      setError("Scrivi l'idea della storia.");
+      setError(t("storiesTab.ideaRequired"));
       return;
     }
 
@@ -728,8 +728,7 @@ export default function StoriesTab({ idToken }) {
           }
           // Secondo fallimento: la sequenza si ferma, ma testo+audio restano.
           setError(
-            "Immagine " + sceneNumber + "/" + scenes.length + " (" + scene.title + "), " +
-            imageStage + ": " + (err.message || "errore sconosciuto")
+            t("storiesTab.imageError", { n: sceneNumber, total: scenes.length, title: scene.title, stage: imageStage, message: err.message || t("storiesTab.unknownError") })
           );
           setCurrent((c) =>
             c ? { ...c, scenes: (c.scenes || []).map((s, i) =>
@@ -769,7 +768,7 @@ export default function StoriesTab({ idToken }) {
           });
           await loadStories();
         } catch (err) {
-          setError((prev) => (prev ? prev + " · " : "") + "Storia salvata, ma aggiornamento illustrazioni non riuscito: " + (err.message || err));
+          setError((prev) => (prev ? prev + " · " : "") + t("storiesTab.savedButIllustrationsFailed", { message: err.message || err }));
           await loadStories();
         }
       }
@@ -961,8 +960,7 @@ export default function StoriesTab({ idToken }) {
             continue;
           }
           setError(
-            "Immagine " + sceneNumber + "/" + scenes.length + " (" + scene.title + "), " +
-              imageStage + ": " + (err.message || "errore sconosciuto")
+            t("storiesTab.imageError", { n: sceneNumber, total: scenes.length, title: scene.title, stage: imageStage, message: err.message || t("storiesTab.unknownError") })
           );
           setCurrent((c) =>
             c ? { ...c, scenes: (c.scenes || []).map((s) =>
@@ -1534,7 +1532,7 @@ export default function StoriesTab({ idToken }) {
                 {current.agent === STORY_AGENT && <option value="ru">🇷🇺 Русский</option>}
               </select>
               <span style={{ fontSize: ".8rem", color: "var(--ink-dim, #8fa1ac)" }}>
-                {busy ? "Traduzione in corso…" : "Traduce il testo e rigenera l'audio (nuovo ogg); le illustrazioni restano quelle di prima."}
+                {busy ? t("storiesTab.translating") : t("storiesTab.translateHint")}
               </span>
             </div>
           )}
@@ -1573,7 +1571,7 @@ export default function StoriesTab({ idToken }) {
                   aria-label={t("storiesTab.baseStylePresetAria")}
                   disabled={busy}
                 >
-                  <option value="">Come la storia ({autoPreset})</option>
+                  <option value="">{t("storiesTab.presetSameAsStory", { preset: autoPreset })}</option>
                   <option value="sw_kids">{t("storiesTab.kidsPreset")}</option>
                   <option value="ns_free">{t("storiesTab.adultPreset")}</option>
                 </select>
@@ -1585,7 +1583,7 @@ export default function StoriesTab({ idToken }) {
                   aria-label={t("storiesTab.illustrationCountAria")}
                   disabled={busy}
                 >
-                  <option value="">Come V{shownVersion} ({sceneCount})</option>
+                  <option value="">{t("storiesTab.presetSameAsVersion", { version: shownVersion, count: sceneCount })}</option>
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => (
                     <option key={n} value={n}>{n} {n === 1 ? t("storiesTab.image") : t("storiesTab.images")}</option>
                   ))}
@@ -1615,7 +1613,7 @@ export default function StoriesTab({ idToken }) {
                   ))}
                 </select>
                 <button className="il-button" type="submit" disabled={busy || !current.text}>
-                  {busy ? "Lavoro in corso…" : "🔁 Rigenera come V" + ((versions[versions.length - 1] || 0) + 1)}
+                  {busy ? t("storiesTab.working") : t("storiesTab.regenAsVersion", { n: (versions[versions.length - 1] || 0) + 1 })}
                 </button>
               </div>
 
@@ -1633,7 +1631,7 @@ export default function StoriesTab({ idToken }) {
                     />
                   </div>
                   <p className="il-hint" style={{ margin: ".45rem 0 0" }}>
-                    Scene pronte: {regProgress.done}/{regProgress.total}
+                    {t("storiesTab.scenesReady", { done: regProgress.done, total: regProgress.total })}
                   </p>
                 </div>
               )}
@@ -1641,7 +1639,7 @@ export default function StoriesTab({ idToken }) {
                 <p className="il-hint" style={{ margin: ".45rem 0 0" }}>{stage}</p>
               )}
               {busy && imgStart != null && (
-                <p className="il-hint" style={{ margin: ".25rem 0 0" }}>⏱ Immagine corrente: {formatSeconds(imgElapsed)}</p>
+                <p className="il-hint" style={{ margin: ".25rem 0 0" }}>{t("storiesTab.currentImage", { time: formatSeconds(imgElapsed) })}</p>
               )}
               {!busy && regDone && (
                 <p className="il-hint" style={{ margin: ".45rem 0 0", color: "var(--accent, #3fd0c9)" }}>{regDone}</p>
@@ -1672,9 +1670,7 @@ export default function StoriesTab({ idToken }) {
                 ))}
               </div>
               <p className="il-hint" style={{ marginTop: ".5rem", marginBottom: 0 }}>
-                Stessa storia, nuova selezione scene e nuove immagini (ora vedi V{shownVersion}).
-                Stile base {regPreset || autoPreset} ({(regPreset || autoPreset) === "ns_free" ? "Night Story" : "Story Whisper"}), modificabile sopra per test.
-                Se il modello scelto non produce JSON validi, riprova in cascata con mistral → qwen2.5.
+                {t("storiesTab.regenHint", { version: shownVersion, preset: regPreset || autoPreset, style: (regPreset || autoPreset) === "ns_free" ? "Night Story" : "Story Whisper" })}
               </p>
             </form>
           )}
@@ -1684,7 +1680,7 @@ export default function StoriesTab({ idToken }) {
               onSubmit={downloadComicPdf}
               style={{ marginTop: "1rem", padding: ".9rem", border: "1px solid var(--border, #1f2b35)", borderRadius: "8px" }}
             >
-              <label className="il-label">📖 Crea fumetto PDF (V{shownVersion})</label>
+              <label className="il-label">{t("storiesTab.comicPdfTitle", { version: shownVersion })}</label>
               <div style={{ display: "flex", flexWrap: "wrap", gap: ".6rem", alignItems: "center" }}>
                 <select
                   className="il-input"
@@ -1716,7 +1712,7 @@ export default function StoriesTab({ idToken }) {
                     onChange={(event) => setComicCaptions(event.target.checked)}
                     disabled={comicBusy}
                   />
-                  Didascalie
+                  {t("storiesTab.captions")}
                 </label>
                 <label style={{ display: "flex", alignItems: "center", gap: ".35rem", fontSize: ".8rem", color: "var(--ink-dim, #8fa1ac)" }}>
                   <input
@@ -1725,7 +1721,7 @@ export default function StoriesTab({ idToken }) {
                     onChange={(event) => setComicNarration(event.target.checked)}
                     disabled={comicBusy}
                   />
-                  📜 Estrai narrazione
+                  {t("storiesTab.extractNarration")}
                 </label>
                 <button className="il-button il-primary" type="submit" disabled={comicBusy}>
                   {comicBusy ? "Compongo…" : "📖 Genera e scarica PDF"}
@@ -1749,7 +1745,7 @@ export default function StoriesTab({ idToken }) {
                 ))}
               </div>
               <p className="il-hint" style={{ marginTop: ".5rem", marginBottom: 0 }}>
-                Il PDF si compone sul Mac dalle illustrazioni V{shownVersion} e si scarica subito nel browser (niente Telegram).
+                {t("storiesTab.pdfHint", { version: shownVersion })}
               </p>
             </form>
           )}

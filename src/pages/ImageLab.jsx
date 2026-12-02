@@ -1556,7 +1556,7 @@ export default function ImageLab({ initialTab = "genera" }) {
 
         <footer className="il-footer">
           <span>Z-Image-TurboLento</span>
-          <span>100% Local ⚓️</span>
+          <span>{t("img.footerLocal")}</span>
         </footer>
 
         <section className="il-site-preview" aria-label={t("img.sitePreview.label")}>

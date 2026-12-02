@@ -1048,7 +1048,9 @@
       "endpointMissing": "This endpoint is not available in the gateway yet (404). The page is ready for testing; the backend still needs to be added.",
       "noJobOrImage": "The server did not return a job_id or an image.",
       "jobNoImage": "The job finished, but the server did not return an image.",
-      "photoAlt": "Photo {{index}} of {{count}}"
+      "photoAlt": "Photo {{index}} of {{count}}",
+      "footerCompose": "Multi-photo · compose:",
+      "footerEdit": "· edit:"
     },
     "comics": {
       "title": "Comics Editor",
@@ -1195,7 +1197,24 @@
         "shapeDiagLeft": "Diagonal ↙",
         "shapeTrapezoid": "Trapezoid",
         "shapeDiamond": "Diamond"
-      }
+      },
+      "layoutPageTitle": "Page layout",
+      "layoutPageHint": "Pick a structure: you can change the layout without editing photos and bubbles.",
+      "layoutPanelCount": "{{n}} panels",
+      "layoutAvailable": "Available layouts",
+      "layoutSingleOnly": "Available with a single panel",
+      "layoutNoteDiagonal": "Panels are arranged in strips with diagonal cuts.",
+      "layoutNoteSingle": "A single full-page image.",
+      "layoutNoteDefault": "The composition uses the original images’ proportions.",
+      "maxBubbles": "Maximum {{max}} bubbles per panel.",
+      "panelTooLong": "Panel {{n}} has {{len}} characters (max {{max}}): add panels or shorten the text.",
+      "selectScene": "Select at least one scene with an image.",
+      "scenesOverLimit": "Added {{n}} scenes: maximum limit of {{max}} panels.",
+      "importingScenes": "Importing scenes…",
+      "addSelected": "＋ Add selected to storyboard",
+      "photoCount": "{{n}} photos",
+      "narrativeInfo": "{{n}} characters · Original kept separately",
+      "charCount": "{{len}} / {{max}} characters"
     },
     "archive": {
       "kicker": "GRADV · MAIN ARCHIVE",
@@ -1232,7 +1251,8 @@
       "label": "Site layout preview",
       "modeAria": "Site layout mode",
       "rotateHint": "Rotate your phone to landscape to check the desktop layout."
-    }
+    },
+    "footerLocal": "100% Local ⚓️"
   },
   "dga": {
     "unauthorized": "Access not authorized for this Google account.",
@@ -1472,7 +1492,24 @@
     "illustrationVersions": "Illustration versions:",
     "illustrationsLabel": "🖼 Illustrations",
     "deleteStoryTitle": "Delete story",
-    "kidsPreset": "Kids cartoon (sw_kids)"
+    "kidsPreset": "Kids cartoon (sw_kids)",
+    "ideaRequired": "Write the story idea.",
+    "imageError": "Image {{n}}/{{total}} ({{title}}), {{stage}}: {{message}}",
+    "unknownError": "unknown error",
+    "savedButIllustrationsFailed": "Story saved, but updating the illustrations failed: {{message}}",
+    "translating": "Translating…",
+    "translateHint": "Translates the text and regenerates the audio (new ogg); the illustrations stay as they were.",
+    "working": "Working…",
+    "regenAsVersion": "🔁 Regenerate as V{{n}}",
+    "presetSameAsStory": "Same as the story ({{preset}})",
+    "presetSameAsVersion": "Same as V{{version}} ({{count}})",
+    "scenesReady": "Scenes ready: {{done}}/{{total}}",
+    "currentImage": "⏱ Current image: {{time}}",
+    "regenHint": "Same story, new scene selection and new images (you are now viewing V{{version}}). Base style {{preset}} ({{style}}), editable above for testing. If the chosen model does not produce valid JSON, it retries in cascade with mistral → qwen2.5.",
+    "comicPdfTitle": "📖 Create comic PDF (V{{version}})",
+    "captions": "Captions",
+    "extractNarration": "📜 Extract narration",
+    "pdfHint": "The PDF is composed on the Mac from the V{{version}} illustrations and downloads straight in the browser (no Telegram)."
   },
   "imgHist": {
     "createdImages": "Created images",

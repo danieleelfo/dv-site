@@ -1048,7 +1048,9 @@
       "endpointMissing": "Cet endpoint n'est pas encore disponible dans la passerelle (404). La page est prête pour le test ; le backend reste à ajouter.",
       "noJobOrImage": "Le serveur n'a renvoyé ni job_id ni image.",
       "jobNoImage": "Le travail est terminé, mais le serveur n'a renvoyé aucune image.",
-      "photoAlt": "Photo {{index}} sur {{count}}"
+      "photoAlt": "Photo {{index}} sur {{count}}",
+      "footerCompose": "Multiphoto · composition :",
+      "footerEdit": "· modification :"
     },
     "comics": {
       "title": "Éditeur de BD",
@@ -1195,7 +1197,24 @@
         "shapeDiagLeft": "Diagonale ↙",
         "shapeTrapezoid": "Trapèze",
         "shapeDiamond": "Losange"
-      }
+      },
+      "layoutPageTitle": "Mise en page",
+      "layoutPageHint": "Choisis une structure : tu pourras changer de mise en page sans modifier photos et bulles.",
+      "layoutPanelCount": "{{n}} cases",
+      "layoutAvailable": "Mises en page disponibles",
+      "layoutSingleOnly": "Disponible avec une seule case",
+      "layoutNoteDiagonal": "Les cases sont disposées en bandes aux coupes obliques.",
+      "layoutNoteSingle": "Une seule image pleine page.",
+      "layoutNoteDefault": "La composition respecte les proportions des images d’origine.",
+      "maxBubbles": "Maximum {{max}} bulles par case.",
+      "panelTooLong": "La case {{n}} compte {{len}} caractères (max {{max}}) : ajoute des cases ou raccourcis le texte.",
+      "selectScene": "Sélectionne au moins une scène avec image.",
+      "scenesOverLimit": "{{n}} scènes ajoutées : limite maximale de {{max}} cases.",
+      "importingScenes": "Importation des scènes…",
+      "addSelected": "＋ Ajouter la sélection au storyboard",
+      "photoCount": "{{n}} photos",
+      "narrativeInfo": "{{n}} caractères · Original conservé séparément",
+      "charCount": "{{len}} / {{max}} caractères"
     },
     "archive": {
       "kicker": "GRADV · ARCHIVE PRINCIPALE",
@@ -1232,7 +1251,8 @@
       "label": "Aperçu du layout du site",
       "modeAria": "Mode de layout du site",
       "rotateHint": "Tourne le téléphone en horizontal pour vérifier le layout desktop."
-    }
+    },
+    "footerLocal": "100 % local ⚓️"
   },
   "dga": {
     "unauthorized": "Accès non autorisé pour ce compte Google.",
@@ -1472,7 +1492,24 @@
     "illustrationVersions": "Versions des illustrations :",
     "illustrationsLabel": "🖼 Illustrations",
     "deleteStoryTitle": "Supprimer le récit",
-    "kidsPreset": "Dessin animé pour enfants (sw_kids)"
+    "kidsPreset": "Dessin animé pour enfants (sw_kids)",
+    "ideaRequired": "Écris l’idée de l’histoire.",
+    "imageError": "Image {{n}}/{{total}} ({{title}}), {{stage}} : {{message}}",
+    "unknownError": "erreur inconnue",
+    "savedButIllustrationsFailed": "Histoire enregistrée, mais la mise à jour des illustrations a échoué : {{message}}",
+    "translating": "Traduction en cours…",
+    "translateHint": "Traduit le texte et régénère l’audio (nouvel ogg) ; les illustrations restent celles d’avant.",
+    "working": "Travail en cours…",
+    "regenAsVersion": "🔁 Régénérer en V{{n}}",
+    "presetSameAsStory": "Comme l’histoire ({{preset}})",
+    "presetSameAsVersion": "Comme V{{version}} ({{count}})",
+    "scenesReady": "Scènes prêtes : {{done}}/{{total}}",
+    "currentImage": "⏱ Image en cours : {{time}}",
+    "regenHint": "Même histoire, nouvelle sélection de scènes et nouvelles images (tu vois maintenant V{{version}}). Style de base {{preset}} ({{style}}), modifiable ci-dessus pour tester. Si le modèle choisi ne produit pas de JSON valides, nouvel essai en cascade avec mistral → qwen2.5.",
+    "comicPdfTitle": "📖 Créer la BD en PDF (V{{version}})",
+    "captions": "Légendes",
+    "extractNarration": "📜 Extraire la narration",
+    "pdfHint": "Le PDF est composé sur le Mac à partir des illustrations V{{version}} et se télécharge aussitôt dans le navigateur (sans Telegram)."
   },
   "imgHist": {
     "createdImages": "Images créées",

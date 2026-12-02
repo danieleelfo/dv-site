@@ -1048,7 +1048,9 @@
       "endpointMissing": "Este endpoint aún no está disponible en el gateway (404). La página está lista para probar; falta añadir el backend.",
       "noJobOrImage": "El servidor no devolvió un job_id ni una imagen.",
       "jobNoImage": "El trabajo terminó, pero el servidor no devolvió ninguna imagen.",
-      "photoAlt": "Foto {{index}} de {{count}}"
+      "photoAlt": "Foto {{index}} de {{count}}",
+      "footerCompose": "Multifoto · composición:",
+      "footerEdit": "· edición:"
     },
     "comics": {
       "title": "Editor de cómics",
@@ -1195,7 +1197,24 @@
         "shapeDiagLeft": "Diagonal ↙",
         "shapeTrapezoid": "Trapecio",
         "shapeDiamond": "Rombo"
-      }
+      },
+      "layoutPageTitle": "Diseño de la página",
+      "layoutPageHint": "Elige una estructura: podrás cambiar el diseño sin modificar fotos ni bocadillos.",
+      "layoutPanelCount": "{{n}} viñetas",
+      "layoutAvailable": "Diseños disponibles",
+      "layoutSingleOnly": "Disponible con una sola viñeta",
+      "layoutNoteDiagonal": "Las viñetas se disponen en tiras con cortes diagonales.",
+      "layoutNoteSingle": "Una sola imagen a página completa.",
+      "layoutNoteDefault": "La composición usa las proporciones de las imágenes originales.",
+      "maxBubbles": "Máximo {{max}} bocadillos por viñeta.",
+      "panelTooLong": "La viñeta {{n}} tiene {{len}} caracteres (máx. {{max}}): añade viñetas o acorta el texto.",
+      "selectScene": "Selecciona al menos una escena con imagen.",
+      "scenesOverLimit": "Añadidas {{n}} escenas: límite máximo de {{max}} viñetas.",
+      "importingScenes": "Importando escenas…",
+      "addSelected": "＋ Añadir seleccionadas al storyboard",
+      "photoCount": "{{n}} fotos",
+      "narrativeInfo": "{{n}} caracteres · Original conservado por separado",
+      "charCount": "{{len}} / {{max}} caracteres"
     },
     "archive": {
       "kicker": "GRADV · ARCHIVO PRINCIPAL",
@@ -1232,7 +1251,8 @@
       "label": "Vista previa del diseño del sitio",
       "modeAria": "Modo de diseño del sitio",
       "rotateHint": "Gira el teléfono en horizontal para comprobar el diseño de escritorio."
-    }
+    },
+    "footerLocal": "100 % local ⚓️"
   },
   "dga": {
     "unauthorized": "Acceso no autorizado para esta cuenta de Google.",
@@ -1472,7 +1492,24 @@
     "illustrationVersions": "Versiones de ilustraciones:",
     "illustrationsLabel": "🖼 Ilustraciones",
     "deleteStoryTitle": "Eliminar historia",
-    "kidsPreset": "Dibujo animado infantil (sw_kids)"
+    "kidsPreset": "Dibujo animado infantil (sw_kids)",
+    "ideaRequired": "Escribe la idea de la historia.",
+    "imageError": "Imagen {{n}}/{{total}} ({{title}}), {{stage}}: {{message}}",
+    "unknownError": "error desconocido",
+    "savedButIllustrationsFailed": "Historia guardada, pero la actualización de las ilustraciones falló: {{message}}",
+    "translating": "Traduciendo…",
+    "translateHint": "Traduce el texto y regenera el audio (nuevo ogg); las ilustraciones se mantienen.",
+    "working": "Trabajando…",
+    "regenAsVersion": "🔁 Regenerar como V{{n}}",
+    "presetSameAsStory": "Como la historia ({{preset}})",
+    "presetSameAsVersion": "Como V{{version}} ({{count}})",
+    "scenesReady": "Escenas listas: {{done}}/{{total}}",
+    "currentImage": "⏱ Imagen actual: {{time}}",
+    "regenHint": "Misma historia, nueva selección de escenas y nuevas imágenes (ahora ves V{{version}}). Estilo base {{preset}} ({{style}}), editable arriba para pruebas. Si el modelo elegido no produce JSON válidos, reintenta en cascada con mistral → qwen2.5.",
+    "comicPdfTitle": "📖 Crear cómic en PDF (V{{version}})",
+    "captions": "Leyendas",
+    "extractNarration": "📜 Extraer narración",
+    "pdfHint": "El PDF se compone en el Mac a partir de las ilustraciones V{{version}} y se descarga enseguida en el navegador (sin Telegram)."
   },
   "imgHist": {
     "createdImages": "Imágenes creadas",

@@ -1048,7 +1048,9 @@
       "endpointMissing": "Dit endpoint is nog niet beschikbaar in de gateway (404). De pagina is klaar om te testen; de backend moet nog worden toegevoegd.",
       "noJobOrImage": "De server heeft geen job_id of afbeelding teruggestuurd.",
       "jobNoImage": "De taak is voltooid, maar de server heeft geen afbeelding teruggestuurd.",
-      "photoAlt": "Foto {{index}} van {{count}}"
+      "photoAlt": "Foto {{index}} van {{count}}",
+      "footerCompose": "Multifoto · samenstellen:",
+      "footerEdit": "· bewerken:"
     },
     "comics": {
       "title": "Stripeditor",
@@ -1195,7 +1197,24 @@
         "shapeDiagLeft": "Diagonaal ↙",
         "shapeTrapezoid": "Trapezium",
         "shapeDiamond": "Ruit"
-      }
+      },
+      "layoutPageTitle": "Pagina-indeling",
+      "layoutPageHint": "Kies een structuur: je kunt de indeling wijzigen zonder foto’s en tekstballonnen aan te passen.",
+      "layoutPanelCount": "{{n}} panelen",
+      "layoutAvailable": "Beschikbare indelingen",
+      "layoutSingleOnly": "Beschikbaar met slechts één paneel",
+      "layoutNoteDiagonal": "De panelen worden in stroken met schuine sneden geplaatst.",
+      "layoutNoteSingle": "Eén enkele afbeelding over de hele pagina.",
+      "layoutNoteDefault": "De compositie gebruikt de verhoudingen van de originele afbeeldingen.",
+      "maxBubbles": "Maximaal {{max}} tekstballonnen per paneel.",
+      "panelTooLong": "Paneel {{n}} heeft {{len}} tekens (max. {{max}}): voeg panelen toe of kort de tekst in.",
+      "selectScene": "Selecteer minstens één scène met afbeelding.",
+      "scenesOverLimit": "{{n}} scènes toegevoegd: maximumlimiet van {{max}} panelen.",
+      "importingScenes": "Scènes importeren…",
+      "addSelected": "＋ Geselecteerde aan storyboard toevoegen",
+      "photoCount": "{{n}} foto’s",
+      "narrativeInfo": "{{n}} tekens · Origineel apart bewaard",
+      "charCount": "{{len}} / {{max}} tekens"
     },
     "archive": {
       "kicker": "GRADV · HOOFDARCHIEF",
@@ -1232,7 +1251,8 @@
       "label": "Voorbeeld van de sitelay-out",
       "modeAria": "Sitelay-outmodus",
       "rotateHint": "Draai je telefoon horizontaal om de desktoplay-out te controleren."
-    }
+    },
+    "footerLocal": "100% lokaal ⚓️"
   },
   "dga": {
     "unauthorized": "Toegang niet toegestaan voor dit Google-account.",
@@ -1472,7 +1492,24 @@
     "illustrationVersions": "Illustratieversies:",
     "illustrationsLabel": "🖼 Illustraties",
     "deleteStoryTitle": "Verhaal verwijderen",
-    "kidsPreset": "Kindertekenfilm (sw_kids)"
+    "kidsPreset": "Kindertekenfilm (sw_kids)",
+    "ideaRequired": "Schrijf het idee voor het verhaal.",
+    "imageError": "Afbeelding {{n}}/{{total}} ({{title}}), {{stage}}: {{message}}",
+    "unknownError": "onbekende fout",
+    "savedButIllustrationsFailed": "Verhaal opgeslagen, maar het bijwerken van de illustraties is mislukt: {{message}}",
+    "translating": "Bezig met vertalen…",
+    "translateHint": "Vertaalt de tekst en genereert de audio opnieuw (nieuwe ogg); de illustraties blijven zoals ze waren.",
+    "working": "Bezig…",
+    "regenAsVersion": "🔁 Opnieuw genereren als V{{n}}",
+    "presetSameAsStory": "Zoals het verhaal ({{preset}})",
+    "presetSameAsVersion": "Zoals V{{version}} ({{count}})",
+    "scenesReady": "Scènes klaar: {{done}}/{{total}}",
+    "currentImage": "⏱ Huidige afbeelding: {{time}}",
+    "regenHint": "Hetzelfde verhaal, nieuwe selectie van scènes en nieuwe afbeeldingen (je ziet nu V{{version}}). Basisstijl {{preset}} ({{style}}), hierboven aan te passen om te testen. Als het gekozen model geen geldige JSON oplevert, probeert het opnieuw in cascade met mistral → qwen2.5.",
+    "comicPdfTitle": "📖 Strip-pdf maken (V{{version}})",
+    "captions": "Onderschriften",
+    "extractNarration": "📜 Verhaaltekst extraheren",
+    "pdfHint": "De pdf wordt op de Mac samengesteld uit de illustraties V{{version}} en direct in de browser gedownload (geen Telegram)."
   },
   "imgHist": {
     "createdImages": "Gemaakte afbeeldingen",

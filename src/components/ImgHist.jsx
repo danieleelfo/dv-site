@@ -434,14 +434,14 @@ export default function ImgHist({ idToken, owner = "", onReuse }) {
                   href={fullImage}
                   download={"gradv-" + selected.id + ".png"}
                 >
-                  Scarica PNG
+                  {t("imgHist.downloadPng")}
                 </a>
               )}
               <button className="il-button" onClick={() => reuseParams(selected)}>
-                Riusa parametri
+                {t("imgHist.reuseParameters")}
               </button>
               <button className="il-button" onClick={closeImage}>
-                Chiudi
+                {t("imgHist.close")}
               </button>
             </div>
           </div>

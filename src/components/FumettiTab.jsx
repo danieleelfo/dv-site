@@ -542,7 +542,7 @@ export default function FumettiTab({ embedded = false } = {}) {
   }
 
   function addBubble() {
-    if (bubbles.length >= 20) { setError("Massimo 20 balloon per vignetta."); return; }
+    if (bubbles.length >= 20) { setError(t("img.comics.maxBubbles", { max: 20 })); return; }
     const b = makeBubble();
     updateActive(old => [...old, b]);
     setSelectedBubbleId(b.id);
@@ -579,8 +579,7 @@ export default function FumettiTab({ embedded = false } = {}) {
     setPanels(old => old.map((panel, index) => ({ ...panel, caption: groups[index] || "" })));
     const tooLong = groups.findIndex(group => group.length > CAPTION_MAX);
     if (tooLong >= 0) {
-      setError("La vignetta " + (tooLong + 1) + " ha " + groups[tooLong].length +
-        " caratteri (max " + CAPTION_MAX + "): aggiungi vignette o accorcia il testo.");
+      setError(t("img.comics.panelTooLong", { n: tooLong + 1, len: groups[tooLong].length, max: CAPTION_MAX }));
     } else {
       setError("");
     }
@@ -786,7 +785,7 @@ export default function FumettiTab({ embedded = false } = {}) {
     if (!story || !token || storyImportBusy) return;
     const scenes = (story.scenes || []).filter(scene => (Number(scene.version) || 1) === Number(storyVersion || 1));
     const selected = scenes.filter((scene, index) => storyScenes[index] !== false && scene.job_id);
-    if (!selected.length) { setError("Seleziona almeno una scena con immagine."); return; }
+    if (!selected.length) { setError(t("img.comics.selectScene")); return; }
     const room = MAX_PANELS - panels.length;
     if (room <= 0) { setError(t("img.comics.maxPanels", { max: MAX_PANELS })); return; }
     setStoryImportBusy(true);
@@ -813,7 +812,7 @@ export default function FumettiTab({ embedded = false } = {}) {
         setNarrativeText(sourceText);
         setNarrativeStoryId(story.story_id);
       }
-      if (selected.length > room) setError("Aggiunte " + files.length + " scene: limite massimo di " + MAX_PANELS + " vignette.");
+      if (selected.length > room) setError(t("img.comics.scenesOverLimit", { n: files.length, max: MAX_PANELS }));
     } catch (err) {
       setError(err.message || String(err));
     } finally { setStoryImportBusy(false); }
@@ -953,7 +952,7 @@ export default function FumettiTab({ embedded = false } = {}) {
             ))}
           </div>
           <button type="button" className="fb-btn fb-primary" disabled={storyImportBusy || !(story.scenes || []).some((scene, index) => (Number(scene.version) || 1) === Number(storyVersion || 1) && scene.job_id && storyScenes[index] !== false)} onClick={importStoryScenes}>
-            {storyImportBusy ? "Importo scene…" : "＋ Aggiungi selezionate allo storyboard"}
+            {storyImportBusy ? t("img.comics.importingScenes") : t("img.comics.addSelected")}
           </button>
           <button type="button" className="fb-btn" style={{ marginTop: ".5rem" }} disabled={storyPdfBusy || !(story.scenes || []).some(scene => (Number(scene.version) || 1) === Number(storyVersion || 1))} onClick={exportStoryPdf}>
             {storyPdfBusy ? t("img.comics.exporting") : t("img.comics.generateStoryPdf", { defaultValue: "Genera PDF della storia" })}
@@ -966,7 +965,7 @@ export default function FumettiTab({ embedded = false } = {}) {
           <button type="button" className="fb-btn fb-primary" onClick={saveNamedDraft} disabled={namedDraftBusy}>{t("img.comics.saveDraft")}</button>
         </div>
         {namedDrafts.length > 0 ? <div className="fb-saved-drafts">{namedDrafts.map(item => <div className="fb-saved-draft" key={item.key}>
-          <span><b>{item.title || item.key.split(":").pop()}</b><small>{new Date(item.savedAt || Date.now()).toLocaleString()} · {(item.panels || []).length} foto</small></span>
+          <span><b>{item.title || item.key.split(":").pop()}</b><small>{new Date(item.savedAt || Date.now()).toLocaleString()} · {t("img.comics.photoCount", { n: (item.panels || []).length })}</small></span>
           <div className="fb-saved-actions">
             <button type="button" className="fb-btn" disabled={namedDraftBusy} onClick={() => openNamedDraft(item)}>{t("img.comics.openDraft")}</button>
             <button type="button" className="fb-btn" disabled={namedDraftBusy} onClick={() => copyNamedDraft(item, "rename")}>{t("img.comics.renameDraft")}</button>
@@ -1057,7 +1056,7 @@ export default function FumettiTab({ embedded = false } = {}) {
             <label className="fb-label" htmlFor="fb-narrative-text">{t("img.comics.storyText")}</label>
             <textarea id="fb-narrative-text" className="fb-input fb-narrative-text" rows={16} value={narrativeText} onChange={e => setNarrativeText(e.target.value)} placeholder={t("img.comics.editableStoryPlaceholder")} />
             <div className="fb-narrative-actions">
-              <small>{narrativeText.length} caratteri · Originale conservato separatamente</small>
+              <small>{t("img.comics.narrativeInfo", { n: narrativeText.length })}</small>
               <button type="button" className="fb-btn" onClick={() => {
                 if (window.confirm(t("img.comics.restoreOriginalConfirm"))) setNarrativeText(narrativeOriginal);
               }} disabled={!narrativeOriginal || narrativeText === narrativeOriginal}>{t("img.comics.restoreOriginal")}</button>
@@ -1075,11 +1074,11 @@ export default function FumettiTab({ embedded = false } = {}) {
           <h3>{t("img.comics.textPerPanel")}</h3>
           <p className="fb-hint">{t("img.comics.distributeTextHint")}</p>
           {panels.map((p, i) => <div className="fb-split-row" key={p.id}>
-            <figure className="fb-split-thumb"><img src={p.preview} alt={"Vignetta " + (i + 1)} /><figcaption>Vignetta {i + 1}</figcaption></figure>
+            <figure className="fb-split-thumb"><img src={p.preview} alt={t("img.comics.panelNumber", { index: i + 1 })} /><figcaption>{t("img.comics.panelNumber", { index: i + 1 })}</figcaption></figure>
             <div className="fb-split-body">
               <textarea className="fb-input fb-split-text" rows={4} maxLength={CAPTION_MAX} value={p.caption || ""} onChange={e => setCaption(p.id, e.target.value)} placeholder={t("img.comics.panelCaptionPlaceholder")} />
               <div className="fb-split-actions">
-                <small>{(p.caption || "").length} / {CAPTION_MAX} caratteri</small>
+                <small>{t("img.comics.charCount", { len: (p.caption || "").length, max: CAPTION_MAX })}</small>
                 <span className="fb-split-buttons">
                   <button type="button" className="fb-btn fb-mini" onClick={() => shiftSentence(i, -1)} disabled={i === 0 || !(p.caption || "").trim()}>↑ {t("img.comics.previousSentence")}</button>
                   <button type="button" className="fb-btn fb-mini" onClick={() => shiftSentence(i, 1)} disabled={i === panels.length - 1 || !(p.caption || "").trim()}>↓ {t("img.comics.nextSentence")}</button>

@@ -23,17 +23,21 @@ function Preview({ shape }) {
 }
 
 export default function ComicLayoutPicker({ value, onChange, panelCount = 0, t }) {
+  // t opzionale: senza t restano i testi italiani di fallback.
+  const tr = (key, fallback, vars) => (t
+    ? t(key, { defaultValue: fallback, ...vars })
+    : fallback.replace(/\{\{(\w+)\}\}/g, (_, k) => (vars ? vars[k] : "")));
   return (
     <section className="cld-picker" aria-labelledby="cld-title">
       <div className="cld-heading">
         <div>
           <span className="cld-eyebrow">05 / PAGE DESIGN</span>
-          <h3 id="cld-title">Layout della pagina</h3>
-          <p>Scegli una struttura: potrai cambiare layout senza modificare foto e balloon.</p>
+          <h3 id="cld-title">{tr("img.comics.layoutPageTitle", "Layout della pagina")}</h3>
+          <p>{tr("img.comics.layoutPageHint", "Scegli una struttura: potrai cambiare layout senza modificare foto e balloon.")}</p>
         </div>
-        <span className="cld-count">{panelCount} vignette</span>
+        <span className="cld-count">{tr("img.comics.layoutPanelCount", "{{n}} vignette", { n: panelCount })}</span>
       </div>
-      <div className="cld-options" role="group" aria-label="Layout disponibili">
+      <div className="cld-options" role="group" aria-label={tr("img.comics.layoutAvailable", "Layout disponibili")}>
         {OPTIONS.map(option => {
           const disabled = option.id === "single" && panelCount !== 1;
           const selected = value === option.id;
@@ -46,7 +50,7 @@ export default function ComicLayoutPicker({ value, onChange, panelCount = 0, t }
               onClick={() => onChange(option.id)}
               disabled={disabled}
               aria-pressed={selected}
-              title={disabled ? "Disponibile con una sola vignetta" : label}
+              title={disabled ? tr("img.comics.layoutSingleOnly", "Disponibile con una sola vignetta") : label}
             >
               <Preview shape={option.shape} />
               <span className="cld-option-label">{label}</span>
@@ -57,10 +61,10 @@ export default function ComicLayoutPicker({ value, onChange, panelCount = 0, t }
       </div>
       <p className="cld-note">
         {value === "diagonal"
-          ? "Le vignette vengono disposte in strisce con tagli obliqui."
+          ? tr("img.comics.layoutNoteDiagonal", "Le vignette vengono disposte in strisce con tagli obliqui.")
           : value === "single"
-            ? "Una singola immagine a tutta pagina."
-            : "La composizione usa le proporzioni delle immagini originali."}
+            ? tr("img.comics.layoutNoteSingle", "Una singola immagine a tutta pagina.")
+            : tr("img.comics.layoutNoteDefault", "La composizione usa le proporzioni delle immagini originali.")}
       </p>
       <style>{STYLES}</style>
     </section>

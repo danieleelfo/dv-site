@@ -1048,7 +1048,9 @@
       "endpointMissing": "Aquest endpoint encara no és disponible al gateway (404). La pàgina està preparada per provar-la; falta afegir-hi el backend.",
       "noJobOrImage": "El servidor no ha retornat cap job_id ni cap imatge.",
       "jobNoImage": "La feina ha acabat, però el servidor no ha retornat cap imatge.",
-      "photoAlt": "Foto {{index}} de {{count}}"
+      "photoAlt": "Foto {{index}} de {{count}}",
+      "footerCompose": "Multifoto · composició:",
+      "footerEdit": "· edició:"
     },
     "comics": {
       "title": "Editor de còmics",
@@ -1195,7 +1197,24 @@
         "shapeDiagLeft": "Diagonal ↙",
         "shapeTrapezoid": "Trapezi",
         "shapeDiamond": "Rombe"
-      }
+      },
+      "layoutPageTitle": "Disseny de la pàgina",
+      "layoutPageHint": "Tria una estructura: podràs canviar el disseny sense modificar fotos ni bafarades.",
+      "layoutPanelCount": "{{n}} vinyetes",
+      "layoutAvailable": "Dissenys disponibles",
+      "layoutSingleOnly": "Disponible amb una sola vinyeta",
+      "layoutNoteDiagonal": "Les vinyetes es disposen en tires amb talls diagonals.",
+      "layoutNoteSingle": "Una sola imatge a pàgina completa.",
+      "layoutNoteDefault": "La composició utilitza les proporcions de les imatges originals.",
+      "maxBubbles": "Màxim {{max}} bafarades per vinyeta.",
+      "panelTooLong": "La vinyeta {{n}} té {{len}} caràcters (màx. {{max}}): afegeix vinyetes o escurça el text.",
+      "selectScene": "Selecciona almenys una escena amb imatge.",
+      "scenesOverLimit": "Afegides {{n}} escenes: límit màxim de {{max}} vinyetes.",
+      "importingScenes": "Important escenes…",
+      "addSelected": "＋ Afegeix les seleccionades al storyboard",
+      "photoCount": "{{n}} fotos",
+      "narrativeInfo": "{{n}} caràcters · Original conservat per separat",
+      "charCount": "{{len}} / {{max}} caràcters"
     },
     "archive": {
       "kicker": "GRADV · ARXIU PRINCIPAL",
@@ -1232,7 +1251,8 @@
       "label": "Vista prèvia del disseny del lloc",
       "modeAria": "Mode de disseny del lloc",
       "rotateHint": "Gira el telèfon en horitzontal per comprovar el disseny d’escriptori."
-    }
+    },
+    "footerLocal": "100% Local ⚓️"
   },
   "dga": {
     "unauthorized": "Accés no autoritzat per a aquest compte de Google.",
@@ -1472,7 +1492,24 @@
     "illustrationVersions": "Versions de les il·lustracions:",
     "illustrationsLabel": "🖼 Il·lustracions",
     "deleteStoryTitle": "Elimina el relat",
-    "kidsPreset": "Dibuixos animats infantils (sw_kids)"
+    "kidsPreset": "Dibuixos animats infantils (sw_kids)",
+    "ideaRequired": "Escriu la idea de la història.",
+    "imageError": "Imatge {{n}}/{{total}} ({{title}}), {{stage}}: {{message}}",
+    "unknownError": "error desconegut",
+    "savedButIllustrationsFailed": "Història desada, però l’actualització de les il·lustracions ha fallat: {{message}}",
+    "translating": "Traduint…",
+    "translateHint": "Tradueix el text i regenera l’àudio (nou ogg); les il·lustracions es mantenen.",
+    "working": "Treballant…",
+    "regenAsVersion": "🔁 Regenera com a V{{n}}",
+    "presetSameAsStory": "Com la història ({{preset}})",
+    "presetSameAsVersion": "Com V{{version}} ({{count}})",
+    "scenesReady": "Escenes llestes: {{done}}/{{total}}",
+    "currentImage": "⏱ Imatge actual: {{time}}",
+    "regenHint": "Mateixa història, nova selecció d’escenes i noves imatges (ara veus V{{version}}). Estil base {{preset}} ({{style}}), modificable a dalt per a proves. Si el model triat no produeix JSON vàlids, reintenta en cascada amb mistral → qwen2.5.",
+    "comicPdfTitle": "📖 Crea el còmic en PDF (V{{version}})",
+    "captions": "Llegendes",
+    "extractNarration": "📜 Extreu la narració",
+    "pdfHint": "El PDF es compon al Mac a partir de les il·lustracions V{{version}} i es descarrega tot seguit al navegador (sense Telegram)."
   },
   "imgHist": {
     "createdImages": "Imatges creades",

@@ -297,7 +297,7 @@ export default function MultifotoTab({ embedded = true }) {
         {jobId && <p className="i2i-muted">Job ID: <code>{jobId}</code></p>}
       </section>
     </form>}
-    {!embedded && (<footer className="i2i-footer"><span>Multifoto · composizione: <code>/api/image/compose</code> · modifica: <code>/api/image/img2img</code></span><button className="i2i-link" onClick={() => navigate("/improve")}>Improve ↗</button></footer>)}
+    {!embedded && (<footer className="i2i-footer"><span>{t("img.puzzle.footerCompose")} <code>/api/image/compose</code> {t("img.puzzle.footerEdit")} <code>/api/image/img2img</code></span><button className="i2i-link" onClick={() => navigate("/improve")}>Improve ↗</button></footer>)}
   </div><style>{STYLES}</style></main>;
 }
 
