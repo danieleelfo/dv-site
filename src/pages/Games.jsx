@@ -6,6 +6,7 @@ export default function Games() {
   const games = [
     { id: 'snelfa', label: '🐍 SnÆlfa' },
     { id: 'bn2', label: '⚓ ' + t('games.battleship') },
+    { id: 'arkacane', label: '🦴 Arkacane' },
   ]
   const [activeGame, setActiveGame] = useState('snelfa')
   const [bnMode, setBnMode] = useState(null)
@@ -51,6 +52,27 @@ export default function Games() {
               className="games-frame"
               src="/games/snelfa.html"
               title={t('games.snaelfaFrameTitle')}
+              loading="eager"
+              allow="autoplay"
+            />
+          </div>
+        </section>
+      )}
+
+      {activeGame === 'arkacane' && (
+        <section className="games-card" aria-labelledby="arkacane-title">
+          <div className="games-card-header">
+            <div>
+              <h2 id="arkacane-title">🦴 Arkacane</h2>
+              <p>Rompi tutte le ossa con la pallina da tennis.</p>
+            </div>
+            <span className="games-badge">1 PLAYER</span>
+          </div>
+          <div className="games-frame-wrap">
+            <iframe
+              className="games-frame"
+              src="/games/arkacane.html"
+              title="Arkacane"
               loading="eager"
               allow="autoplay"
             />
