@@ -132,7 +132,7 @@ export default function Test7StoryLab() {
     const selected=AGENT_LANGS[agent].find(x=>x[0]===lang)
     try{
       const r=await fetch(API+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},signal:controller.signal,
-        body:JSON.stringify({agent,prompt:(audio?'audio e testo ':'')+'Write the story in '+selected[3]+'. '+prompt.trim(),chat_id:chatId,language:lang,fresh_context:fresh})})
+        body:JSON.stringify({agent,prompt:(audio?'audio e testo ':'')+(kidsMode?'Write a child-friendly story suitable for young children: safe, wholesome, friendly and age-appropriate, with no scary, violent or adult content. ':'')+'Write the story in '+selected[3]+'. '+prompt.trim(),chat_id:chatId,language:lang,fresh_context:fresh})})
       if(!r.ok)throw new Error('HTTP '+r.status)
       const data=await r.json(),answer=String(data.answer||'').trim()
       if(!answer)throw new Error(t('storyTrial.noReply'))
