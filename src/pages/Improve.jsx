@@ -1074,35 +1074,6 @@ export default function Improve() {
         </div>
       </div>
 
-      {isLayoutAdmin && (
-        <section className="imp-site-preview" aria-label="Site layout preview">
-          <div>
-            <strong>Site layout preview</strong>
-            <span> · Solo anteprima admin su questo dispositivo</span>
-          </div>
-          <div className="imp-site-preview-options" role="group" aria-label="Modalita layout sito">
-            {[
-              ["auto", "Auto"],
-              ["mobile", "Mobile"],
-              ["desktop", "Desktop ↔"],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                className={"imp-btn " + (sitePreview === value ? "imp-tab-active" : "")}
-                aria-pressed={sitePreview === value}
-                onClick={() => changeSitePreview(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          {sitePreview === "desktop" && (
-            <small>Ruota il telefono in orizzontale per controllare il layout desktop.</small>
-          )}
-        </section>
-      )}
-
       <div className="imp-mode-tabs" role="tablist" aria-label={t("imp.modeAria")}>
         <button
           className={"imp-btn " + (mode === "improve" ? "imp-tab-active" : "")}
@@ -1690,14 +1661,46 @@ export default function Improve() {
       </div>
 
       )}
+      {isLayoutAdmin && (
+        <section className="imp-site-preview imp-site-preview-bottom" aria-label="Site layout preview">
+          <div>
+            <strong>Site layout preview</strong>
+            <span> · Solo anteprima admin su questo dispositivo</span>
+          </div>
+          <div className="imp-site-preview-options" role="group" aria-label="Modalita layout sito">
+            {[
+              ["auto", "Auto"],
+              ["mobile", "Mobile"],
+              ["desktop", "Desktop ↔"],
+            ].map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                className={"imp-btn " + (sitePreview === value ? "imp-tab-active" : "")}
+                aria-pressed={sitePreview === value}
+                onClick={() => changeSitePreview(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {sitePreview === "desktop" && (
+            <small>Ruota il telefono in orizzontale per controllare il layout desktop.</small>
+          )}
+        </section>
+      )}
       <style>{`
         .imp-page { position: relative; isolation: isolate; box-sizing: border-box; max-width: 1200px; margin: 0 auto; padding: 24px; color: #e5e7eb; min-height: 100vh; background: transparent; }
         .imp-page::before { content: ""; position: fixed; inset: 0; z-index: -1; background-image: linear-gradient(rgba(3,8,16,.48), rgba(3,8,16,.66)), url("${improveBackground}"); background-size: cover; background-position: center; background-repeat: no-repeat; }
         .imp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-        .imp-site-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; padding: 12px 14px; border: 1px solid rgba(63,208,201,.28); border-radius: 10px; background: rgba(63,208,201,.06); font-size: 13px; }
+        .imp-site-preview { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin: 0 0 18px; padding: 12px 14px; border: 1px solid rgba(63,208,201,.28); border-radius: 10px; background: rgba(63,208,201,.06); font-size: 13px; }
         .imp-site-preview > div:first-child span, .imp-site-preview small { color: #9ca3af; }
         .imp-site-preview-options { display: flex; gap: 6px; flex-wrap: wrap; }
         .imp-site-preview small { flex-basis: 100%; }
+        .imp-site-preview-bottom { justify-content: flex-end; gap: 6px 10px; margin: 18px 0 0; padding: 6px 0 0; border: 0; border-top: 1px solid rgba(156,163,175,.18); border-radius: 0; background: transparent; font-size: 10px; opacity: .78; }
+        .imp-site-preview-bottom .imp-site-preview-options { gap: 4px; }
+        .imp-site-preview-bottom .imp-btn { padding: 4px 7px; font-size: 10px; line-height: 1.2; }
+        .imp-site-preview-bottom small { font-size: 10px; }
         .imp-mode-tabs { display: flex; gap: 8px; margin: 0 0 18px; }
         .imp-roots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
         .imp-tab-active { border-color: #10b981; background: rgba(16,185,129,.16); color: #6ee7b7; }
