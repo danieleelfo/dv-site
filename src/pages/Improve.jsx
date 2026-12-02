@@ -1068,9 +1068,9 @@ export default function Improve() {
     <div className="imp-page">
       <div className="imp-head">
         <h1>Improve</h1>
-        <div className="imp-auth">
-          <span>{email}</span>
-          <button onClick={logout} className="imp-btn">{t("imp.logout")}</button>
+        <div className="imp-session">
+          <span className="imp-session-email">{email}</span>
+          <button type="button" onClick={logout} className="imp-session-logout">{t("imp.logout")}</button>
         </div>
       </div>
 
@@ -1684,8 +1684,15 @@ export default function Improve() {
         .imp-mode-tabs { display: flex; justify-content: flex-start; align-items: flex-start; flex-wrap: wrap; gap: 6px; width: 100%; max-width: 100%; margin: 0 0 18px; }
         @media (max-width: 600px) {
           .imp-page { padding-left: 12px; padding-right: 12px; }
+          .imp-head { flex-wrap: nowrap; gap: 8px; align-items: center; }
+          .imp-head > h1 { font-size: 18px; white-space: nowrap; flex: none; }
+          .imp-session { gap: 6px; padding: 3px 3px 3px 10px; font-size: 11px; min-width: 0; flex: 0 1 auto; max-width: 60%; }
+          .imp-session-logout { padding: 3px 8px; font-size: 10px; }
           .imp-mode-tabs { justify-content: flex-start; gap: 5px; }
           .imp-mode-tabs .imp-btn { padding: 5px 8px; font-size: 11px; line-height: 1.25; white-space: nowrap; }
+          .imp-roots { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 5px; }
+          .imp-roots::-webkit-scrollbar { display: none; }
+          .imp-roots .imp-btn { flex: 0 0 auto; padding: 5px 8px; font-size: 11px; line-height: 1.25; white-space: nowrap; }
         }
         .imp-roots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
         .imp-tab-active { border-color: #10b981; background: rgba(16,185,129,.16); color: #6ee7b7; }
@@ -1720,7 +1727,10 @@ export default function Improve() {
         .imp-diff-remove { background: rgba(239,68,68,.12); }
         .imp-diff-remove .imp-diff-mark, .imp-diff-remove pre { color: #fca5a5; }
 
-        .imp-auth { display: flex; gap: 10px; align-items: center; font-size: 13px; color: #9ca3af; }
+        .imp-session { display: flex; align-items: center; gap: 10px; padding: 5px 5px 5px 14px; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; background: rgba(16,23,30,.74); font-size: 12px; color: #9ca3af; max-width: 100%; min-width: 0; }
+        .imp-session-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        .imp-session-logout { flex: none; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 5px 10px; background: rgba(255,255,255,.08); color: #e5e7eb; font-size: 11px; cursor: pointer; }
+        .imp-session-logout:hover { background: rgba(255,255,255,.14); }
         .imp-cols { display: grid; grid-template-columns: 380px 1fr; gap: 20px; }
         @media (max-width: 900px) { .imp-cols { grid-template-columns: 1fr; } }
         .imp-col { background: rgba(8,15,25,.58); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; padding: 16px; box-shadow: 0 12px 36px rgba(0,0,0,.18); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
