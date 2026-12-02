@@ -57,7 +57,6 @@ const AUDIO_AGENTS = [
   { value: LELES_AGENT, label: 'Leles 🏴‍☠️' },
 ]
 const AUDIO_CHAT_ID_KEY = 'lele_chat_id'
-const AUDIO_LANGUAGE = 'it'
 const normalizeAudioLanguage = (language) => {
   const raw = String(language || '').trim().toLowerCase().replace(/_/g, '-')
   const aliases = {
@@ -73,6 +72,8 @@ const normalizeAudioLanguage = (language) => {
   return aliases[raw] || raw.split('-')[0]
 }
 const getAudioLanguage = () => normalizeAudioLanguage(i18n.resolvedLanguage || i18n.language || 'it')
+const AUDIO_LANGUAGE_NAMES = { en: 'English', it: 'Italian', es: 'Spanish', ca: 'Catalan', fr: 'French', nl: 'Dutch', de: 'German', pt: 'Portuguese' }
+const audioLanguageFlag = (language) => ({ en: '🇬🇧', it: '🇮🇹', es: '🇪🇸', ca: '🏴󠁥󠁳󠁣󠁴󠁿', fr: '🇫🇷', nl: '🇳🇱', de: '🇩🇪', pt: '🇵🇹' }[normalizeAudioLanguage(language)] || '🌐')
 
 const SUPER_MODELS = [
   'mistral',
@@ -260,7 +261,7 @@ function decodeJwtPayload(token) {
   }
 }
 
-async function callAdmin(idToken, prompt, timeoutMs = 310000, superOptions = null, language = getAudioLanguage()) {
+async function callAdmin(idToken, prompt, timeoutMs = 310000, superOptions = null, language = 'en') {
   try {
     const data = await adminJson(idToken, '/api/admin/chat', {
       method: 'POST',
@@ -313,6 +314,17 @@ export default function LeleAdmin() {
   const [gsiReady, setGsiReady] = useState(false)
 
   const [prompt, setPrompt] = useState('')
+  const [promptRecording, setPromptRecording] = useState(false)
+  const [promptRecordingTime, setPromptRecordingTime] = useState(0)
+  const [promptRecUrl, setPromptRecUrl] = useState(null)
+  const [promptRecBlob, setPromptRecBlob] = useState(null)
+  const [promptTranscribing, setPromptTranscribing] = useState(false)
+  const [promptTranscriptLanguage, setPromptTranscriptLanguage] = useState('')
+  const [promptAudioSending, setPromptAudioSending] = useState(false)
+  const [promptRecordError, setPromptRecordError] = useState('')
+  const promptRecorderRef = useRef(null)
+  const promptChunksRef = useRef([])
+  const promptTimerRef = useRef(null)
   const [wantsPromptAudio, setWantsPromptAudio] = useState(false)
   const [superMode, setSuperMode] = useState(false)
   const [noMemory, setNoMemory] = useState(true)
@@ -725,8 +737,156 @@ export default function LeleAdmin() {
     }
   }
 
+  async function startPromptRecording() {
+    try {
+      setPromptRecordError('')
+      setPromptTranscriptLanguage('')
+      if (promptRecUrl) URL.revokeObjectURL(promptRecUrl)
+      setPromptRecUrl(null)
+      setPromptRecBlob(null)
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? { mimeType: 'audio/webm;codecs=opus' }
+        : {}
+      const recorder = new MediaRecorder(stream, options)
+      promptRecorderRef.current = recorder
+      promptChunksRef.current = []
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) promptChunksRef.current.push(event.data)
+      }
+      recorder.onstop = () => {
+        const blob = new Blob(promptChunksRef.current, { type: recorder.mimeType || 'audio/webm' })
+        setPromptRecBlob(blob)
+        setPromptRecUrl(URL.createObjectURL(blob))
+        stream.getTracks().forEach((track) => track.stop())
+        void transcribePromptRecording(blob)
+      }
+      recorder.start()
+      setPromptRecording(true)
+      setPromptRecordingTime(0)
+      promptTimerRef.current = setInterval(() => {
+        setPromptRecordingTime((time) => time + 1)
+      }, 1000)
+    } catch (err) {
+      setPromptRecordError(t('lele.err.mic'))
+    }
+  }
+
+  function stopPromptRecording() {
+    if (promptRecorderRef.current && promptRecorderRef.current.state !== 'inactive') {
+      promptRecorderRef.current.stop()
+    }
+    setPromptRecording(false)
+    if (promptTimerRef.current) {
+      clearInterval(promptTimerRef.current)
+      promptTimerRef.current = null
+    }
+  }
+
+  async function transcribePromptRecording(blobOverride = null) {
+    const blob = blobOverride || promptRecBlob
+    if (!blob || promptTranscribing) return
+    setPromptTranscribing(true)
+    setPromptRecordError('')
+    try {
+      const form = new FormData()
+      const mime = (blob.type || 'audio/webm').toLowerCase()
+      const extension = mime.includes('mp4') || mime.includes('m4a') ? 'm4a'
+        : mime.includes('ogg') ? 'ogg'
+          : mime.includes('wav') ? 'wav'
+            : mime.includes('mpeg') || mime.includes('mp3') ? 'mp3'
+              : 'webm'
+      form.append('audio', blob, `recording.${extension}`)
+      form.append('language', '') // Whisper rileva automaticamente la lingua parlata.
+      const data = await adminJson(idToken, '/api/admin/transcribe', { method: 'POST', body: form })
+      let transcript = (data.transcript || '').trim()
+      if (!transcript) throw new Error('Nessun testo riconosciuto nell’audio.')
+
+      // Se Whisper identifica una lingua supportata con sufficiente confidenza,
+      // manteniamo la trascrizione originale. Altrimenti traduciamo nella lingua
+      // selezionata dall'utente tramite la bandierina dell'interfaccia.
+      const detectedLanguage = normalizeAudioLanguage(data.language)
+      const confidence = Number(data.language_probability)
+      const supportedLanguage = Boolean(AUDIO_LANGUAGE_NAMES[detectedLanguage])
+      const reliableDetection = supportedLanguage && Number.isFinite(confidence) && confidence >= 0.55
+
+      if (reliableDetection) {
+        setPromptTranscriptLanguage(detectedLanguage)
+      } else {
+        const targetLanguage = getAudioLanguage()
+        const targetName = AUDIO_LANGUAGE_NAMES[targetLanguage] || 'English'
+        const translated = await adminJson(idToken, '/api/admin/translate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: transcript,
+            target_language: targetName,
+          }),
+        })
+        const translatedText = String(translated.translation || '').trim()
+        if (!translatedText) throw new Error('Whisper non ha identificato con sicurezza la lingua e la traduzione non ha prodotto testo.')
+        transcript = translatedText
+        setPromptTranscriptLanguage(targetLanguage)
+      }
+
+      setPrompt(transcript)
+      setArmed(false)
+      textareaRef.current?.focus()
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        logout(err.message)
+        return
+      }
+      setPromptRecordError(err.message)
+    } finally {
+      setPromptTranscribing(false)
+    }
+  }
+
+  async function sendPromptAudio() {
+    if (!promptRecBlob || promptAudioSending || promptRecording || promptTranscribing) return
+    setPromptAudioSending(true)
+    setAudioError('')
+    resetAudioReply()
+    try {
+      const form = new FormData()
+      form.append('audio', promptRecBlob, 'recording.webm')
+      form.append('language', '') // Whisper rileva automaticamente la lingua parlata.
+      const transcription = await adminJson(idToken, '/api/admin/transcribe', { method: 'POST', body: form })
+      const transcript = (transcription.transcript || '').trim()
+      if (!transcript) throw new Error('Nessun testo riconosciuto nell’audio.')
+      // La risposta di Leles segue la lingua rilevata da Whisper;
+      // se non disponibile, usa la lingua selezionata nell'interfaccia.
+      const responseLanguage = normalizeAudioLanguage(transcription.language) || getAudioLanguage()
+
+      // L'endpoint /api/admin/chat/audio non esiste: dopo la trascrizione
+      // inviamo il testo all'endpoint Admin già usato dal primo box.
+      const data = await adminJson(idToken, '/api/admin/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: transcript,
+          language: responseLanguage,
+          chat_id: FORCED_ADMIN_CHAT_ID,
+          wants_tts: wantsPromptAudio,
+          use_memory: !noMemory,
+        }),
+      })
+      applyAudioReply(data, LELES_AGENT)
+    } catch (err) {
+      if (err.status === 401 || err.status === 403) {
+        logout(err.message)
+        return
+      }
+      setAudioError(err.message)
+    } finally {
+      setPromptAudioSending(false)
+    }
+  }
+
   async function run(e) {
     e?.preventDefault()
+    if (promptTranscribing || promptRecording || promptAudioSending) return
     const raw = prompt.trim()
     const imgMatch = raw.match(/^immagina\s+(.+)$/i)
     if (imgMatch) {
@@ -737,7 +897,7 @@ export default function LeleAdmin() {
     }
     const isSuperRequest = superMode || /^(super|super-leles|sl)\b/i.test(raw)
     const cmd = superMode && !/^(super|super-leles|sl|modellosl)\b/i.test(raw) ? 'super ' + raw : raw
-    if (!cmd || !idToken || isLoading) return
+    if (!cmd || !idToken || isLoading || promptTranscribing || promptRecording) return
 
     if (isDanger(cmd) && !armed) {
       setArmed(true)
@@ -755,7 +915,7 @@ export default function LeleAdmin() {
       if (wantsPromptAudio) {
         outcome = { text: await sendAudioText(null, cmd, true, LELES_AGENT, superOptions) }
       } else {
-        outcome = { text: await callAdmin(idToken, cmd, 310000, superOptions) }
+        outcome = { text: await callAdmin(idToken, cmd, 310000, superOptions, promptTranscriptLanguage || getAudioLanguage()) }
       }
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
@@ -830,10 +990,19 @@ export default function LeleAdmin() {
 
   useEffect(() => {
     return () => {
+      if (promptRecUrl) URL.revokeObjectURL(promptRecUrl)
+    }
+  }, [promptRecUrl])
+
+  useEffect(() => {
+    return () => {
       if (recTimerRef.current) clearInterval(recTimerRef.current)
+      if (promptTimerRef.current) clearInterval(promptTimerRef.current)
       if (lelesAudioRef.current) URL.revokeObjectURL(lelesAudioRef.current.url)
       const tracks = recorderRef.current?.stream?.getTracks?.() || []
       tracks.forEach((track) => track.stop())
+      const promptTracks = promptRecorderRef.current?.stream?.getTracks?.() || []
+      promptTracks.forEach((track) => track.stop())
     }
   }, [])
 
@@ -1075,7 +1244,7 @@ export default function LeleAdmin() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             prompt: useTts ? `audio e testo ${lelesClean}` : text,
-            language: AUDIO_LANGUAGE,
+            language: getAudioLanguage(),
             chat_id: FORCED_ADMIN_CHAT_ID,
             wants_tts: useTts,
             use_memory: audioUseMemory,
@@ -1107,7 +1276,7 @@ export default function LeleAdmin() {
         body: JSON.stringify({
           agent: targetAgent,
           prompt: promptToSend,
-          language: AUDIO_LANGUAGE,
+          language: getAudioLanguage(),
           chat_id: audioChatIdRef.current,
           fresh_context: !audioUseMemory,
         }),
@@ -1135,28 +1304,52 @@ export default function LeleAdmin() {
       if (isLeles && wantsDictation) {
         const form = new FormData()
         form.append('audio', blob, 'recording.webm')
-        form.append('language', AUDIO_LANGUAGE)
+        form.append('language', getAudioLanguage())
         const data = await adminJson(idToken, '/api/admin/dettatura', { method: 'POST', body: form })
         setAudioReply(data.content || '')
         setAudioReplyAgent(audioAgent)
         return
       }
-      const form = new FormData()
-      form.append('audio', blob, 'recording.webm')
-      if (!isLeles) form.append('agent', audioAgent)
-      form.append('language', AUDIO_LANGUAGE)
-      form.append('wants_tts', wantsTts ? 'true' : 'false')
-      if (isLeles) form.append('use_memory', audioUseMemory ? 'true' : 'false')
-      else form.append('fresh_context', audioUseMemory ? 'false' : 'true')
-      form.append(
-        'chat_id',
-        String(isLeles ? FORCED_ADMIN_CHAT_ID : audioChatIdRef.current)
-      )
+      if (isLeles) {
+        // Leles non espone /api/admin/chat/audio: trascrivi e passa il testo
+        // allo stesso endpoint chat usato dal primo box.
+        const form = new FormData()
+        form.append('audio', blob, 'recording.webm')
+        form.append('language', '')
+        const transcription = await adminJson(idToken, '/api/admin/transcribe', {
+          method: 'POST',
+          body: form,
+        })
+        const transcript = (transcription.transcript || '').trim()
+        if (!transcript) throw new Error('Nessun testo riconosciuto nell’audio.')
 
-      const data = isLeles
-        ? await adminJson(idToken, LELES_AUDIO_PATH, { method: 'POST', body: form })
-        : await audioRequest('/api/chat/audio', { method: 'POST', body: form })
-      applyAudioReply(data, audioAgent)
+        const data = await adminJson(idToken, '/api/admin/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: transcript,
+            language: 'auto',
+            chat_id: FORCED_ADMIN_CHAT_ID,
+            wants_tts: wantsTts,
+            use_memory: audioUseMemory,
+          }),
+        })
+        applyAudioReply(data, LELES_AGENT)
+      } else {
+        const form = new FormData()
+        form.append('audio', blob, 'recording.webm')
+        form.append('agent', audioAgent)
+        form.append('language', getAudioLanguage())
+        form.append('wants_tts', wantsTts ? 'true' : 'false')
+        form.append('fresh_context', audioUseMemory ? 'false' : 'true')
+        form.append('chat_id', String(audioChatIdRef.current))
+
+        const data = await audioRequest('/api/chat/audio', {
+          method: 'POST',
+          body: form,
+        })
+        applyAudioReply(data, audioAgent)
+      }
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
         logout(err.message)
@@ -1390,6 +1583,7 @@ export default function LeleAdmin() {
                   placeholder={t('lele.prompt.placeholder')}
                   onChange={(e) => {
                     setPrompt(e.target.value)
+                    setPromptTranscriptLanguage('')
                     setArmed(false)
                   }}
                   onKeyDown={(e) => {
@@ -1397,6 +1591,14 @@ export default function LeleAdmin() {
                   }}
                 />
               </div>
+              {promptRecUrl && (
+                <div className="lc-row lc-prompt-rec-preview" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, margin: '8px 0' }}>
+                  <audio controls src={promptRecUrl} className="lc-rec-audio" />
+                  {promptTranscribing && <span className="lc-dim lc-small"><span className="lc-spin" /> {t('lele.transcribingAudio')}</span>}
+                  {!promptTranscribing && promptTranscriptLanguage && <span className="lc-small" role="img" aria-label={promptTranscriptLanguage} title={promptTranscriptLanguage}>{audioLanguageFlag(promptTranscriptLanguage)}</span>}
+                </div>
+              )}
+              {promptRecordError && <p className="lc-err lc-small">{promptRecordError}</p>}
               <div className="lc-prompt-foot">
                 <button
                   type="button"
@@ -1411,14 +1613,14 @@ export default function LeleAdmin() {
                   <input type="checkbox" checked={noMemory} disabled={isLoading || imageBusy || audioBusy} onChange={(e) => setNoMemory(e.target.checked)} />
                   {t('lele.noMemory')}
                 </label>
-                <label className="lc-check" title="Genera anche una risposta vocale nella sezione Audio sottostante">
+                <label className="lc-check" title={t('lele.receiveAudio')}>
                   <input
                     type="checkbox"
                     checked={wantsPromptAudio}
                     disabled={isLoading || imageBusy || audioBusy}
                     onChange={(e) => setWantsPromptAudio(e.target.checked)}
                   />
-                  🔊 Rispondi anche con audio
+                  {t('lele.receiveAudio')}
                 </label>
                 {superMode && (
                   <div className="lc-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
@@ -1472,12 +1674,7 @@ export default function LeleAdmin() {
                 >
                   🖼️ {t('lele.imagina')}
                 </button>
-                <span className={`lc-dim lc-small${armed ? '' : ' lc-hint-kbd'}`}>
-                  {armed
-                    ? t('lele.armed')
-                    : t('lele.ctrl')}
-                </span>
-                <div className="lc-row">
+                <div className="lc-row lc-prompt-actions">
                   <button
                     type="button"
                     className="lc-btn"
@@ -1489,8 +1686,26 @@ export default function LeleAdmin() {
                     {t('lele.clear')}
                   </button>
                   <button
+                    type="button"
+                    className={`lc-btn${promptRecording ? ' lc-btn--rec' : ''}`}
+                    disabled={promptTranscribing || promptAudioSending || isLoading || imageBusy || audioBusy}
+                    onClick={promptRecording ? stopPromptRecording : startPromptRecording}
+                  >
+                    {promptRecording ? `⏹ ${formatTime(promptRecordingTime)}` : '🎙️ Record'}
+                  </button>
+                  {promptRecBlob && (
+                    <button
+                      type="button"
+                      className="lc-btn lc-btn--audio-only"
+                      disabled={promptRecording || promptTranscribing || promptAudioSending || audioBusy}
+                      onClick={sendPromptAudio}
+                    >
+                      {promptAudioSending ? <><span className="lc-spin" /> {t('lele.sendingAudioOnly')}</> : t('lele.sendAudioOnly')}
+                    </button>
+                  )}
+                  <button
                     type="submit"
-                    disabled={isLoading || !prompt.trim()}
+                    disabled={isLoading || !prompt.trim() || promptRecording || promptTranscribing || promptAudioSending}
                     className={`lc-btn lc-btn--run${armed ? ' lc-btn--warn' : ''}`}
                   >
                     {isLoading ? (
@@ -2186,7 +2401,7 @@ const css = `
 .lc-pages{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
 .lc-pages-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .lc-pages-head h2{font-size:15px;font-weight:650}
-.lc-pages-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.lc-pages-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .lc-pagecard{display:flex;flex-direction:column;gap:3px;padding:11px 14px;border-radius:12px;
   border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);
   text-decoration:none;transition:background .15s,border-color .15s,transform .15s}
@@ -2237,8 +2452,15 @@ const css = `
 .lc-prompt textarea{flex:1;min-width:0;resize:vertical;background:transparent;border:0;color:var(--ink);
   font-family:var(--mono);font-size:14px;line-height:1.6;padding:2px 0}
 .lc-prompt textarea:focus{outline:none}
-.lc-prompt-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+.lc-prompt-foot{display:flex;justify-content:flex-start;align-items:center;gap:12px;flex-wrap:nowrap;
   margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.lc-prompt-foot>.lc-btn,.lc-prompt-foot>.lc-check{flex:0 0 auto;white-space:nowrap}
+.lc-prompt-foot>.lc-row{flex:0 0 auto;flex-wrap:nowrap;gap:8px}
+.lc-prompt-foot>.lc-prompt-actions{flex:1 1 360px;min-width:0;flex-wrap:nowrap;align-items:center;gap:6px}
+.lc-prompt-foot>.lc-btn:first-child{padding:6px 9px;font-size:12px;min-height:32px}
+.lc-prompt-actions>.lc-btn{padding:6px 9px;font-size:12px;line-height:1.2;min-height:32px;white-space:nowrap}
+.lc-prompt-actions .lc-btn--run{margin-left:auto;min-width:96px;padding:6px 10px}
+
 .lc-cmd-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .lc-search{flex:1;min-width:180px;max-width:300px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
   background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:13px}
@@ -2340,6 +2562,8 @@ const css = `
   .lc-side{position:static;max-height:none;overflow:visible}
 }
 @media (max-width:560px){
+  .lc-prompt-foot{flex-wrap:wrap;justify-content:flex-start;gap:10px}
+  .lc-prompt-foot>.lc-row{flex-wrap:wrap}
   .lc-wrap{padding:20px 14px 56px}
   .lc-entry header{flex-wrap:wrap}
   .lc-chips{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -2390,6 +2614,12 @@ const css = `
   .lc-prompt textarea{height:56px;font-size:13px}
   .lc-prompt-foot{gap:6px;margin-top:6px;padding-top:8px}
   .lc-prompt-foot .lc-btn{padding:6px 10px;font-size:12px}
+  .lc-prompt-rec-preview{display:flex;flex-direction:column;align-items:stretch!important;gap:8px!important}
+  .lc-prompt-rec-preview .lc-rec-audio{width:100%;min-width:0}
+  .lc-prompt-rec-preview .lc-btn{width:100%;min-height:42px}
+  .lc-prompt-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .lc-prompt-actions .lc-btn{width:100%;min-width:0;min-height:42px;white-space:normal}
+  .lc-prompt-actions .lc-btn--audio-only,.lc-prompt-actions .lc-btn--run{grid-column:1/-1}
   .lc-hint-kbd{display:none}
 }
 @media (max-width:980px){
