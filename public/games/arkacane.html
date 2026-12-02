@@ -5,20 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Arkacane</title>
 <style>
-:root{--bg:#e9efe0;--ink:#2b2118;--card:#fffaf0;--acc:#7a4b2a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d2418;--ink:#f3e6c8;--card:#2b3323;--acc:#d9a66b}}
-:root[data-theme="dark"]{--bg:#1d2418;--ink:#f3e6c8;--card:#2b3323;--acc:#d9a66b}
+:root{color-scheme:dark;--bg:#070b18;--ink:#e7f7ff;--cyan:#27f5ff;--pink:#ff3bd4;--panel:#101a31;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none}
-#hud{display:flex;justify-content:space-between;width:min(92vw,52vh);font-size:18px;font-weight:600}
-#wrap{position:relative;width:min(92vw,52vh);aspect-ratio:2/3}
-canvas{width:100%;height:100%;border-radius:14px;border:3px solid var(--acc);display:block}
-#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(43,33,24,.55);color:#fffaf0;border-radius:14px;padding:20px;gap:6px}
-#ov h1{margin:0;font-size:34px}
-#ov p{margin:0;font-size:16px;max-width:26ch}
+html,body{margin:0;min-height:100%;height:100%;background:var(--bg)}
+body{color:var(--ink);font-family:Orbitron,"Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(ellipse at 50% 12%,#17264a 0%,#090f20 42%,#050711 100%)}
+#hud{display:flex;justify-content:space-between;align-items:center;gap:7px;width:min(92vw,52vh);font-size:clamp(10px,2.7vw,14px);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+#hud span{flex:1;text-align:center;padding:10px 5px;border:1px solid rgba(39,245,255,.45);border-radius:8px;background:linear-gradient(145deg,rgba(17,34,61,.96),rgba(8,15,32,.96));box-shadow:0 0 12px rgba(39,245,255,.12),inset 0 0 12px rgba(39,245,255,.05);text-shadow:0 0 8px rgba(39,245,255,.7)}
+#li{color:#ff65cf;text-shadow:0 0 9px #ff3bd4!important;border-color:rgba(255,59,212,.45)!important}
+#wrap{position:relative;width:min(92vw,52vh);aspect-ratio:2/3;filter:drop-shadow(0 0 18px rgba(39,245,255,.18))}
+canvas{width:100%;height:100%;border-radius:12px;border:2px solid var(--cyan);display:block;box-shadow:0 0 9px rgba(39,245,255,.65),0 0 28px rgba(39,245,255,.2),inset 0 0 20px #000}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(145deg,rgba(5,9,24,.94),rgba(14,19,45,.91));color:#eafcff;border:1px solid rgba(39,245,255,.65);border-radius:12px;padding:22px;gap:12px;backdrop-filter:blur(5px)}
+#ov:before{content:"";position:absolute;inset:10px;border:1px solid rgba(255,59,212,.25);border-radius:7px;pointer-events:none}
+#ov h1{margin:0;font-size:clamp(29px,8vw,40px);font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-shadow:0 0 7px var(--cyan),0 0 20px var(--cyan),0 0 34px rgba(255,59,212,.7)}
+#ov p{margin:0;font-size:14px;line-height:1.55;max-width:27ch;color:#c9eaf4}
+#ov p:first-of-type{color:#ff83df;font-weight:700}
+#ov small{color:#8daec5;font-size:11px;letter-spacing:.04em}
 #ov.hide{display:none}
-small{opacity:.7}
+@media(max-height:650px){body{gap:7px;padding:6px}#hud span{padding:6px 3px}}
 </style>
 </head>
 <body>
@@ -30,7 +33,7 @@ small{opacity:.7}
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),W=360,H=540;
 const ov=document.getElementById('ov');
-const COLS=['#c9794a','#e0a458','#f3e6c8','#9cc27a','#6fa8c9','#b58ac9'];
+const COLS=['#ff3bd4','#27f5ff','#9d7bff','#ff9e3d','#68ffb1','#5d9dff'];
 let st='menu',score=0,lives=3,lvl=1,best=0,bricks=[],pad,ball,keys={};
 try{best=+localStorage.getItem('arkacane-best')||0}catch(e){}
 
@@ -102,20 +105,25 @@ function step(){
   }
 }
 function bone(b){
-  g.fillStyle=b.col;g.strokeStyle='#2b2118';g.lineWidth=1.5;
+  g.save();g.shadowBlur=10;g.shadowColor=b.col;g.fillStyle=b.col;g.strokeStyle='#e9fbff';g.lineWidth=1.2;
   g.beginPath();g.roundRect(b.x+5,b.y+2,b.w-10,b.h-4,3);g.fill();g.stroke();
   for(const ex of[b.x+5,b.x+b.w-5])for(const ey of[b.y+4,b.y+b.h-4]){g.beginPath();g.arc(ex,ey,4,0,7);g.fill();g.stroke()}
   g.beginPath();g.roundRect(b.x+4,b.y+3,b.w-8,b.h-6,3);g.fill();
 }
 function draw(){
-  g.fillStyle='#bfe0c4';g.fillRect(0,0,W,H);
-  g.fillStyle='#7fb36b';g.fillRect(0,H-26,W,26);
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#101d3c');bg.addColorStop(.58,'#090f25');bg.addColorStop(1,'#130d2b');
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.strokeStyle='rgba(39,245,255,.10)';g.lineWidth=1;
+  for(let x=0;x<=W;x+=24){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}
+  for(let y=0;y<=H;y+=24){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  g.fillStyle='rgba(255,59,212,.12)';g.fillRect(0,H-26,W,26);
+  g.strokeStyle='rgba(39,245,255,.6)';g.beginPath();g.moveTo(0,H-26);g.lineTo(W,H-26);g.stroke();
   bricks.forEach(bone);
-  g.fillStyle='#7a4b2a';g.strokeStyle='#2b2118';g.lineWidth=2;
+  g.save();g.shadowBlur=18;g.shadowColor='#27f5ff';g.fillStyle='#102f4b';g.strokeStyle='#27f5ff';g.lineWidth=2;
   g.beginPath();g.roundRect(pad.x,pad.y,pad.w,pad.h,6);g.fill();g.stroke();
-  g.fillStyle='#e0a458';g.fillRect(pad.x+8,pad.y+3,pad.w-16,3);
-  g.fillStyle='#d8e23a';g.beginPath();g.arc(ball.x,ball.y,ball.r,0,7);g.fill();g.stroke();
-  g.strokeStyle='#fffaf0';g.lineWidth=1.5;g.beginPath();g.arc(ball.x-3,ball.y,6,-1,1);g.stroke();
+  g.fillStyle='#ff3bd4';g.fillRect(pad.x+8,pad.y+3,pad.w-16,3);g.restore();
+  g.save();g.shadowBlur=20;g.shadowColor='#caff45';g.fillStyle='#d8ff45';g.beginPath();g.arc(ball.x,ball.y,ball.r,0,7);g.fill();
+  g.strokeStyle='#ffffff';g.lineWidth=1.5;g.beginPath();g.arc(ball.x-3,ball.y,6,-1,1);g.stroke();g.restore();
 }
 function loop(){step();draw();requestAnimationFrame(loop)}
 function pointer(e){
