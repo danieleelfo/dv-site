@@ -706,7 +706,7 @@
     "timeout": "Time-out: de server reageerde niet op tijd.",
     "loginReserved": "Beperkte toegang. Log in met Google om multi-agent runs te starten.",
     "loadingGoogle": "Google-login laden…",
-    "subtitle": "Configureer pipeline, modellen en world — start",
+    "subtitle": "Configureer pipeline, modellen en world",
     "googleAccount": "Google-account",
     "logout": "Uitloggen",
     "rolesLabel": "Emergence roles",

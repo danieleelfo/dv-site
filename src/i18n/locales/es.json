@@ -706,7 +706,7 @@
     "timeout": "Tiempo agotado: el servidor no respondió a tiempo.",
     "loginReserved": "Acceso restringido. Inicia sesión con Google para lanzar runs multi-agente.",
     "loadingGoogle": "Cargando inicio de sesión de Google…",
-    "subtitle": "Configura pipeline, modelos y world — lanza",
+    "subtitle": "Configura pipeline, modelos y world ",
     "googleAccount": "cuenta de Google",
     "logout": "Cerrar sesión",
     "rolesLabel": "Emergence roles",

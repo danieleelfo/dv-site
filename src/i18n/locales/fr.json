@@ -706,7 +706,7 @@
     "timeout": "Délai dépassé : le serveur n’a pas répondu à temps.",
     "loginReserved": "Accès réservé. Connecte-toi avec Google pour lancer des runs multi-agents.",
     "loadingGoogle": "Chargement de la connexion Google…",
-    "subtitle": "Configure le pipeline, les modèles et le world — lance",
+    "subtitle": "Configure le pipeline, les modèles et le world ",
     "googleAccount": "compte Google",
     "logout": "Déconnexion",
     "rolesLabel": "Emergence roles",

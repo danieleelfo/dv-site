@@ -706,7 +706,7 @@
     "timeout": "Temps esgotat: el servidor no ha respost a temps.",
     "loginReserved": "Accés reservat. Inicia sessió amb Google per llançar runs multi-agent.",
     "loadingGoogle": "Carregant inici de sessió de Google…",
-    "subtitle": "Configura el pipeline, els models i el world — llança",
+    "subtitle": "Configura el pipeline, els models i el world ",
     "googleAccount": "compte de Google",
     "logout": "Tancar sessió",
     "rolesLabel": "Emergence roles",
