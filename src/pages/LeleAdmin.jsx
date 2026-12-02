@@ -2128,7 +2128,7 @@ export default function LeleAdmin() {
                     </label>
                   )}
                   {(audioAgent === 'Story Whisper' || audioAgent === 'Night Story') && (
-                    <div className="lc-check" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }} title={t('lele.story.boxTitle')}>
+                    <div className="lc-story-controls" title={t('lele.story.boxTitle')}>
                       <label className="lc-check">
                         <input
                           type="checkbox"
@@ -2575,6 +2575,19 @@ const css = `
 .lc-audio-ta{width:100%;box-sizing:border-box;resize:vertical;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font-family:var(--mono);font-size:14px;line-height:1.5}
 .lc-audio-ta:focus{outline:none;border-color:rgba(63,208,201,.5)}
 .lc-audio-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.lc-story-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;flex:1 1 100%;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.12)}
+.lc-story-controls select{max-width:100%;min-width:0;padding:4px 7px!important;font-size:12px}
+.lc-story-controls input[type="text"]{flex:1 1 180px;min-width:120px!important;max-width:100%;box-sizing:border-box;font-size:12px}
+.lc-story-controls .lc-check{font-size:12px;white-space:nowrap}
+@media(max-width:600px){
+  .lc-audio-foot{justify-content:flex-start;gap:7px}
+  .lc-story-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px}
+  .lc-story-controls select{width:100%;font-size:11px}
+  .lc-story-controls input[type="text"]{grid-column:1/-1;width:100%;min-width:0!important}
+  .lc-story-controls .lc-check{font-size:11px;min-width:0}
+  .lc-audio-foot>.lc-row{width:100%;display:flex;gap:7px}
+  .lc-audio-foot>.lc-row .lc-btn{flex:1;min-width:0;padding:8px 10px}
+}
 .lc-check{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-dim);cursor:pointer}
 .lc-btn--rec{background:rgba(248,113,113,.2);border-color:var(--bad);color:#fecaca}
 .lc-btn--gradv-stop{background:rgba(251,146,60,.2);border-color:#fb923c;color:#fed7aa}
