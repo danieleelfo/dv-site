@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arkacane</title>
+<style>
+:root{--bg:#e9efe0;--ink:#2b2118;--card:#fffaf0;--acc:#7a4b2a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d2418;--ink:#f3e6c8;--card:#2b3323;--acc:#d9a66b}}
+:root[data-theme="dark"]{--bg:#1d2418;--ink:#f3e6c8;--card:#2b3323;--acc:#d9a66b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Fredoka","Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+#hud{display:flex;justify-content:space-between;width:min(92vw,52vh);font-size:18px;font-weight:600}
+#wrap{position:relative;width:min(92vw,52vh);aspect-ratio:2/3}
+canvas{width:100%;height:100%;border-radius:14px;border:3px solid var(--acc);display:block}
+#ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(43,33,24,.55);color:#fffaf0;border-radius:14px;padding:20px;gap:6px}
+#ov h1{margin:0;font-size:34px}
+#ov p{margin:0;font-size:16px;max-width:26ch}
+#ov.hide{display:none}
+small{opacity:.7}
+</style>
+</head>
+<body>
+<div id="hud"><span id="sc">Punti 0</span><span id="lv">Livello 1</span><span id="li">♥♥♥</span></div>
+<div id="wrap">
+<canvas id="c" width="360" height="540"></canvas>
+<div id="ov"><h1>Arkacane</h1><p>Rompi tutte le ossa con la pallina da tennis.</p><p><small>Trascina il dito o usa ← →. Tocca o premi spazio per lanciare.</small></p></div>
+</div>
+<script>
+const cv=document.getElementById('c'),g=cv.getContext('2d'),W=360,H=540;
+const ov=document.getElementById('ov');
+const COLS=['#c9794a','#e0a458','#f3e6c8','#9cc27a','#6fa8c9','#b58ac9'];
+let st='menu',score=0,lives=3,lvl=1,best=0,bricks=[],pad,ball,keys={};
+try{best=+localStorage.getItem('arkacane-best')||0}catch(e){}
+
+function build(){
+  bricks=[];const rows=5+Math.min(lvl,3),bw=40,bh=16,gap=4,ox=6,oy=50;
+  for(let r=0;r<rows;r++)for(let c=0;c<8;c++){
+    const p=(lvl-1)%3;
+    if(p===1&&(r+c)%2)continue;
+    if(p===2&&(c<r-1||c>8-r))continue;
+    bricks.push({x:ox+c*(bw+gap),y:oy+r*(bh+gap),w:bw,h:bh,hp:(lvl>=3&&r<2)?2:1,col:COLS[r%COLS.length]});
+  }
+}
+function resetBall(){
+  pad={x:W/2-37,y:H-40,w:74,h:12};
+  ball={x:W/2,y:pad.y-8,r:7,vx:0,vy:0,stuck:true};
+}
+function hud(){
+  document.getElementById('sc').textContent='Punti '+score;
+  document.getElementById('lv').textContent='Livello '+lvl;
+  document.getElementById('li').textContent='♥'.repeat(Math.max(lives,0));
+}
+function newGame(){score=0;lives=3;lvl=1;build();resetBall();hud();st='play';ov.classList.add('hide')}
+function launch(){
+  if(st==='menu'||st==='over'){newGame();return}
+  if(st==='next'){st='play';ov.classList.add('hide');return}
+  if(st==='play'&&ball.stuck){
+    const s=4.6+lvl*.4,a=(-60+Math.random()*30)*Math.PI/180;
+    ball.vx=s*Math.sin(a+Math.PI/6*0);ball.vy=-s*Math.cos(a);ball.stuck=false;
+  }
+}
+function show(t,p){ov.innerHTML='<h1>'+t+'</h1><p>'+p+'</p><p><small>Tocca o premi spazio</small></p>';ov.classList.remove('hide')}
+function lose(){
+  lives--;hud();
+  if(lives<=0){
+    st='over';
+    try{if(score>best){best=score;localStorage.setItem('arkacane-best',best)}}catch(e){}
+    show('Game over','Punti: '+score+'. Record: '+Math.max(best,score)+'.');
+  }else resetBall();
+}
+function hitBrick(b){
+  b.hp--;score+=10*lvl;
+  if(b.hp<=0)bricks.splice(bricks.indexOf(b),1);else b.col='#e8e0cf';
+  hud();
+  if(!bricks.length){lvl++;build();resetBall();hud();st='next';show('Livello superato','Il prossimo livello è più veloce.')}
+}
+function step(){
+  if(st!=='play')return;
+  const sp=6;
+  if(keys.ArrowLeft)pad.x-=sp;if(keys.ArrowRight)pad.x+=sp;
+  pad.x=Math.max(0,Math.min(W-pad.w,pad.x));
+  if(ball.stuck){ball.x=pad.x+pad.w/2;ball.y=pad.y-ball.r-1;return}
+  ball.x+=ball.vx;ball.y+=ball.vy;
+  if(ball.x<ball.r){ball.x=ball.r;ball.vx*=-1}
+  if(ball.x>W-ball.r){ball.x=W-ball.r;ball.vx*=-1}
+  if(ball.y<ball.r){ball.y=ball.r;ball.vy*=-1}
+  if(ball.y>H+ball.r){lose();return}
+  if(ball.vy>0&&ball.y+ball.r>=pad.y&&ball.y+ball.r<=pad.y+pad.h+8&&ball.x>pad.x-4&&ball.x<pad.x+pad.w+4){
+    const off=(ball.x-(pad.x+pad.w/2))/(pad.w/2),s=Math.hypot(ball.vx,ball.vy)*1.003,a=off*62*Math.PI/180;
+    ball.vx=s*Math.sin(a);ball.vy=-Math.abs(s*Math.cos(a));ball.y=pad.y-ball.r;
+  }
+  for(const b of bricks){
+    const cx=Math.max(b.x,Math.min(ball.x,b.x+b.w)),cy=Math.max(b.y,Math.min(ball.y,b.y+b.h));
+    const dx=ball.x-cx,dy=ball.y-cy;
+    if(dx*dx+dy*dy<ball.r*ball.r){
+      const ox=Math.min(Math.abs(ball.x-b.x),Math.abs(ball.x-b.x-b.w)),oy=Math.min(Math.abs(ball.y-b.y),Math.abs(ball.y-b.y-b.h));
+      if(ox<oy)ball.vx*=-1;else ball.vy*=-1;
+      hitBrick(b);break;
+    }
+  }
+}
+function bone(b){
+  g.fillStyle=b.col;g.strokeStyle='#2b2118';g.lineWidth=1.5;
+  g.beginPath();g.roundRect(b.x+5,b.y+2,b.w-10,b.h-4,3);g.fill();g.stroke();
+  for(const ex of[b.x+5,b.x+b.w-5])for(const ey of[b.y+4,b.y+b.h-4]){g.beginPath();g.arc(ex,ey,4,0,7);g.fill();g.stroke()}
+  g.beginPath();g.roundRect(b.x+4,b.y+3,b.w-8,b.h-6,3);g.fill();
+}
+function draw(){
+  g.fillStyle='#bfe0c4';g.fillRect(0,0,W,H);
+  g.fillStyle='#7fb36b';g.fillRect(0,H-26,W,26);
+  bricks.forEach(bone);
+  g.fillStyle='#7a4b2a';g.strokeStyle='#2b2118';g.lineWidth=2;
+  g.beginPath();g.roundRect(pad.x,pad.y,pad.w,pad.h,6);g.fill();g.stroke();
+  g.fillStyle='#e0a458';g.fillRect(pad.x+8,pad.y+3,pad.w-16,3);
+  g.fillStyle='#d8e23a';g.beginPath();g.arc(ball.x,ball.y,ball.r,0,7);g.fill();g.stroke();
+  g.strokeStyle='#fffaf0';g.lineWidth=1.5;g.beginPath();g.arc(ball.x-3,ball.y,6,-1,1);g.stroke();
+}
+function loop(){step();draw();requestAnimationFrame(loop)}
+function pointer(e){
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;
+  if(pad)pad.x=Math.max(0,Math.min(W-pad.w,x-pad.w/2));
+}
+cv.addEventListener('pointermove',pointer);
+cv.addEventListener('pointerdown',e=>{pointer(e);launch()});
+ov.addEventListener('pointerdown',launch);
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '||e.key==='Enter'){e.preventDefault();launch()}});
+addEventListener('keyup',e=>keys[e.key]=false);
+build();resetBall();hud();loop();
+</script>
+</body>
+</html>
