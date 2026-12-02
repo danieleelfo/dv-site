@@ -1100,26 +1100,6 @@ export default function Improve() {
           Utenti demo
         </button>
         <button
-          className="imp-btn"
-          onClick={() => navigate("/git-admin")}
-          title={t("imp.gitAdminTitle")}        >
-          Git Admin ↗
-        </button>
-        <button
-          className="imp-btn"
-          onClick={() => navigate("/image-lab")}
-          title={t("imp.imageLabTitle")}
-        >
-          AI Image Lab ↗
-        </button>
-        <button
-          className="imp-btn"
-          onClick={() => navigate("/dag-admin")}
-          title={t("imp.dagAdminTitle")}
-        >
-          DAG Admin ↗
-        </button>
-        <button
           className={"imp-btn " + (mode === "logs" ? "imp-tab-active" : "")}
           onClick={() => setMode("logs")}
           role="tab"
@@ -1701,7 +1681,12 @@ export default function Improve() {
         .imp-site-preview-bottom .imp-site-preview-options { gap: 4px; }
         .imp-site-preview-bottom .imp-btn { padding: 4px 7px; font-size: 10px; line-height: 1.2; }
         .imp-site-preview-bottom small { font-size: 10px; }
-        .imp-mode-tabs { display: flex; gap: 8px; margin: 0 0 18px; }
+        .imp-mode-tabs { display: flex; justify-content: flex-start; align-items: flex-start; flex-wrap: wrap; gap: 6px; width: 100%; max-width: 100%; margin: 0 0 18px; }
+        @media (max-width: 600px) {
+          .imp-page { padding-left: 12px; padding-right: 12px; }
+          .imp-mode-tabs { justify-content: flex-start; gap: 5px; }
+          .imp-mode-tabs .imp-btn { padding: 5px 8px; font-size: 11px; line-height: 1.25; white-space: nowrap; }
+        }
         .imp-roots { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
         .imp-tab-active { border-color: #10b981; background: rgba(16,185,129,.16); color: #6ee7b7; }
         .imp-diff-workspace { display: flex; flex-direction: column; gap: 16px; }
