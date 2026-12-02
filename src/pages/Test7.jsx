@@ -48,6 +48,7 @@ export default function Test7StoryLab() {
   const [prompt,setPrompt] = useState('')
   const [audio,setAudio] = useState(true)
   const [fresh,setFresh] = useState(false)
+  const [kidsMode,setKidsMode] = useState(false)
   const [busy,setBusy] = useState(false)
   const [elapsed,setElapsed] = useState(0)
   const [story,setStory] = useState('')
@@ -250,11 +251,12 @@ export default function Test7StoryLab() {
       <div><div style={styles.label}>{t('storyTrial.ideas')}</div><div style={styles.row}>{IDEAS.map(k=><button key={k} type="button" disabled={busy} onClick={()=>setPrompt(t('storyTrial.'+k))} style={styles.small}>{t('storyTrial.'+k)}</button>)}</div></div>
       <div><label htmlFor="story-trial-prompt" style={styles.label}>{t('storyTrial.promptLabel')}</label><textarea id="story-trial-prompt" value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder={t('storyTrial.promptPlaceholder')} rows={3} maxLength={600} disabled={busy} style={styles.textarea}/></div>
       <label style={{display:'flex',alignItems:'center',gap:8,color:'#e2e8f0'}}><input type="checkbox" checked={audio} onChange={e=>setAudio(e.target.checked)} disabled={busy}/>🔊 {t('storyTrial.withAudio')}</label>
-      <label style={{display:'flex',alignItems:'center',gap:8,color:'#e2e8f0'}}><input type="checkbox" checked={fresh} onChange={e=>setFresh(e.target.checked)} disabled={busy}/>{t('storyTrial.freshStory')}</label>
-      <div style={{...styles.row,gap:8}}>
-        <button type="submit" disabled={busy||recording||!prompt.trim()} style={{...styles.primary,flex:'1 1 auto',...(busy||recording||!prompt.trim()?{opacity:.5,cursor:'not-allowed'}:{})}}>{busy?t('storyTrial.writing'):'✨ '+t('storyTrial.tell')}</button>
+      <div style={{display:'flex',alignItems:'center',justifyContent:'flex-end',gap:12,flexWrap:'wrap',width:'100%'}}>
+        <label style={{display:'inline-flex',alignItems:'center',gap:6,color:'#e2e8f0',fontSize:13,whiteSpace:'nowrap',cursor:'pointer'}}><input type="checkbox" checked={fresh} onChange={e=>setFresh(e.target.checked)} disabled={busy} style={{margin:0}}/>{t('storyTrial.freshStory')}</label>
+        {agent==='Story Whisper'&&<label style={{display:'inline-flex',alignItems:'center',gap:6,color:'#e2e8f0',fontSize:13,whiteSpace:'nowrap',cursor:'pointer'}}><input type="checkbox" checked={kidsMode} onChange={e=>setKidsMode(e.target.checked)} disabled={busy} style={{margin:0,width:15,height:15}}/><span>🧒 {t('lele.story.kids')}</span></label>}
         {!recording?<button type="button" disabled={busy} onClick={startRecording} style={styles.small}>🎙️ Registra</button>:<button type="button" onClick={stopRecording} style={styles.small}>⏹ Stop</button>}
       </div>
+      <button type="submit" disabled={busy||recording||!prompt.trim()} style={{...styles.primary,width:'100%',...(busy||recording||!prompt.trim()?{opacity:.5,cursor:'not-allowed'}:{})}}>{busy?t('storyTrial.writing'):'✨ '+t('storyTrial.tell')}</button>
       {recordedUrl&&<><audio controls src={recordedUrl} style={{width:'100%'}}/><div style={styles.row}><button type="button" disabled={busy} onClick={sendRecording} style={styles.small}>{t('storyTrial.sendAudio')}</button><button type="button" disabled={busy} onClick={()=>{setRecordedBlob(null);setRecordedUrl('')}} style={styles.small}>{t('storyTrial.discardRecording')}</button></div></>}
       {busy&&<p style={styles.hint} aria-live="polite">{t('storyTrial.waitHint',{seconds:elapsed})}</p>}
     </form></div>
