@@ -8,12 +8,12 @@
 :root{color-scheme:dark;--bg:#070b18;--ink:#e7f7ff;--cyan:#27f5ff;--pink:#ff3bd4;--panel:#101a31;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;height:100%;background:var(--bg)}
-body{color:var(--ink);font-family:Orbitron,"Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;touch-action:none;user-select:none;-webkit-user-select:none;background:radial-gradient(ellipse at 50% 12%,#17264a 0%,#090f20 42%,#050711 100%)}
+body{color:var(--ink);font-family:Orbitron,"Trebuchet MS",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:radial-gradient(ellipse at 50% 12%,#17264a 0%,#090f20 42%,#050711 100%)}
 #hud{display:flex;justify-content:space-between;align-items:center;gap:7px;width:min(92vw,52vh);font-size:clamp(10px,2.7vw,14px);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 #hud span{flex:1;text-align:center;padding:10px 5px;border:1px solid rgba(39,245,255,.45);border-radius:8px;background:linear-gradient(145deg,rgba(17,34,61,.96),rgba(8,15,32,.96));box-shadow:0 0 12px rgba(39,245,255,.12),inset 0 0 12px rgba(39,245,255,.05);text-shadow:0 0 8px rgba(39,245,255,.7)}
 #li{color:#ff65cf;text-shadow:0 0 9px #ff3bd4!important;border-color:rgba(255,59,212,.45)!important}
-#wrap{position:relative;width:min(92vw,52vh);aspect-ratio:2/3;filter:drop-shadow(0 0 18px rgba(39,245,255,.18))}
-canvas{width:100%;height:100%;border-radius:12px;border:2px solid var(--cyan);display:block;box-shadow:0 0 9px rgba(39,245,255,.65),0 0 28px rgba(39,245,255,.2),inset 0 0 20px #000}
+#wrap{position:relative;width:min(92vw,52vh);aspect-ratio:2/3;touch-action:none;overscroll-behavior:contain;filter:drop-shadow(0 0 18px rgba(39,245,255,.18))}
+canvas{width:100%;height:100%;touch-action:none;overscroll-behavior:contain;border-radius:12px;border:2px solid var(--cyan);display:block;box-shadow:0 0 9px rgba(39,245,255,.65),0 0 28px rgba(39,245,255,.2),inset 0 0 20px #000}
 #ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(145deg,rgba(5,9,24,.94),rgba(14,19,45,.91));color:#eafcff;border:1px solid rgba(39,245,255,.65);border-radius:12px;padding:22px;gap:12px;backdrop-filter:blur(5px)}
 #ov:before{content:"";position:absolute;inset:10px;border:1px solid rgba(255,59,212,.25);border-radius:7px;pointer-events:none}
 #ov h1{margin:0;font-size:clamp(29px,8vw,40px);font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#fff;text-shadow:0 0 7px var(--cyan),0 0 20px var(--cyan),0 0 34px rgba(255,59,212,.7)}
@@ -60,7 +60,7 @@ function launch(){
   if(st==='menu'||st==='over'){newGame();return}
   if(st==='next'){st='play';ov.classList.add('hide');return}
   if(st==='play'&&ball.stuck){
-    const s=4.6+lvl*.4,a=(-60+Math.random()*30)*Math.PI/180;
+    const s=Math.min(8.8,7.2+(lvl-1)*0.45),a=(-60+Math.random()*30)*Math.PI/180;
     ball.vx=s*Math.sin(a+Math.PI/6*0);ball.vy=-s*Math.cos(a);ball.stuck=false;
   }
 }
@@ -81,7 +81,7 @@ function hitBrick(b){
 }
 function step(){
   if(st!=='play')return;
-  const sp=6;
+  const sp=8;
   if(keys.ArrowLeft)pad.x-=sp;if(keys.ArrowRight)pad.x+=sp;
   pad.x=Math.max(0,Math.min(W-pad.w,pad.x));
   if(ball.stuck){ball.x=pad.x+pad.w/2;ball.y=pad.y-ball.r-1;return}
@@ -91,7 +91,7 @@ function step(){
   if(ball.y<ball.r){ball.y=ball.r;ball.vy*=-1}
   if(ball.y>H+ball.r){lose();return}
   if(ball.vy>0&&ball.y+ball.r>=pad.y&&ball.y+ball.r<=pad.y+pad.h+8&&ball.x>pad.x-4&&ball.x<pad.x+pad.w+4){
-    const off=(ball.x-(pad.x+pad.w/2))/(pad.w/2),s=Math.hypot(ball.vx,ball.vy)*1.003,a=off*62*Math.PI/180;
+    const off=(ball.x-(pad.x+pad.w/2))/(pad.w/2),s=Math.min(10,Math.hypot(ball.vx,ball.vy)*1.003),a=off*62*Math.PI/180;
     ball.vx=s*Math.sin(a);ball.vy=-Math.abs(s*Math.cos(a));ball.y=pad.y-ball.r;
   }
   for(const b of bricks){
@@ -130,9 +130,21 @@ function pointer(e){
   const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;
   if(pad)pad.x=Math.max(0,Math.min(W-pad.w,x-pad.w/2));
 }
-cv.addEventListener('pointermove',pointer);
-cv.addEventListener('pointerdown',e=>{pointer(e);launch()});
-ov.addEventListener('pointerdown',launch);
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  pointer(e);
+  if(st==='menu'||st==='over'||st==='next'||ball.stuck)launch();
+});
+cv.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'&&e.buttons===0)return;
+  e.preventDefault();
+  pointer(e);
+});
+cv.addEventListener('pointerup',e=>e.preventDefault());
+cv.addEventListener('pointercancel',e=>e.preventDefault());
+ov.addEventListener('pointerdown',e=>{e.preventDefault();launch()});
+
 addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '||e.key==='Enter'){e.preventDefault();launch()}});
 addEventListener('keyup',e=>keys[e.key]=false);
 build();resetBall();hud();loop();
