@@ -2128,7 +2128,7 @@ export default function LeleAdmin() {
                     </label>
                   )}
                   {(audioAgent === 'Story Whisper' || audioAgent === 'Night Story') && (
-                    <div className="lc-story-controls" title={t('lele.story.boxTitle')}>
+                    <div className="lc-story-tools" title={t('lele.story.boxTitle')}>
                       <label className="lc-check">
                         <input
                           type="checkbox"
@@ -2139,71 +2139,77 @@ export default function LeleAdmin() {
                         {t('lele.story.create')}
                       </label>
                       <select
+                        className="lc-select lc-story-count"
                         aria-label={t('lele.story.countAria')}
                         value={storyImageCount}
                         disabled={isRecording || audioBusy || storyImageBusy}
                         onChange={(e) => setStoryImageCount(Number(e.target.value))}
-                        style={{ padding: '4px 8px', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit', border: '1px solid var(--line, #ccc)' }}
                       >
                         {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((count) => <option key={count} value={count}>{count} {count === 1 ? t('lele.story.imageOne') : t('lele.story.imageMany')}</option>)}
                       </select>
-                      <select
-                        aria-label={t('lele.story.formatAria')}
-                        value={storyImageFormat}
-                        disabled={isRecording || audioBusy || storyImageBusy}
-                        onChange={(e) => setStoryImageFormat(e.target.value)}
-                        style={{ padding: '4px 8px', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit', border: '1px solid var(--line, #ccc)' }}
-                      >
-                        {[['512x512', '1:1 · 512'], ['768x768', '1:1 · 768'], ['1024x1024', '1:1 · 1024'], ['768x576', '4:3 · 768'], ['1024x768', '4:3 · 1024'], ['1280x720', '16:9 · 1280'], ['960x640', '3:2 · 960']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                      </select>
-                      <select
-                        aria-label={t('lele.story.stepsAria')}
-                        value={storyImageSteps}
-                        disabled={isRecording || audioBusy || storyImageBusy}
-                        onChange={(e) => setStoryImageSteps(Number(e.target.value))}
-                        style={{ padding: '4px 8px', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit', border: '1px solid var(--line, #ccc)' }}
-                      >
-                        {IMG_STEPS.map((s) => <option key={s} value={s}>{s} step</option>)}                      </select>
-                      <select
-                        aria-label={t('lele.comicPanelsAria')}
-                        value={storyStrip}
-                        disabled={isRecording || audioBusy || storyImageBusy}
-                        onChange={(e) => setStoryStrip(e.target.value)}
-                        style={{ padding: '4px 8px', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit', border: '1px solid var(--line, #ccc)' }}
-                      >
-                        {STRIP_MODES.map(([value, label]) => <option key={value} value={value}>📚 {label}</option>)}
-                      </select>
-                      {audioAgent === 'Story Whisper' && (
-                        <label className="lc-check" title={t('lele.story.kidsTitle')}>
-                          <input
-                            type="checkbox"
-                            checked={storyKidsFilter}
+                      <details className="lc-story-advanced">
+                        <summary>Opzioni immagini</summary>
+                        <div className="lc-story-advanced-body">
+                          <select
+                            className="lc-select"
+                            aria-label={t('lele.story.formatAria')}
+                            value={storyImageFormat}
                             disabled={isRecording || audioBusy || storyImageBusy}
-                            onChange={(e) => setStoryKidsFilter(e.target.checked)}
+                            onChange={(e) => setStoryImageFormat(e.target.value)}
+                          >
+                            {[['512x512', '1:1 · 512'], ['768x768', '1:1 · 768'], ['1024x1024', '1:1 · 1024'], ['768x576', '4:3 · 768'], ['1024x768', '4:3 · 1024'], ['1280x720', '16:9 · 1280'], ['960x640', '3:2 · 960']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                          </select>
+                          <select
+                            className="lc-select"
+                            aria-label={t('lele.story.stepsAria')}
+                            value={storyImageSteps}
+                            disabled={isRecording || audioBusy || storyImageBusy}
+                            onChange={(e) => setStoryImageSteps(Number(e.target.value))}
+                          >
+                            {IMG_STEPS.map((s) => <option key={s} value={s}>{s} step</option>)}
+                          </select>
+                          <select
+                            className="lc-select"
+                            aria-label={t('lele.comicPanelsAria')}
+                            value={storyStrip}
+                            disabled={isRecording || audioBusy || storyImageBusy}
+                            onChange={(e) => setStoryStrip(e.target.value)}
+                          >
+                            {STRIP_MODES.map(([value, label]) => <option key={value} value={value}>📚 {label}</option>)}
+                          </select>
+                          {audioAgent === 'Story Whisper' && (
+                            <label className="lc-check">
+                              <input
+                                type="checkbox"
+                                checked={storyKidsFilter}
+                                disabled={isRecording || audioBusy || storyImageBusy}
+                                onChange={(e) => setStoryKidsFilter(e.target.checked)}
+                              />
+                              {t('lele.story.kids')}
+                            </label>
+                          )}
+                          {audioAgent === 'Night Story' && (
+                            <select
+                              className="lc-select"
+                              aria-label={t('lele.story.genreAria')}
+                              value={storyGenre}
+                              disabled={isRecording || audioBusy || storyImageBusy}
+                              onChange={(e) => setStoryGenre(e.target.value)}
+                            >
+                              {['Random', 'Amore', 'Comico', 'Culturale', 'Drammatica', 'Horror', 'Osè', 'Ricerca'].map((g) => <option key={g} value={g}>{g}</option>)}
+                            </select>
+                          )}
+                          <input
+                            className="lc-story-style"
+                            type="text"
+                            aria-label={t('lele.story.styleAria')}
+                            placeholder={t('lele.story.stylePlaceholder')}
+                            value={storyStylePrompt}
+                            disabled={isRecording || audioBusy || storyImageBusy}
+                            onChange={(e) => setStoryStylePrompt(e.target.value)}
                           />
-                          {t('lele.story.kids')}
-                        </label>
-                      )}
-                      {audioAgent === 'Night Story' && (
-                        <select
-                          aria-label={t('lele.story.genreAria')}
-                          value={storyGenre}
-                          disabled={isRecording || audioBusy || storyImageBusy}
-                          onChange={(e) => setStoryGenre(e.target.value)}
-                          style={{ padding: '4px 8px', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit', border: '1px solid var(--line, #ccc)' }}
-                        >
-                          {['Random', 'Amore', 'Comico', 'Culturale', 'Drammatica', 'Horror', 'Osè', 'Ricerca'].map((g) => <option key={g} value={g}>{g}</option>)}
-                        </select>
-                      )}
-                      <input
-                        type="text"
-                        aria-label={t('lele.story.styleAria')}
-                        placeholder={t('lele.story.stylePlaceholder')}
-                        value={storyStylePrompt}
-                        disabled={isRecording || audioBusy || storyImageBusy}
-                        onChange={(e) => setStoryStylePrompt(e.target.value)}
-                        style={{ minWidth: 160, padding: '4px 8px', borderRadius: 8, background: 'var(--surface, #fff)', color: 'inherit', border: '1px solid var(--line, #ccc)' }}
-                      />
+                        </div>
+                      </details>
                     </div>
                   )}
                   <div className="lc-row">
@@ -2575,18 +2581,21 @@ const css = `
 .lc-audio-ta{width:100%;box-sizing:border-box;resize:vertical;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);font-family:var(--mono);font-size:14px;line-height:1.5}
 .lc-audio-ta:focus{outline:none;border-color:rgba(63,208,201,.5)}
 .lc-audio-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.lc-story-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;flex:1 1 100%;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.12)}
-.lc-story-controls select{max-width:100%;min-width:0;padding:4px 7px!important;font-size:12px}
-.lc-story-controls input[type="text"]{flex:1 1 180px;min-width:120px!important;max-width:100%;box-sizing:border-box;font-size:12px}
-.lc-story-controls .lc-check{font-size:12px;white-space:nowrap}
+.lc-story-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.lc-story-count{max-width:112px}
+.lc-story-advanced{position:relative;min-width:0}
+.lc-story-advanced summary{cursor:pointer;list-style:none;padding:5px 9px;border:1px solid var(--line);border-radius:999px;color:var(--ink-dim);font-size:12px;white-space:nowrap}
+.lc-story-advanced summary::-webkit-details-marker{display:none}
+.lc-story-advanced[open]{flex:1 1 100%}
+.lc-story-advanced-body{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 0 2px}
+.lc-story-advanced-body .lc-select{max-width:100%;min-width:0}
+.lc-story-style{flex:1 1 190px;min-width:120px;max-width:100%;box-sizing:border-box;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:12px}
 @media(max-width:600px){
-  .lc-audio-foot{justify-content:flex-start;gap:7px}
-  .lc-story-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:8px}
-  .lc-story-controls select{width:100%;font-size:11px}
-  .lc-story-controls input[type="text"]{grid-column:1/-1;width:100%;min-width:0!important}
-  .lc-story-controls .lc-check{font-size:11px;min-width:0}
-  .lc-audio-foot>.lc-row{width:100%;display:flex;gap:7px}
-  .lc-audio-foot>.lc-row .lc-btn{flex:1;min-width:0;padding:8px 10px}
+  .lc-story-tools{gap:7px}
+  .lc-story-advanced[open]{flex-basis:100%}
+  .lc-story-advanced-body{display:flex;gap:6px}
+  .lc-story-advanced-body .lc-select{flex:1 1 calc(50% - 6px);width:calc(50% - 6px);font-size:12px}
+  .lc-story-style{flex:1 1 100%;width:100%;min-width:0}
 }
 .lc-check{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-dim);cursor:pointer}
 .lc-btn--rec{background:rgba(248,113,113,.2);border-color:var(--bad);color:#fecaca}
