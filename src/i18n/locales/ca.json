@@ -1679,7 +1679,7 @@
     "promptLabel": "De què ha de tractar la història?",
     "promptPlaceholder": "Descriu la teva idea…",
     "withAudio": "Genera també l'àudio a més del text",
-    "freshStory": "Context nou (sense fer servir la memòria de les històries anteriors)",
+    "freshStory": "Context nou ",
     "writing": "Escrivint la història…",
     "waitHint": "Espera… {{seconds}} s",
     "noReply": "Story Whisper ha retornat una resposta buida.",

@@ -1679,7 +1679,7 @@
     "promptLabel": "Waar moet het verhaal over gaan?",
     "promptPlaceholder": "Beschrijf je verhaalidee…",
     "withAudio": "Genereer naast tekst ook audio",
-    "freshStory": "Nieuwe context (gebruik het geheugen van eerdere verhalen niet)",
+    "freshStory": "Nieuwe context ",
     "writing": "Je verhaal wordt geschreven…",
     "waitHint": "Even geduld… {{seconds}} s",
     "noReply": "Story Whisper heeft een leeg antwoord gegeven.",

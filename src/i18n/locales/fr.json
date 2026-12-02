@@ -1679,7 +1679,7 @@
     "promptLabel": "Quel sera le sujet de l’histoire ?",
     "promptPlaceholder": "Décrivez votre idée…",
     "withAudio": "Générer aussi l’audio en plus du texte",
-    "freshStory": "Nouveau contexte (sans utiliser la mémoire des histoires précédentes)",
+    "freshStory": "Nouveau contexte ",
     "writing": "Votre histoire est en cours d’écriture…",
     "waitHint": "Veuillez patienter… {{seconds}} s",
     "noReply": "Story Whisper a renvoyé une réponse vide.",
