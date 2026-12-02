@@ -42,7 +42,7 @@ canvas{width:100%;height:100%;touch-action:none;overscroll-behavior:contain;bord
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),W=360,H=540;
 const ov=document.getElementById('ov');
-const COLS=['#ff3bd4','#27f5ff','#9d7bff','#ff9e3d','#68ffb1','#5d9dff'];
+const COLS=['#27f5ff'];
 let st='menu',score=0,lives=3,lvl=1,best=0,bricks=[],pad,ball,keys={};
 try{best=+localStorage.getItem('arkacane-best')||0}catch(e){}
 
