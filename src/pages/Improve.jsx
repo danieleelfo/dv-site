@@ -27,6 +27,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import FileTransfer from "../components/FileTransfer.jsx";
+import improveBackground from "../assets/Improve.svg";
 
 const API = "https://api.danielevillanova.com";
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
@@ -1046,7 +1047,16 @@ export default function Improve() {
 
   if (!idToken) {
     return (
-      <div className="imp-page">
+      <div className="imp-page imp-login-page">
+        <style>{`
+          .imp-page { position: relative; isolation: isolate; box-sizing: border-box; max-width: 1200px; margin: 0 auto; padding: 24px; color: #e5e7eb; min-height: 100vh; background: transparent; }
+          .imp-page::before { content: ""; position: fixed; inset: 0; z-index: -1; background-image: linear-gradient(rgba(3,8,16,.48), rgba(3,8,16,.66)), url("${improveBackground}"); background-size: cover; background-position: center; background-repeat: no-repeat; }
+          .imp-login-page { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+          .imp-login-page h1, .imp-login-page p, .imp-login-page > div { background: rgba(8,15,25,.48); border: 1px solid rgba(255,255,255,.13); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 12px; padding: 14px 18px; }
+          .imp-login-page h1 { margin: 0; border-radius: 12px 12px 0 0; }
+          .imp-login-page p { margin: 0; border-radius: 0; border-top: 0; }
+          .imp-login-page > div { border-radius: 0 0 12px 12px; border-top: 0; }
+        `}</style>
         <h1>Improve</h1>
         <p>{t("imp.loginHint")}</p>
         <div ref={buttonRef} />
@@ -1681,7 +1691,8 @@ export default function Improve() {
 
       )}
       <style>{`
-        .imp-page { max-width: 1200px; margin: 0 auto; padding: 24px; color: #e5e7eb; min-height: 100vh; background: #0b0e14; }
+        .imp-page { position: relative; isolation: isolate; box-sizing: border-box; max-width: 1200px; margin: 0 auto; padding: 24px; color: #e5e7eb; min-height: 100vh; background: transparent; }
+        .imp-page::before { content: ""; position: fixed; inset: 0; z-index: -1; background-image: linear-gradient(rgba(3,8,16,.48), rgba(3,8,16,.66)), url("${improveBackground}"); background-size: cover; background-position: center; background-repeat: no-repeat; }
         .imp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
         .imp-site-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 18px; padding: 12px 14px; border: 1px solid rgba(63,208,201,.28); border-radius: 10px; background: rgba(63,208,201,.06); font-size: 13px; }
         .imp-site-preview > div:first-child span, .imp-site-preview small { color: #9ca3af; }
@@ -1711,7 +1722,7 @@ export default function Improve() {
         .imp-diff-add-label { color: #6ee7b7; }
         .imp-diff-remove-label { color: #fca5a5; }
         .imp-diff-same-label { color: #9ca3af; }
-        .imp-diff-lines { margin-top: 12px; overflow: auto; max-height: 70vh; border-radius: 8px; background: rgba(0,0,0,.3); }
+        .imp-diff-lines { margin-top: 12px; overflow: auto; max-height: 70vh; border-radius: 8px; background: rgba(0,0,0,.42); backdrop-filter: blur(8px); }
         .imp-diff-line { display: flex; min-width: max-content; border-bottom: 1px solid rgba(255,255,255,.025); }
         .imp-diff-mark { width: 28px; flex: 0 0 28px; text-align: center; padding: 3px 0; font-family: ui-monospace, monospace; color: #9ca3af; user-select: none; }
         .imp-diff-line-number { width: 38px; flex: 0 0 38px; box-sizing: border-box; text-align: right; padding: 3px 6px 3px 0; border-right: 1px solid rgba(255,255,255,.07); font: 12px/1.5 ui-monospace, monospace; color: #6b7280; user-select: none; }
@@ -1724,7 +1735,8 @@ export default function Improve() {
         .imp-auth { display: flex; gap: 10px; align-items: center; font-size: 13px; color: #9ca3af; }
         .imp-cols { display: grid; grid-template-columns: 380px 1fr; gap: 20px; }
         @media (max-width: 900px) { .imp-cols { grid-template-columns: 1fr; } }
-        .imp-col { background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 16px; }
+        .imp-col { background: rgba(8,15,25,.58); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; padding: 16px; box-shadow: 0 12px 36px rgba(0,0,0,.18); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+        .imp-diff-workspace > section, .imp-diff-workspace > .imp-diff-intro, .imp-diff-intro { background: rgba(8,15,25,.42); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 14px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
         .imp-label { display: block; margin: 14px 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #9ca3af; }
         .imp-hint { margin: 0 0 8px; font-size: 12px; color: #6b7280; }
         .imp-input, .imp-select { width: 100%; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; color: #e5e7eb; padding: 8px 10px; font-size: 13px; margin-bottom: 4px; }
