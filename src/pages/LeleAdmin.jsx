@@ -111,11 +111,13 @@ const QUICK_LINKS = [
 
 const TEST_LINKS = [
   { to: '/test', label: 'Test 🕰️' },
+  { to: '/test2', label: 'Test2 🧪' },
   { to: '/test3', label: 'Test3 🗺️' },
   { to: '/test4', label: 'Test4 🔬' },
   { to: '/test5', label: 'Test5 🧠' },
   { to: '/test6', label: 'Test6 🍹' },
   { to: '/test7', label: 'Test7 🧪' },
+  { to: '/test8', label: 'Test8 🧪' },
   { to: '/testbarai', label: 'TestBarAI 🧪' },
 ]
 
