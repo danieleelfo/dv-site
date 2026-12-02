@@ -2658,4 +2658,47 @@ const css = `
   .lc-pages-head--sub{order:8;margin:0 0 -8px;padding-top:0;border-top:0}
   .lc-pages-grid--test{order:9}
 }
+@media (max-width:640px){
+  /* Pages: compacta ma leggibile, quattro colonne */
+  .lc-pages-grid:not(.lc-pages-grid--test){
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:6px;
+  }
+  .lc-pages-grid:not(.lc-pages-grid--test) .lc-pagecard{
+    min-width:0;
+    min-height:58px;
+    padding:8px 6px;
+    gap:4px;
+    border-radius:9px;
+    overflow-wrap:anywhere;
+  }
+  .lc-pages-grid:not(.lc-pages-grid--test) .lc-pagecard-label{
+    font-size:11px;
+    line-height:1.25;
+  }
+  .lc-pages-grid:not(.lc-pages-grid--test) .lc-pagecard small{
+    display:none;
+  }
+
+  /* Test: una sola riga, scorrimento orizzontale se necessario */
+  .lc-pages-grid--test{
+    display:flex;
+    flex-wrap:nowrap;
+    gap:7px;
+    width:100%;
+    max-width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    padding:2px 0 8px;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+  }
+  .lc-pages-grid--test .lc-pagecard{
+    flex:0 0 auto;
+    min-width:max-content;
+    padding:9px 12px;
+    white-space:nowrap;
+  }
+  .lc-pages-grid--test .lc-pagecard small{display:none}
+}
 `
