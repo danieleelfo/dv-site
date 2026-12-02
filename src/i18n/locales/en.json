@@ -824,7 +824,14 @@
     "cancel": "Cancel",
     "executing": "Executing…",
     "confirmRun": "Confirm and run",
-    "promoteRef": "Promote {{ref}} to main"
+    "promoteRef": "Promote {{ref}} to main",
+    "branchRangeLabel": "Last updated",
+    "branchRange1d": "Last day",
+    "branchRange3d": "3 days",
+    "branchRange7d": "7 days",
+    "branchRange1m": "1 month",
+    "branchRange6m": "6 months",
+    "branchHidden": "{{n}} older branches hidden. Widen the range to see them."
   },
   "b2b": {
     "loginRequired": "Sign in with Google to start an experiment.",

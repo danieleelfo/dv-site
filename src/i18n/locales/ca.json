@@ -824,7 +824,14 @@
     "cancel": "Cancel·la",
     "executing": "Executant…",
     "confirmRun": "Confirma i executa",
-    "promoteRef": "Promoure {{ref}} a main"
+    "promoteRef": "Promoure {{ref}} a main",
+    "branchRangeLabel": "Última actualització",
+    "branchRange1d": "Últim dia",
+    "branchRange3d": "3 dies",
+    "branchRange7d": "7 dies",
+    "branchRange1m": "1 mes",
+    "branchRange6m": "6 mesos",
+    "branchHidden": "{{n}} branques més antigues amagades. Amplia l’interval per veure-les."
   },
   "b2b": {
     "loginRequired": "Inicia la sessió amb Google per iniciar un experiment.",

@@ -824,7 +824,14 @@
     "cancel": "Annuleren",
     "executing": "Uitvoeren…",
     "confirmRun": "Bevestig en voer uit",
-    "promoteRef": "{{ref}} promoten naar main"
+    "promoteRef": "{{ref}} promoten naar main",
+    "branchRangeLabel": "Laatst bijgewerkt",
+    "branchRange1d": "Laatste dag",
+    "branchRange3d": "3 dagen",
+    "branchRange7d": "7 dagen",
+    "branchRange1m": "1 maand",
+    "branchRange6m": "6 maanden",
+    "branchHidden": "{{n}} oudere branches verborgen. Vergroot het bereik om ze te zien."
   },
   "b2b": {
     "loginRequired": "Log in met Google om een experiment te starten.",

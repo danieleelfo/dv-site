@@ -824,7 +824,14 @@
     "cancel": "Annuler",
     "executing": "Exécution…",
     "confirmRun": "Confirmer et exécuter",
-    "promoteRef": "Promouvoir {{ref}} vers main"
+    "promoteRef": "Promouvoir {{ref}} vers main",
+    "branchRangeLabel": "Dernière mise à jour",
+    "branchRange1d": "Dernier jour",
+    "branchRange3d": "3 jours",
+    "branchRange7d": "7 jours",
+    "branchRange1m": "1 mois",
+    "branchRange6m": "6 mois",
+    "branchHidden": "{{n}} branches plus anciennes masquées. Élargis la période pour les voir."
   },
   "b2b": {
     "loginRequired": "Connecte-toi avec Google pour lancer une expérience.",

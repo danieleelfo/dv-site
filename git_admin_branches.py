@@ -512,7 +512,7 @@ def build_git_admin_branches_router(verify_admin_token) -> APIRouter:
             raw = await _ok(
                 path,
                 "for-each-ref",
-                "--format=%(refname)\x1f%(refname:short)\x1f%(objectname:short)\x1f%(upstream:short)\x1f%(upstream:track)",
+                "--format=%(refname)\x1f%(refname:short)\x1f%(objectname:short)\x1f%(upstream:short)\x1f%(upstream:track)\x1f%(committerdate:unix)",
                 "refs/heads", "refs/remotes/origin",
             )
             main = await _main_branch(path)
@@ -521,13 +521,13 @@ def build_git_admin_branches_router(verify_admin_token) -> APIRouter:
             for line in raw.splitlines():
                 if not line.strip():
                     continue
-                full, name, sha, upstream, track = (line.split("\x1f") + [""] * 5)[:5]
+                full, name, sha, upstream, track, cdate = (line.split("\x1f") + [""] * 6)[:6]
                 if full.endswith("/HEAD") or _PR_REF_RE.match(name):
                     continue
-                rows.append((full.startswith("refs/remotes/"), name, sha, upstream, track))
+                rows.append((full.startswith("refs/remotes/"), name, sha, upstream, track, cdate))
             local_names = {r[1] for r in rows if not r[0]}
             branches = []
-            for remote, name, sha, upstream, track in rows:
+            for remote, name, sha, upstream, track, cdate in rows:
                 if remote and name.split("/", 1)[-1] in local_names:
                     continue  # già mostrato come branch locale (con upstream)
                 ahead = behind = None
@@ -552,6 +552,7 @@ def build_git_admin_branches_router(verify_admin_token) -> APIRouter:
                     "current": (not remote) and name == current,
                     "is_main": name in _MAIN_CANDIDATES or name == base,
                     "remote": remote,
+                    "updated": int(cdate) if cdate.isdigit() else None,  # unix: ultimo commit
                 })
         branches.sort(key=lambda b: (b["remote"], not b["is_main"], b["name"]))
         return {
