@@ -317,12 +317,20 @@ export default function BarAiAdmin() {
     }
   }
 
+  const productId = (p) => p?.ProductID ?? p?.productid ?? p?.product_id
+  const productLabel = (p) =>
+    p?.ProductName || p?.product_name || p?.name || p?.Category || p?.category
+  const ingredientName = (id) =>
+    options.ingredients.find((i) => String(i.ingredient_id) === String(id))?.name
+  const productName = (id) =>
+    productLabel(options.products.find((p) => String(productId(p)) === String(id)))
+
   function optionsFor(field) {
     const list = options[field.options] || []
     if (field.options === 'products') {
       return list.map((p) => ({
-        value: p.ProductID,
-        label: p.ProductName || p.product_name || p.name || p.Category || 'Prodotto',
+        value: productId(p),
+        label: productLabel(p) || 'Prodotto',
       }))
     }
     return list.map((i) => ({ value: i.ingredient_id, label: i.name }))
@@ -471,16 +479,11 @@ export default function BarAiAdmin() {
               <tr key={row[cfg.pk]}>
                 {cfg.fields.map((f) => (
                   <td key={f.name} style={{ padding: 6, borderBottom: '1px solid #222' }}>
-                    {activeTable === 'inventory' && f.name === 'ingredient_id'
-                      ? (options.ingredients.find((item) => String(item.ingredient_id) === String(row.ingredient_id))?.name || '—')
+                    {f.name === 'ingredient_id' && (activeTable === 'inventory' || activeTable === 'recipes')
+                      ? (ingredientName(row.ingredient_id) || '—')
                       : activeTable === 'recipes' && f.name === 'product_id'
-                        ? (options.products.find((item) => String(item.ProductID) === String(row.product_id))?.ProductName ||
-                           options.products.find((item) => String(item.ProductID) === String(row.product_id))?.product_name ||
-                           options.products.find((item) => String(item.ProductID) === String(row.product_id))?.name ||
-                           options.products.find((item) => String(item.ProductID) === String(row.product_id))?.Category || '—')
-                        : activeTable === 'recipes' && f.name === 'ingredient_id'
-                          ? (options.ingredients.find((item) => String(item.ingredient_id) === String(row.ingredient_id))?.name || '—')
-                          : String(row[f.name] ?? '')}
+                        ? (productName(row.product_id) || '—')
+                        : String(row[f.name] ?? '')}
                   </td>
                 ))}
                 <td style={{ padding: 6, borderBottom: '1px solid #222', whiteSpace: 'nowrap' }}>
