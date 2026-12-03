@@ -50,15 +50,10 @@ function buildSpeechText(data) {
   return `${intro}Risultati della query. ${rows.length} righe. ${spokenRows.join(" ")}`;
 }
 
-const EXAMPLES = [
-  "Mostrami tutte le ricette con il nome del prodotto, ingrediente e quantità per porzione.",
-  "Quali ingredienti sono presenti nel database?",
-  "Mostrami le giacenze di magazzino e gli ingredienti sotto la soglia minima.",
-  "Quali prodotti hanno una ricetta con più ingredienti?",
-];
-
 export default function TestBarAI({ externalToken = null, embedded = false } = {}) {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
+  const tr = (key) => t(`barTest.${key}`);
+  const examples = [tr("quickRecipe"), tr("quickIngredients"), tr("quickStock"), tr("quickMulti")];
   const audioRef = useRef(null);
   const audioUrlRef = useRef("");
   const [ttsLoading, setTtsLoading] = useState(false);
@@ -114,7 +109,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
     try {
       const token = externalToken || window.sessionStorage.getItem(LELES_TOKEN_KEY);
       if (!token) {
-        throw new Error("Accedi a Bar AI Admin con Google per autorizzare il TTS.");
+        throw new Error(tr("ttsAuth"));
       }
 
       const language = String(
@@ -154,7 +149,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
         .find(Boolean);
 
       if (!filename) {
-        throw new Error(ttsData.audio_error || "Leles non ha restituito il file audio.");
+        throw new Error(ttsData.audio_error || tr("ttsNoFile"));
       }
 
       const audioResponse = await fetch(
@@ -163,7 +158,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
       );
       if (!audioResponse.ok) throw new Error(`Recupero audio HTTP ${audioResponse.status}`);
       const blob = await audioResponse.blob();
-      if (!blob.size) throw new Error("Il file audio ricevuto è vuoto.");
+      if (!blob.size) throw new Error(tr("audioEmpty"));
 
       const nextUrl = URL.createObjectURL(blob);
       setAudioUrl((previous) => {
@@ -186,7 +181,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
       setRecordingTime(0);
 
       if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-        throw new Error("Registrazione audio non supportata da questo browser.");
+        throw new Error(tr("micUnsupported"));
       }
 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -217,7 +212,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
         setRecordingTime((value) => value + 1);
       }, 1000);
     } catch (e) {
-      setSttError(e.message || "Impossibile accedere al microfono.");
+      setSttError(e.message || tr("micAccess"));
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
@@ -243,7 +238,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
     try {
       const token = externalToken || window.sessionStorage.getItem(LELES_TOKEN_KEY);
       if (!token) {
-        throw new Error("Accedi a Bar AI Admin con Google per usare la trascrizione.");
+        throw new Error(tr("sttAuth"));
       }
       const language = String(
         i18n.resolvedLanguage || i18n.language || document.documentElement.lang || "en"
@@ -267,7 +262,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
         throw new Error(`Leles STT HTTP ${sttResponse.status}: ${detail}`);
       }
       const transcript = String(sttData.transcript || sttData.text || sttData.content || sttData.transcription || "").trim();
-      if (!transcript) throw new Error("Leles non ha restituito una trascrizione.");
+      if (!transcript) throw new Error(tr("transcriptMissing"));
       setQuestion(transcript);
       await ask(transcript);
     } catch (e) {
@@ -323,7 +318,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
         throw new Error(`HTTP ${res.status}: ${detail}`);
       }
       setResponse(data);
-      setHistory((items) => [{ question: q, at: new Date().toLocaleTimeString(), sqlModel, businessModel, data }, ...items].slice(0, 8));
+      setHistory((items) => [{ question: q, at: new Date().toLocaleTimeString(i18n.resolvedLanguage || i18n.language), sqlModel, businessModel, data }, ...items].slice(0, 8));
     } catch (e) {
       setError(e.message || String(e));
     } finally {
@@ -346,8 +341,8 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
       <header className="bat-header">
         <div>
           <p className="bat-eyebrow">{embedded ? "BAR AI · ASSISTENTE" : "BAR AI · SANDBOX"}</p>
-          <h1>{embedded ? "Assistente Bar AI" : "Ricette e ingredienti"}</h1>
-          <p className="bat-subtitle">{embedded ? "Interroga i dati operativi del locale con linguaggio naturale." : "Test tramite l'endpoint già esistente /api/bar-ai/ask/."}</p>
+          <h1>{embedded ? "Assistente Bar AI" : tr("sandboxSubtitle")}</h1>
+          <p className="bat-subtitle">{embedded ? tr("embeddedSubtitle") : tr("sandbox")}</p>
         </div>
         {!embedded && <a className="bat-back" href="/test6">Apri Test6 →</a>}
       </header>
@@ -403,7 +398,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Es. Mostrami tutte le ricette con ingredienti e quantità..."
+          placeholder=tr("questionPlaceholder")
           rows={4}
         />
         <div className="bat-record">
@@ -419,7 +414,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
             )}
             {recBlob && !isRecording && (
               <button type="button" className="bat-record-send" onClick={sendRecording} disabled={sttLoading || loading}>
-                {sttLoading ? "Leles trascrive e invia…" : "Invia a Bar AI"}
+                {sttLoading ? tr("transcribing") : tr("send")}
               </button>
             )}
           </div>
@@ -431,13 +426,13 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
         <div className="bat-actions">
           <span className="bat-hint">Invio per inviare · Shift+Invio per andare a capo</span>
           <button onClick={() => ask()} disabled={loading || !question.trim()}>
-            {loading ? "Interrogo Bar AI…" : "Chiedi a Bar AI"}
+            {loading ? tr("asking") : tr("askButton")}
           </button>
         </div>
 
         <div className="bat-examples">
           <span className="bat-section-label">ESEMPI RAPIDI</span>
-          {EXAMPLES.map((example) => (
+          {examples.map((example) => (
             <button key={example} className="bat-example" onClick={() => { setQuestion(example); ask(example); }} disabled={loading}>
               {example}
             </button>
@@ -455,19 +450,19 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
             <span className="bat-chip">Business: {history.find((item) => item.data === response)?.businessModel || businessModel}</span>
             {response.agent_type && <span className="bat-chip">Agente: {response.agent_type}</span>}
           </div>
-          <div className="bat-answer">{response.answer || "Nessuna risposta testuale."}</div>
+          <div className="bat-answer">{response.answer || tr("noAnswer")}</div>
           {(response.answer || rows.length > 0) && (
             <div className="bat-listen">
               <button
                 type="button"
                 onClick={listenToAnalysis}
                 disabled={ttsLoading}
-                aria-label="Ascolta analisi con Leles"
+                aria-label={tr("listen")}
               >
-                {ttsLoading ? "Leles sta preparando l'audio…" : isAudioPlaying ? "Pausa audio" : audioUrl ? "Riproduci analisi" : "🔊 Ascolta analisi"}
+                {ttsLoading ? tr("preparing") : isAudioPlaying ? tr("pause") : audioUrl ? tr("play") : tr("listen")}
               </button>
               <span className="bat-tts-language">
-                Lingua: {(i18n.resolvedLanguage || i18n.language || "en").toUpperCase().slice(0, 2)}
+                {tr("language")}: {(i18n.resolvedLanguage || i18n.language || "en").toUpperCase().slice(0, 2)}
               </span>
               {ttsError && <span className="bat-tts-error">{ttsError}</span>}
               {audioUrl && (
@@ -483,11 +478,11 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
             </div>
           )}
 
-          {response.error && <div className="bat-inline-error">Dettaglio: {response.error}</div>}
+          {response.error && <div className="bat-inline-error">{tr("detail")}: {response.error}</div>}
 
           {columns.length > 0 && (
             <div className="bat-table-wrap">
-              <h3>Risultati SQL · {rows.length} righe</h3>
+              <h3>{tr("sqlResults")} · {rows.length} {tr("rows")}</h3>
               <table>
                 <thead><tr>{columns.map((col) => <th key={col}>{col}</th>)}</tr></thead>
                 <tbody>
@@ -504,7 +499,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
               <summary>
                 {response.sql ? "Query SQL generata" : "Tempi SQL"}
                 <span className="bat-sql-time">
-                  Generazione: {formatMs(response.sql_generation_ms)} · DB: {formatMs(response.sql_execution_ms)} · Totale: {formatMs(response.sql_total_ms)}
+                  {tr("generation")}: {formatMs(response.sql_generation_ms)} · {tr("db")}: {formatMs(response.sql_execution_ms)} · {tr("totalTime")}: {formatMs(response.sql_total_ms)}
                 </span>
               </summary>
               {response.sql && <pre>{response.sql}</pre>}
@@ -514,7 +509,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
           {response.kpis && (
             <div className="bat-kpis">
               {Object.entries(response.kpis).map(([key, value]) => (
-                <div className="bat-kpi" key={key}><span>{key.replaceAll("_", " ")}</span><strong>{typeof value === "number" ? value.toLocaleString("it-IT", { maximumFractionDigits: 2 }) : String(value)}</strong></div>
+                <div className="bat-kpi" key={key}><span>{key.replaceAll("_", " ")}</span><strong>{typeof value === "number" ? value.toLocaleString(i18n.resolvedLanguage || i18n.language, { maximumFractionDigits: 2 }) : String(value)}</strong></div>
               ))}
             </div>
           )}
