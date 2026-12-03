@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import Test6 from "./Test6.jsx";
 
 const INVENTORY = [
@@ -10,13 +11,13 @@ const INVENTORY = [
 ];
 
 const SECTIONS = [
-  { id: "overview", label: "Dashboard" },
-  { id: "stock", label: "Giacenze" },
-  { id: "consumption", label: "Consumi" },
-  { id: "needs", label: "Fabbisogno" },
-  { id: "forecast", label: "Previsioni" },
-  { id: "alerts", label: "Anomalie" },
-  { id: "agent", label: "Agente AI" },
+  { id: "overview", labelKey: "overview" },
+  { id: "stock", labelKey: "stockLevels" },
+  { id: "consumption", labelKey: "consumption" },
+  { id: "needs", labelKey: "needs" },
+  { id: "forecast", labelKey: "forecast" },
+  { id: "alerts", labelKey: "alerts" },
+  { id: "agent", labelKey: "agent" },
 ];
 
 const DEMO_NOTE = "DATI DIMOSTRATIVI · NON COLLEGATI AL MAGAZZINO REALE";
@@ -31,20 +32,20 @@ function Metric({ label, value, detail, tone = "normal" }) {
   );
 }
 
-function InventoryTable({ rows }) {
+function InventoryTable({ rows, t, locale }) {
   return (
     <div className="inv-table-wrap">
       <table className="inv-table">
-        <thead><tr><th>Ingrediente</th><th>Categoria</th><th>Giacenza</th><th>Soglia minima</th><th>Copertura</th><th>Fornitore</th></tr></thead>
+        <thead><tr><th>{t("ingredient")}</th><th>{t("category")}</th><th>{t("stock")}</th><th>{t("threshold")}</th><th>{t("coverageLabel")}</th><th>{t("supplier")}</th></tr></thead>
         <tbody>
           {rows.map((row) => {
             const days = row.daily ? row.stock / row.daily : 0;
             const low = row.stock < row.min;
             return <tr key={row.name}>
               <td><strong>{row.name}</strong></td><td>{row.category}</td>
-              <td>{row.stock.toLocaleString("it-IT")} {row.unit}</td>
-              <td>{row.min.toLocaleString("it-IT")} {row.unit}</td>
-              <td><span className={low ? "inv-status danger" : "inv-status good"}>{days.toFixed(1)} giorni</span></td>
+              <td>{row.stock.toLocaleString(locale)} {row.unit}</td>
+              <td>{row.min.toLocaleString(locale)} {row.unit}</td>
+              <td><span className={low ? "inv-status danger" : "inv-status good"}>{days.toFixed(1)} {t("days")}</span></td>
               <td>{row.supplier}</td>
             </tr>;
           })}
@@ -55,6 +56,9 @@ function InventoryTable({ rows }) {
 }
 
 export default function InventoryDashboard({ externalToken = null } = {}) {
+  const { t: translate, i18n } = useTranslation();
+  const t = (key) => translate(`barTest.${key}`);
+  const locale = i18n.resolvedLanguage || i18n.language || "en";
   const [section, setSection] = useState("overview");
   const critical = INVENTORY.filter((item) => item.stock < item.min);
   const recommended = INVENTORY.filter((item) => item.stock < item.daily * 4);
@@ -63,14 +67,14 @@ export default function InventoryDashboard({ externalToken = null } = {}) {
     <div className="inventory-module">
       <header className="inv-heading">
         <div>
-          <div className="inv-eyebrow">CONTROLLO OPERATIVO · DEMO</div>
-          <h2>Magazzino</h2>
-          <p>Scorte, consumi, fabbisogno e supporto alle decisioni.</p>
+          <div className="inv-eyebrow">{t("demo").toUpperCase()}</div>
+          <h2>{t("inventory")}</h2>
+          <p>{t("inventorySubtitle")}</p>
         </div>
-        <span className="inv-demo-pill">Modalità dimostrativa</span>
+        <span className="inv-demo-pill">{t("demo")}</span>
       </header>
 
-      <div className="inv-demo-warning">ⓘ {DEMO_NOTE}</div>
+      <div className="inv-demo-warning">ⓘ {t("demoNote")}</div>
 
       <nav className="inv-nav" aria-label="Sezioni Magazzino">
         {SECTIONS.map((item) => (
@@ -82,63 +86,63 @@ export default function InventoryDashboard({ externalToken = null } = {}) {
 
       {section === "overview" && <>
         <div className="inv-metrics">
-          <Metric label="Ingredienti monitorati" value="5" detail="nel catalogo dimostrativo" />
-          <Metric label="Sotto soglia" value={String(critical.length)} detail="richiedono attenzione" tone={critical.length ? "danger" : "good"} />
-          <Metric label="Da riordinare" value={String(recommended.length)} detail="copertura inferiore a 4 giorni" tone="warning" />
-          <Metric label="Consumo giornaliero" value="2,1 kg/l" detail="stima illustrativa" />
+          <Metric label={t("monitored")} value="5" detail={t("catalog")} />
+          <Metric label={t("belowThreshold")} value={String(critical.length)} detail={t("attention")} tone={critical.length ? "danger" : "good"} />
+          <Metric label={t("reorder")} value={String(recommended.length)} detail={t("coverage")} tone="warning" />
+          <Metric label={t("daily")} value="2,1 kg/l" detail={t("estimate")} />
         </div>
         <div className="inv-grid">
           <section className="inv-panel inv-panel-wide">
-            <div className="inv-panel-title"><div><span className="inv-kicker">STATO SCORTE</span><h3>Situazione ingredienti</h3></div><button onClick={() => setSection("stock")}>Apri giacenze →</button></div>
-            <InventoryTable rows={INVENTORY} />
+            <div className="inv-panel-title"><div><span className="inv-kicker">{t("state")}</span><h3>{t("situation")}</h3></div><button onClick={() => setSection("stock")}>{t("openStock")}</button></div>
+            <InventoryTable rows={INVENTORY} t={t} locale={locale} />
           </section>
           <section className="inv-panel">
-            <span className="inv-kicker">ATTENZIONE</span><h3>Scorte critiche</h3>
-            {critical.map((item) => <div className="inv-alert-row" key={item.name}><span className="inv-alert-dot"/><div><strong>{item.name}</strong><small>{item.stock.toLocaleString("it-IT")} {item.unit} · minimo {item.min.toLocaleString("it-IT")}</small></div></div>)}
-            {!critical.length && <p className="inv-muted">Nessuna criticità dimostrativa.</p>}
+            <span className="inv-kicker">{t("critical")}</span><h3>{t("critical")}</h3>
+            {critical.map((item) => <div className="inv-alert-row" key={item.name}><span className="inv-alert-dot"/><div><strong>{item.name}</strong><small>{item.stock.toLocaleString(locale)} {item.unit} · minimo {item.min.toLocaleString(locale)}</small></div></div>)}
+            {!critical.length && <p className="inv-muted">{t("none")}</p>}
           </section>
           <section className="inv-panel">
-            <span className="inv-kicker">PROSSIMO PASSO</span><h3>Fabbisogno suggerito</h3>
-            {recommended.map((item) => <div className="inv-order-row" key={item.name}><strong>{item.name}</strong><span>+ {Math.max(0, item.min * 2 - item.stock).toLocaleString("it-IT")} {item.unit}</span></div>)}
-            <button className="inv-secondary" onClick={() => setSection("needs")}>Esamina fabbisogno</button>
+            <span className="inv-kicker">{t("next")}</span><h3>{t("suggested")}</h3>
+            {recommended.map((item) => <div className="inv-order-row" key={item.name}><strong>{item.name}</strong><span>+ {Math.max(0, item.min * 2 - item.stock).toLocaleString(locale)} {item.unit}</span></div>)}
+            <button className="inv-secondary" onClick={() => setSection("needs")}>{t("review")}</button>
           </section>
         </div>
       </>}
 
       {section === "stock" && <section className="inv-panel">
-        <div className="inv-panel-title"><div><span className="inv-kicker">GIACENZE</span><h3>Quantità disponibili e soglie minime</h3></div></div>
-        <p className="inv-muted">Vista gestionale collegata alle tabelle già esistenti di Bar_AI. L'accesso e le modifiche continuano a usare il modulo Test6.</p>
+        <div className="inv-panel-title"><div><span className="inv-kicker">GIACENZE</span><h3>{t("available")}</h3></div></div>
+        <p className="inv-muted">{t("linked")}</p>
         <Test6 key="inventory-live" initialTab="inventory" hideTabs hideHeader externalToken={externalToken} />
       </section>}
 
       {section === "consumption" && <section className="inv-panel">
-        <span className="inv-kicker">CONSUMI TEORICI</span><h3>Vendite × ricette</h3>
-        <p className="inv-muted">Il consumo viene calcolato moltiplicando le porzioni vendute per le quantità previste nelle ricette. Questa vista sarà attivata quando avremo uno storico vendite affidabile.</p>
-        <div className="inv-placeholder-grid"><div><small>Fonte vendite</small><strong>Da collegare</strong></div><div><small>Distinta ingredienti</small><strong>Ricette Bar_AI</strong></div><div><small>Periodo</small><strong>Giorno / settimana / mese</strong></div></div>
+        <span className="inv-kicker">{t("theoretical")}</span><h3>{t("salesRecipes")}</h3>
+        <p className="inv-muted">{t("consumptionText")}</p>
+        <div className="inv-placeholder-grid"><div><small>{t("salesSource")}</small><strong>{t("connect")}</strong></div><div><small>{t("bill")}</small><strong>Ricette Bar_AI</strong></div><div><small>{t("period")}</small><strong>{t("dayWeekMonth")}</strong></div></div>
       </section>}
 
       {section === "needs" && <section className="inv-panel">
-        <span className="inv-kicker">PIANIFICAZIONE ACQUISTI</span><h3>Fabbisogno suggerito</h3>
-        <p className="inv-muted">Stima dimostrativa: quantità necessaria per riportare le scorte a due volte la soglia minima. Non genera ordini e non modifica il database.</p>
+        <span className="inv-kicker">{t("planning")}</span><h3>{t("suggested")}</h3>
+        <p className="inv-muted">{t("estimateNeed")}</p>
         <div className="inv-need-list">{recommended.map((item) => <div key={item.name}><div><strong>{item.name}</strong><small>Giacenza {item.stock} {item.unit} · soglia {item.min} {item.unit}</small></div><strong>+ {Math.max(0, item.min * 2 - item.stock).toLocaleString("it-IT")} {item.unit}</strong></div>)}</div>
       </section>}
 
       {section === "forecast" && <section className="inv-panel">
-        <span className="inv-kicker">DOMANDA FUTURA</span><h3>Previsioni di consumo</h3>
-        <p className="inv-muted">La previsione userà vendite storiche, giorno della settimana, stagionalità ed eventi. Per ora mostriamo soltanto la struttura, senza inventare previsioni operative.</p>
-        <div className="inv-placeholder-grid"><div><small>Orizzonte</small><strong>7 / 14 / 30 giorni</strong></div><div><small>Modello</small><strong>Da definire</strong></div><div><small>Affidabilità</small><strong>Da misurare</strong></div></div>
+        <span className="inv-kicker">{t("future")}</span><h3>Previsioni di consumo</h3>
+        <p className="inv-muted">{t("forecastText")}</p>
+        <div className="inv-placeholder-grid"><div><small>{t("horizon")}</small><strong>7 / 14 / 30 giorni</strong></div><div><small>{t("model")}</small><strong>{t("define")}</strong></div><div><small>{t("reliability")}</small><strong>{t("measure")}</strong></div></div>
       </section>}
 
       {section === "alerts" && <section className="inv-panel">
-        <span className="inv-kicker">CONTROLLO QUALITÀ</span><h3>Anomalie e scostamenti</h3>
-        <p className="inv-muted">Qui confronteremo consumo teorico e variazione reale delle giacenze, evidenziando differenze, sprechi, errori di registrazione e possibili ammanchi. Nessuna anomalia reale è ancora calcolata.</p>
-        <div className="inv-empty-state">In attesa di movimenti di magazzino e storico vendite verificabili.</div>
+        <span className="inv-kicker">{t("quality")}</span><h3>{t("deviations")}</h3>
+        <p className="inv-muted">{t("qualityText")}</p>
+        <div className="inv-empty-state">{t("waiting")}</div>
       </section>}
 
       {section === "agent" && <section className="inv-panel">
-        <span className="inv-kicker">ASSISTENTE OPERATIVO</span><h3>Agente Magazzino</h3>
-        <p className="inv-muted">L'agente dedicato potrà interrogare giacenze, ricette, vendite e fabbisogno, spiegando ogni raccomandazione con i dati che la supportano.</p>
-        <div className="inv-empty-state">Collegamento agente in una fase successiva. Il motore backend esistente resta invariato.</div>
+        <span className="inv-kicker">{t("operational")}</span><h3>{t("warehouseAgent")}</h3>
+        <p className="inv-muted">{t("agentText")}</p>
+        <div className="inv-empty-state">{t("later")}</div>
       </section>}
 
       <style>{`
