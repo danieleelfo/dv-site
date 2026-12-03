@@ -5,7 +5,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { t as tg } from 'i18next'
 import TestBarAI from './TestBarAI.jsx'
 import Test6 from './Test6.jsx'
 import InventoryDashboard from './InventoryDashboard.jsx'
