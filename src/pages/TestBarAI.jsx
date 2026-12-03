@@ -344,32 +344,32 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
           <h1>{embedded ? "Assistente Bar AI" : tr("sandboxSubtitle")}</h1>
           <p className="bat-subtitle">{embedded ? tr("embeddedSubtitle") : tr("sandbox")}</p>
         </div>
-        {!embedded && <a className="bat-back" href="/test6">Apri Test6 →</a>}
+        {!embedded && <a className="bat-back" href="/test6">{tr("testLink")}</a>}
       </header>
 
       <section className="bat-notice">
-        <strong>Modalità lettura</strong>
+        <strong>{tr("reading")}</strong>
         <span>Questa pagina usa solo /ask, che consente query SELECT/WITH. Puoi esplorare ricette, ingredienti e magazzino, ma non aggiungere o modificare righe da qui.</span>
       </section>
 
       <section className="bat-panel">
         <div className="bat-settings">
           <label>
-            Piano
+            {tr("plan")}
             <select value={plan} onChange={(e) => setPlan(e.target.value)}>
               <option>Basic</option><option>Pro</option><option>Premium</option>
             </select>
           </label>
           <label>
-            Locale
+            {tr("venue")}
             <select value={restaurantId} onChange={(e) => setRestaurantId(Number(e.target.value))}>
-              <option value={1}>Locale 1</option>
-              <option value={2}>Locale 2</option>
-              <option value={3}>Locale 3</option>
+              <option value={1}>{tr("genericLocale").replace("{{id}}","1")}</option>
+              <option value={2}>{tr("genericLocale").replace("{{id}}","2")}</option>
+              <option value={3}>{tr("genericLocale").replace("{{id}}","3")}</option>
             </select>
           </label>
           <label>
-            Modello SQL
+            {tr("sqlModel")}
             <select value={sqlModel} onChange={(e) => setSqlModel(e.target.value)}>
               <option value="gemma4">Gemma 4</option>
               <option value="llama3">Llama 3</option>
@@ -380,7 +380,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
             </select>
           </label>
           <label>
-            Modello Business
+            {tr("businessModel")}
             <select value={businessModel} onChange={(e) => setBusinessModel(e.target.value)}>
               <option value="gemma4">Gemma 4</option>
               <option value="llama3">Llama 3</option>
@@ -392,20 +392,20 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
           </label>
         </div>
 
-        <label className="bat-question-label" htmlFor="bat-question">Che cosa vuoi sapere?</label>
+        <label className="bat-question-label" htmlFor="bat-question">{tr("ask")}</label>
         <textarea
           id="bat-question"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder=tr("questionPlaceholder")
+          placeholder={tr("questionPlaceholder")}
           rows={4}
         />
         <div className="bat-record">
           <div className="bat-record-actions">
             {!isRecording ? (
               <button type="button" className="bat-record-start" onClick={startRecording} disabled={loading || sttLoading}>
-                ● Registra audio
+                {`● ${tr("record")}`}
               </button>
             ) : (
               <button type="button" className="bat-record-stop" onClick={stopRecording}>
@@ -420,18 +420,18 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
           </div>
           {recUrl && <audio className="bat-record-preview" controls src={recUrl} />}
           {sttError && <div className="bat-tts-error">{sttError}</div>}
-          <span className="bat-hint">Leles trascrive l'audio nella lingua selezionata; Bar AI riceve il testo.</span>
+          <span className="bat-hint">{tr("hintAudio")}</span>
         </div>
 
         <div className="bat-actions">
-          <span className="bat-hint">Invio per inviare · Shift+Invio per andare a capo</span>
+          <span className="bat-hint">{tr("sendHint")}</span>
           <button onClick={() => ask()} disabled={loading || !question.trim()}>
             {loading ? tr("asking") : tr("askButton")}
           </button>
         </div>
 
         <div className="bat-examples">
-          <span className="bat-section-label">ESEMPI RAPIDI</span>
+          <span className="bat-section-label">{tr("examples")}</span>
           {examples.map((example) => (
             <button key={example} className="bat-example" onClick={() => { setQuestion(example); ask(example); }} disabled={loading}>
               {example}
@@ -440,12 +440,12 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
         </div>
       </section>
 
-      {error && <section className="bat-error"><strong>Errore</strong><pre>{error}</pre></section>}
+      {error && <section className="bat-error"><strong>{tr("error")}</strong><pre>{error}</pre></section>}
 
       {response && (
         <section className="bat-results">
           <div className="bat-result-heading">
-            <h2>Risposta</h2>
+            <h2>{tr("answer")}</h2>
             <span className="bat-chip">SQL: {history.find((item) => item.data === response)?.sqlModel || sqlModel}</span>
             <span className="bat-chip">Business: {history.find((item) => item.data === response)?.businessModel || businessModel}</span>
             {response.agent_type && <span className="bat-chip">Agente: {response.agent_type}</span>}
@@ -497,7 +497,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
           {(response.sql || response.sql_generation_ms != null || response.sql_execution_ms != null || response.sql_total_ms != null) && (
             <details className="bat-details">
               <summary>
-                {response.sql ? "Query SQL generata" : "Tempi SQL"}
+                {response.sql ? tr("sqlGenerated") : tr("sqlTimes")}
                 <span className="bat-sql-time">
                   {tr("generation")}: {formatMs(response.sql_generation_ms)} · {tr("db")}: {formatMs(response.sql_execution_ms)} · {tr("totalTime")}: {formatMs(response.sql_total_ms)}
                 </span>
@@ -518,7 +518,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
 
       {history.length > 0 && (
         <section className="bat-history">
-          <h2>Ultime richieste</h2>
+          <h2>{tr("history")}</h2>
           {history.map((item, i) => (
             <button key={item.at + i} onClick={() => { setQuestion(item.question); setResponse(item.data); setError(""); }}>
               <span>{item.at} · SQL: {item.sqlModel} · Business: {item.businessModel}</span>{item.question}
