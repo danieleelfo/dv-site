@@ -156,7 +156,6 @@ const TABS = {
     label: "Magazzino",
     pk: "ingredient_id",
     cols: [
-      { k: "ingredient_id", label: "ID", ro: true },
       { k: "name", label: "Ingrediente", ro: true },
       { k: "stock_level", label: "Giacenza", type: "number" },
       { k: "min_threshold", label: "Soglia min.", type: "number" },
