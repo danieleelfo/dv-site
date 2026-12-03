@@ -1,8 +1,8 @@
 import { useState } from "react";
 import barBackground from "../assets/file_0000000022e481f48dcc21720e309739.png";
-import TestBarAI from "./TestBarAITest.jsx";
-import Test6 from "./Test6Test.jsx";
-import InventoryDashboard from "./InventoryDashboardTest.jsx";
+import TestBarAI from "./TestBarAI.jsx";
+import Test6 from "./Test6.jsx";
+import InventoryDashboard from "./InventoryDashboard.jsx";
 
 const TABS = [
   { id: "current", label: "Assistente" },
