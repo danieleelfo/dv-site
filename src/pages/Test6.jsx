@@ -529,7 +529,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
                             <option value="">- invariato -</option>
                             {opts.products.map((p) => (
                               <option key={p.ProductID} value={p.ProductID}>
-                                #{p.ProductID} · {p.Category} (€{p.Price})
+                                {p.product_name || p.ProductName || p.name || p.Category} (€{p.Price})
                               </option>
                             ))}
                       
