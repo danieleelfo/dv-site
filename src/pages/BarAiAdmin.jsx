@@ -26,7 +26,7 @@ const ALLOWED_EMAILS = [
 // la whitelist/validazione vera resta sempre lato backend.
 const TABLE_CONFIGS = {
   ingredients: {
-    label: t('barTest.ingredients'),
+    label: 'Ingredienti',
     pk: 'ingredient_id',
     fields: [
       { name: 'name', label: 'Nome', type: 'text' },
@@ -35,7 +35,7 @@ const TABLE_CONFIGS = {
     ],
   },
   recipes: {
-    label: t('barTest.recipes'),
+    label: 'Ricette',
     pk: 'recipe_id',
     fields: [
       { name: 'product_id', label: 'Prodotto', type: 'select', options: 'products' },
@@ -44,7 +44,7 @@ const TABLE_CONFIGS = {
     ],
   },
   inventory: {
-    label: t('barTest.inventory'),
+    label: 'Magazzino',
     pk: 'ingredient_id',
     fields: [
       { name: 'ingredient_id', label: 'Ingrediente', type: 'select', options: 'ingredients', pkOnInsert: true },
