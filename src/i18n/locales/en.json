@@ -1921,6 +1921,16 @@
     "sandboxSubtitle": "Recipes and ingredients",
     "testLink": "Open Test6 →",
     "generatedDetails": "Details",
-    "genericLocale": "Venue {{id}}"
+    "genericLocale": "Venue {{id}}",
+    "consoleSubtitle": "Assistant, inventory and operational data management.",
+    "sections": "Bar AI sections",
+    "preservedEditor": "Original editor retained",
+    "edit": "Edit",
+    "delete": "Delete",
+    "coverageLabel": "Coverage",
+    "inventorySubtitle": "Inventory levels, consumption and replenishment planning.",
+    "questionPlaceholder": "Ask about sales, stock, recipes or suppliers…",
+    "noData": "No data available",
+    "demoCategories": "Demo categories"
   }
 }
