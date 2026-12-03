@@ -468,7 +468,9 @@ export default function BarAiAdmin() {
               <tr key={row[cfg.pk]}>
                 {cfg.fields.map((f) => (
                   <td key={f.name} style={{ padding: 6, borderBottom: '1px solid #222' }}>
-                    {String(row[f.name] ?? '')}
+                    {activeTable === 'inventory' && f.name === 'ingredient_id'
+                      ? (options.ingredients.find((item) => String(item.ingredient_id) === String(row.ingredient_id))?.name || '—')
+                      : String(row[f.name] ?? '')}
                   </td>
                 ))}
                 <td style={{ padding: 6, borderBottom: '1px solid #222', whiteSpace: 'nowrap' }}>
