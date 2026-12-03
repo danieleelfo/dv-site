@@ -54,7 +54,7 @@ function InventoryTable({ rows }) {
   );
 }
 
-export default function InventoryDashboard() {
+export default function InventoryDashboard({ externalToken = null } = {}) {
   const [section, setSection] = useState("overview");
   const critical = INVENTORY.filter((item) => item.stock < item.min);
   const recommended = INVENTORY.filter((item) => item.stock < item.daily * 4);
@@ -108,7 +108,7 @@ export default function InventoryDashboard() {
       {section === "stock" && <section className="inv-panel">
         <div className="inv-panel-title"><div><span className="inv-kicker">GIACENZE</span><h3>Quantità disponibili e soglie minime</h3></div></div>
         <p className="inv-muted">Vista gestionale collegata alle tabelle già esistenti di Bar_AI. L'accesso e le modifiche continuano a usare il modulo Test6.</p>
-        <Test6 key="inventory-live" initialTab="inventory" hideTabs hideHeader />
+        <Test6 key="inventory-live" initialTab="inventory" hideTabs hideHeader externalToken={externalToken} />
       </section>}
 
       {section === "consumption" && <section className="inv-panel">
