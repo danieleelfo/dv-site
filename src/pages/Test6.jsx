@@ -57,7 +57,7 @@ function readStoredToken() {
   }
 }
 
-function useGoogleAuth() {
+function useGoogleAuth(enabled = true) {
   const [idToken, setIdToken] = useState(readStoredToken);
 
   useEffect(() => {
@@ -82,7 +82,7 @@ function useGoogleAuth() {
   }
 
   useEffect(() => {
-    if (idToken) return;
+    if (!enabled || idToken) return;
     let cancelled = false;
     let attempts = 0;
 
@@ -111,7 +111,7 @@ function useGoogleAuth() {
     return () => {
       cancelled = true;
     };
-  }, [idToken]);
+  }, [idToken, enabled]);
 
   const email = idToken ? parseJwt(idToken)?.email || "" : "";
 
@@ -210,8 +210,10 @@ const TABS = {
 // ------------------------------------------------------------
 // PAGINA
 // ------------------------------------------------------------
-export default function Test6({ initialTab = "ingredients", hideTabs = false, hideHeader = false, allowedTabs = null } = {}) {
-  const { idToken, email, buttonRef, logout } = useGoogleAuth();
+export default function Test6({ initialTab = "ingredients", hideTabs = false, hideHeader = false, allowedTabs = null, externalToken = null } = {}) {
+  const auth = useGoogleAuth(!externalToken);
+  const idToken = externalToken || auth.idToken;
+  const { email, buttonRef, logout } = auth;
 
   const [tab, setTab] = useState(TABS[initialTab] ? initialTab : "ingredients");
   const visibleTabs = allowedTabs ? Object.entries(TABS).filter(([key]) => allowedTabs.includes(key)) : Object.entries(TABS);
