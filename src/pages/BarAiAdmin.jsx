@@ -26,7 +26,7 @@ const ALLOWED_EMAILS = [
 // la whitelist/validazione vera resta sempre lato backend.
 const TABLE_CONFIGS = {
   ingredients: {
-    label: 'Ingredienti',
+    label: t('barTest.ingredients'),
     pk: 'ingredient_id',
     fields: [
       { name: 'name', label: 'Nome', type: 'text' },
@@ -35,7 +35,7 @@ const TABLE_CONFIGS = {
     ],
   },
   recipes: {
-    label: 'Ricette',
+    label: t('barTest.recipes'),
     pk: 'recipe_id',
     fields: [
       { name: 'product_id', label: 'Prodotto', type: 'select', options: 'products' },
@@ -44,7 +44,7 @@ const TABLE_CONFIGS = {
     ],
   },
   inventory: {
-    label: 'Magazzino',
+    label: t('barTest.inventory'),
     pk: 'ingredient_id',
     fields: [
       { name: 'ingredient_id', label: 'Ingrediente', type: 'select', options: 'ingredients', pkOnInsert: true },
@@ -330,7 +330,7 @@ export default function BarAiAdmin() {
     if (field.options === 'products') {
       return list.map((p) => ({
         value: productId(p),
-        label: productLabel(p) || 'Prodotto',
+        label: productLabel(p) || t('barTest.product'),
       }))
     }
     return list.map((i) => ({ value: i.ingredient_id, label: i.name }))
@@ -352,24 +352,24 @@ export default function BarAiAdmin() {
 
   // --- UI PRINCIPALE ------------------------------------------------------
   const sections = [
-    { id: 'current', label: 'Assistente' },
+    { id: 'current', label: t('barTest.assistant') },
     { id: 'inventory', label: 'Magazzino' },
     { id: 'recipes', label: 'Ricette' },
     { id: 'ingredients', label: 'Ingredienti' },
-    { id: 'business', label: 'Business' },
-    { id: 'direct', label: 'Gestione diretta' },
+    { id: 'business', label: t('barTest.business') },
+    { id: 'direct', label: t('barTest.direct') },
   ]
 
   return (
     <main className="bar-admin-console">
       <header className="bar-admin-head">
         <div>
-          <h1>Bar AI Console</h1>
-          <p>Assistente, magazzino e gestione operativa del database.</p>
+          <h1>{t('barTest.title')}</h1>
+          <p>{t('barTest.consoleSubtitle')}</p>
         </div>
         <button onClick={() => logout('')} className="bar-admin-logout">{t('bar.logout')}</button>
       </header>
-      <nav className="bar-admin-tabs" aria-label="Sezioni Bar AI">
+      <nav className="bar-admin-tabs" aria-label={t("barTest.sections")}>
         {sections.map((section) => (
           <button key={section.id} type="button" className={activeSection === section.id ? 'active' : ''} aria-pressed={activeSection === section.id} onClick={() => setActiveSection(section.id)}>
             {section.label}
@@ -385,8 +385,8 @@ export default function BarAiAdmin() {
         {activeSection === 'direct' && (
           <div className="bar-admin-direct">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
-              <h2 style={{ fontSize: 18, margin: 0 }}>Gestione diretta</h2>
-              <span style={{ fontSize: 12, color: '#9ca3af' }}>Editor originale mantenuto</span>
+              <h2 style={{ fontSize: 18, margin: 0 }}>{t('barTest.direct')}</h2>
+              <span style={{ fontSize: 12, color: '#9ca3af' }}>{t('barTest.preservedEditor')}</span>
             </div>
       <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
         {Object.entries(TABLE_CONFIGS).map(([key, c]) => (
@@ -486,8 +486,8 @@ export default function BarAiAdmin() {
                   </td>
                 ))}
                 <td style={{ padding: 6, borderBottom: '1px solid #222', whiteSpace: 'nowrap' }}>
-                  <button onClick={() => openEditForm(row)} style={{ marginRight: 8 }}>✏️</button>
-                  <button onClick={() => handleDelete(row)}>🗑️</button>
+                  <button onClick={() => openEditForm(row)} style={{ marginRight: 8 }} title={t('barTest.edit')} aria-label={t('barTest.edit')}>✏️</button>
+                  <button onClick={() => handleDelete(row)} title={t('barTest.delete')} aria-label={t('barTest.delete')}>🗑️</button>
                 </td>
               </tr>
             ))}
