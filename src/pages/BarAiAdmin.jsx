@@ -320,7 +320,10 @@ export default function BarAiAdmin() {
   function optionsFor(field) {
     const list = options[field.options] || []
     if (field.options === 'products') {
-      return list.map((p) => ({ value: p.ProductID, label: `${p.Category} (#${p.ProductID})` }))
+      return list.map((p) => ({
+        value: p.ProductID,
+        label: p.ProductName || p.product_name || p.name || p.Category || 'Prodotto',
+      }))
     }
     return list.map((i) => ({ value: i.ingredient_id, label: i.name }))
   }
@@ -470,7 +473,14 @@ export default function BarAiAdmin() {
                   <td key={f.name} style={{ padding: 6, borderBottom: '1px solid #222' }}>
                     {activeTable === 'inventory' && f.name === 'ingredient_id'
                       ? (options.ingredients.find((item) => String(item.ingredient_id) === String(row.ingredient_id))?.name || '—')
-                      : String(row[f.name] ?? '')}
+                      : activeTable === 'recipes' && f.name === 'product_id'
+                        ? (options.products.find((item) => String(item.ProductID) === String(row.product_id))?.ProductName ||
+                           options.products.find((item) => String(item.ProductID) === String(row.product_id))?.product_name ||
+                           options.products.find((item) => String(item.ProductID) === String(row.product_id))?.name ||
+                           options.products.find((item) => String(item.ProductID) === String(row.product_id))?.Category || '—')
+                        : activeTable === 'recipes' && f.name === 'ingredient_id'
+                          ? (options.ingredients.find((item) => String(item.ingredient_id) === String(row.ingredient_id))?.name || '—')
+                          : String(row[f.name] ?? '')}
                   </td>
                 ))}
                 <td style={{ padding: 6, borderBottom: '1px solid #222', whiteSpace: 'nowrap' }}>
