@@ -17,6 +17,7 @@
 // ============================================================
 
 import { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 
 const API = "https://api.danielevillanova.com";
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
@@ -210,6 +211,10 @@ const TABS = {
 // PAGINA
 // ------------------------------------------------------------
 export default function Test6({ initialTab = "ingredients", hideTabs = false, hideHeader = false, allowedTabs = null, externalToken = null } = {}) {
+  const { t } = useTranslation();
+  const tr = (key) => t(`barTest.${key}`);
+  const labelKey = (value) => ({ "Ingredienti":"ingredients", "Ricette":"recipes", "Magazzino":"inventory", "Fornitori":"suppliers", "Ordini":"orders", "Righe ordine":"orderRows", "Nome":"name", "Unità":"unit", "Bottiglia (ml)":"bottle", "Prodotto":"product", "Ingrediente":"ingredient", "Qtà/porzione":"qtyServing", "Giacenza":"stock", "Soglia min.":"threshold", "Agg.":"updated", "Contatto":"contact", "Email":"email", "Telefono":"phone", "Categoria":"category", "Lead time (gg)":"lead", "Note":"notes", "Fornitore":"supplier", "Ristorante":"restaurant", "Data":"date", "Status":"status", "Totale €":"total", "Ordine":"order", "Quantità":"quantity", "Costo unit. €":"unitCost" }[value] || null);
+  const label = (value) => labelKey(value) ? tr(labelKey(value)) : value;
   const auth = useGoogleAuth(!externalToken);
   const idToken = externalToken || auth.idToken;
   const { email, buttonRef, logout } = auth;
@@ -289,7 +294,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
         fields.ingredient_id = recipeSel.ingredient || row.ingredient_id;
       }
       await call("/api/bar-ai/admin/tables/" + tab, "PUT", { pk: row[cfg.pk], fields });
-      setNote("Salvato ✔");
+      setNote(tr("saved"));
       await load();
     } catch (e) {
       setError(e.message || String(e));
@@ -299,13 +304,13 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
   }
 
   async function removeRow(pk) {
-    if (!window.confirm("Eliminare la riga " + pk + "?")) return;
+    if (!window.confirm(tr("deleteConfirm").replace("{{id}}", String(pk)))) return;
     setError("");
     setNote("");
     setBusy(true);
     try {
       await call("/api/bar-ai/admin/tables/" + tab + "?pk=" + pk, "DELETE");
-      setNote("Eliminato ✔");
+      setNote(tr("deleted"));
       await load();
     } catch (e) {
       setError(e.message || String(e));
@@ -324,7 +329,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
       await call("/api/bar-ai/admin/tables/" + tab, "POST", { fields: newRow });
       setNewRow({});
       setRecipeSel({ product: "", ingredient: "" });
-      setNote("Aggiunto ✔");
+      setNote(tr("added"));
       await load();
     } catch (e) {
       setError(e.message || String(e));
@@ -341,8 +346,8 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
   if (!idToken) {
     return (
       <div className="bau-page">
-        <h1>Bar AI — Gestione dati</h1>
-        <p>Accedi con Google per gestire ingredienti, ricette, magazzino, fornitori e ordini.</p>
+        <h1>{tr("title")}</h1>
+        <p>{tr("login")}</p>
         <div ref={buttonRef} />
         <style>{`
         .bau-page { max-width: 1200px; margin: 0 auto; padding: 24px; color: #e5e7eb; min-height: 100vh; background: #0b0e14; }
@@ -388,7 +393,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
           <h1>Bar AI — Gestione dati</h1>
           <div className="bau-auth">
             <span>{email}</span>
-            <button onClick={logout} className="bau-btn">Logout</button>
+            <button onClick={logout} className="bau-btn">{tr("logout")}</button>
           </div>
         </div>
       )}
@@ -410,7 +415,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
       {error && <div className="bau-error">! {error}</div>}
       {note && <div className="bau-ok">{note}</div>}
 
-      {!loaded && <p className="bau-empty">Caricamento…</p>}
+      {!loaded && <p className="bau-empty">{tr("loading")}</p>}
 
       {loaded && (
         <div className="bau-table-wrap">
@@ -418,7 +423,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
             <thead>
               <tr>
                 {cfg.cols.map((c) => (
-                  <th key={c.k}>{c.label}</th>
+                  <th key={c.k}>{label(c.label)}</th>
                 ))}
                 <th></th>
               </tr>
@@ -427,7 +432,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={cfg.cols.length + 1} className="bau-empty">
-                    Nessuna riga.
+                    {tr("empty")}
                   </td>
                 </tr>
               )}
@@ -480,7 +485,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
                       {tab === "inventory" &&
                         c.k === "stock_level" &&
                         Number(row.stock_level) < Number(row.min_threshold ?? 0) && (
-                          <span className="bau-low-badge">⚠ sotto soglia</span>
+                          <span className="bau-low-badge">{tr("below")}</span>
                         )}
                     </td>
                   ))}
@@ -505,18 +510,18 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
                     {tab === "ingredients" && (
                       <>
                         <div className="bau-field">
-                          <label>Nome</label>
+                          <label>{tr('name')}</label>
                           <input className="bau-input" value={newRow.name || ""} onChange={(e) => setNewRow((r) => ({ ...r, name: e.target.value }))} />
                         </div>
                         <div className="bau-field">
-                          <label>Unità</label>
+                          <label>{tr('unit')}</label>
                           <select className="bau-select" value={newRow.unit || "ml"} onChange={(e) => setNewRow((r) => ({ ...r, unit: e.target.value }))}>
 
                             {UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
                           </select>
                         </div>
                         <div className="bau-field">
-                          <label>Bottiglia (ml)</label>
+                          <label>{tr('bottle')}</label>
                           <input className="bau-input" type="number" step="any" value={newRow.bottle_size_ml ?? ""} onChange={(e) => setNewRow((r) => ({ ...r, bottle_size_ml: e.target.value }))} />
                         </div>
                       </>
@@ -524,7 +529,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
                     {tab === "recipes" && (
                       <>
                         <div className="bau-field">
-                          <label>Prodotto</label>
+                          <label>{tr('product')}</label>
                           <select className="bau-select" value={recipeSel.product} onChange={(e) => setRecipeSel((s) => ({ ...s, product: e.target.value }))}>
                             <option value="">- invariato -</option>
                             {opts.products.map((p) => (
@@ -536,7 +541,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
     </select>
                         </div>
                         <div className="bau-field">
-                          <label>Ingrediente</label>
+                          <label>{tr('ingredient')}</label>
                           <select className="bau-select" value={recipeSel.ingredient} onChange={(e) => setRecipeSel((s) => ({ ...s, ingredient: e.target.value }))}>
                             <option value="">- invariato -</option>
                             {opts.ingredients.map((i) => (
@@ -548,7 +553,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
                         </div>
                         <div className="bau-field">
  
-                         <label>Qtà/porzione</label>
+                         <label>{tr('qtyServing')}</label>
                           <input className="bau-input" type="number" step="any" value={newRow.quantity_per_serving || ""} onChange={(e) => setNewRow((r) => ({ ...r, quantity_per_serving: e.target.value }))} />
                         </div>
                       </>
@@ -556,7 +561,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
                     {tab === "inventory" && (
                       <>
                         <div className="bau-field">
-                          <label>Ingrediente</label>
+                          <label>{tr('ingredient')}</label>
                           <select className="bau-select" value={newRow.ingredient_id || ""} onChange={(e) => setNewRow((r) => ({ ...r, ingredient_id: e.target.value }))}>
                             <option value="">- scegli -</option>
                             {opts.ingredients.map((i) => (
@@ -567,11 +572,11 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
                           </select>
                         </div>
                         <div className="bau-field">
-                          <label>Giacenza</label>
+                          <label>{tr('stock')}</label>
                           <input className="bau-input" type="number" step="any" value={newRow.stock_level ?? ""} onChange={(e) => setNewRow((r) => ({ ...r, stock_level: e.target.value }))} />
                         </div>
                         <div className="bau-field">
-                          <label>Soglia min.</label>
+                          <label>{tr('threshold')}</label>
                           <input className="bau-input" type="number" step="any" value={newRow.min_threshold ?? ""} onChange={(e) => setNewRow((r) => ({ ...r, min_threshold: e.target.value }))} />
                         </div>
                       </>
@@ -579,11 +584,11 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
                     {tab === "suppliers" && (
                       <>
                         <div className="bau-field">
-                          <label>Nome</label>
+                          <label>{tr('name')}</label>
                           <input className="bau-input" value={newRow.name || ""} onChange={(e) => setNewRow((r) => ({ ...r, name: e.target.value }))} />
                         </div>
                         <div className="bau-field">
-                          <label>Contatto</label>
+                          <label>{tr('contact')}</label>
                           <input className="bau-input" value={newRow.contact_name || ""} onChange={(e) => setNewRow((r) => ({ ...r, contact_name: e.target.value }))} />
                         </div>
                         <div className="bau-field">
@@ -591,20 +596,20 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
                           <input className="bau-input" value={newRow.email || ""} onChange={(e) => setNewRow((r) => ({ ...r, email: e.target.value }))} />
                         </div>
                         <div className="bau-field">
-                          <label>Telefono</label>
+                          <label>{tr('phone')}</label>
                           <input className="bau-input" value={newRow.phone || ""} onChange={(e) => setNewRow((r) => ({ ...r, phone: e.target.value }))} />
                         </div>
                         <div className="bau-field">
-                          <label>Categoria</label>
+                          <label>{tr('category')}</label>
                           <input className="bau-input" value={newRow.category || ""} onChange={(e) => setNewRow((r) => ({ 
 ...r, category: e.target.value }))} />
                         </div>
                         <div className="bau-field">
-                          <label>Lead time (gg)</label>
+                          <label>{tr('lead')}</label>
                           <input className="bau-input" type="number" step="any" value={newRow.lead_time_days ?? ""} onChange={(e) => setNewRow((r) => ({ ...r, lead_time_days: e.target.value }))} />
                         </div>
                         <div className="bau-field">
-                          <label>Note</label>
+                          <label>{tr('notes')}</label>
                           <input className="bau-input" value={newRow.notes || ""} onChange={(e) => setNewRow((r) => ({ ...r, notes: e.target.value }))} />
                         </div>
                       </>
@@ -612,7 +617,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
                     {tab === "orders" && (
                       <>
                         <div className="bau-field">
-                          <label>Fornitore</label>
+                          <label>{tr('supplier')}</label>
                           <select className="bau-select" value={newRow.supplier_id || ""} onChange={(e) => setNewRow((r) => ({ ...r, supplier_id: e.target.value }))}>
                             <option value="">- scegli -</option>
                             {opts.suppliers.map((s) => (
@@ -657,7 +662,7 @@ export default function Test6({ initialTab = "ingredients", hideTabs = false, hi
                           </select>
                         </div>
                         <div className="bau-field">
-                          <label>Ingrediente</label>
+                          <label>{tr('ingredient')}</label>
                           <select className="bau-select" value={newRow.ingredient_id || ""} onChange={(e) => setNewRow((r) => ({ ...r, ingredient_id: e.target.value }))}>
                             <option value="">- scegli -</option>
                             {opts.ingredients.map((i) => (
