@@ -483,6 +483,7 @@ export default function BarAiAdmin() {
           </tbody>
         </table>
           </div>
+          </div>
         )}
       </section>
       <style>{`
