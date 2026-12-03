@@ -57,7 +57,7 @@ const EXAMPLES = [
   "Quali prodotti hanno una ricetta con più ingredienti?",
 ];
 
-export default function TestBarAI() {
+export default function TestBarAI({ externalToken = null } = {}) {
   const { i18n } = useTranslation();
   const audioRef = useRef(null);
   const audioUrlRef = useRef("");
@@ -112,7 +112,7 @@ export default function TestBarAI() {
     setTtsLoading(true);
     setTtsError("");
     try {
-      const token = window.sessionStorage.getItem(LELES_TOKEN_KEY);
+      const token = externalToken || window.sessionStorage.getItem(LELES_TOKEN_KEY);
       if (!token) {
         throw new Error("Accedi prima a Leles Admin: serve la sessione Google per autorizzare il TTS.");
       }
@@ -241,7 +241,7 @@ export default function TestBarAI() {
     setSttLoading(true);
     setSttError("");
     try {
-      const token = window.sessionStorage.getItem(LELES_TOKEN_KEY);
+      const token = externalToken || window.sessionStorage.getItem(LELES_TOKEN_KEY);
       if (!token) {
         throw new Error("Accedi prima a Leles Admin: serve la sessione Google per usare la trascrizione.");
       }
