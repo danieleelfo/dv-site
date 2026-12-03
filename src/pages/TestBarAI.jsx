@@ -70,7 +70,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
   const chunksRef = useRef([]);
   const streamRef = useRef(null);
   const recTimerRef = useRef(null);
-  const [question, setQuestion] = useState(EXAMPLES[0]);
+  const [question, setQuestion] = useState(examples[0]);
   const [plan, setPlan] = useState("Premium");
   const [restaurantId, setRestaurantId] = useState(2);
   const [sqlModel, setSqlModel] = useState("llama3");
