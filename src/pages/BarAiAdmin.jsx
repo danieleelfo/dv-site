@@ -6,6 +6,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { t as tg } from 'i18next'
+import TestBarAI from './TestBarAI.jsx'
+import Test6 from './Test6.jsx'
+import InventoryDashboard from './InventoryDashboard.jsx'
+import barBackground from '../assets/file_0000000022e481f48dcc21720e309739.png'
 
 const LELE_API_URL = 'https://api.danielevillanova.com'
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID
@@ -195,6 +199,7 @@ export default function BarAiAdmin() {
   }
 
   // --- DATI TABELLE ---------------------------------------------------------
+  const [activeSection, setActiveSection] = useState('current')
   const [activeTable, setActiveTable] = useState('ingredients')
   const [rows, setRows] = useState([])
   const [options, setOptions] = useState({ products: [], ingredients: [] })
@@ -335,13 +340,44 @@ export default function BarAiAdmin() {
   }
 
   // --- UI PRINCIPALE ------------------------------------------------------
-  return (
-    <div style={{ maxWidth: 960, margin: '0 auto', padding: 24 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-        <h1 style={{ fontSize: 22 }}>{t('bar.title')}</h1>
-        <button onClick={() => logout('')} style={{ fontSize: 13, opacity: 0.7 }}>{t('bar.logout')}</button>
-      </div>
+  const sections = [
+    { id: 'current', label: 'Assistente' },
+    { id: 'inventory', label: 'Magazzino' },
+    { id: 'recipes', label: 'Ricette' },
+    { id: 'ingredients', label: 'Ingredienti' },
+    { id: 'business', label: 'Business' },
+    { id: 'direct', label: 'Gestione diretta' },
+  ]
 
+  return (
+    <main className="bar-admin-console">
+      <header className="bar-admin-head">
+        <div>
+          <div className="bar-admin-eyebrow">BAR AI · OPERATIONS</div>
+          <h1>Bar AI Console</h1>
+          <p>Assistente, magazzino e gestione operativa del database.</p>
+        </div>
+        <button onClick={() => logout('')} className="bar-admin-logout">{t('bar.logout')}</button>
+      </header>
+      <nav className="bar-admin-tabs" aria-label="Sezioni Bar AI">
+        {sections.map((section) => (
+          <button key={section.id} type="button" className={activeSection === section.id ? 'active' : ''} aria-pressed={activeSection === section.id} onClick={() => setActiveSection(section.id)}>
+            {section.label}
+          </button>
+        ))}
+      </nav>
+      <section className="bar-admin-content">
+        {activeSection === 'current' && <TestBarAI externalToken={idToken} embedded />}
+        {activeSection === 'inventory' && <InventoryDashboard externalToken={idToken} />}
+        {activeSection === 'recipes' && <Test6 key="admin-recipes" externalToken={idToken} initialTab="recipes" hideTabs hideHeader />}
+        {activeSection === 'ingredients' && <Test6 key="admin-ingredients" externalToken={idToken} initialTab="ingredients" hideTabs hideHeader />}
+        {activeSection === 'business' && <Test6 key="admin-business" externalToken={idToken} initialTab="suppliers" hideHeader allowedTabs={['suppliers', 'orders', 'orderitems']} />}
+        {activeSection === 'direct' && (
+          <div className="bar-admin-direct">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
+              <h2 style={{ fontSize: 18, margin: 0 }}>Gestione diretta</h2>
+              <span style={{ fontSize: 12, color: '#9ca3af' }}>Editor originale mantenuto</span>
+            </div>
       <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
         {Object.entries(TABLE_CONFIGS).map(([key, c]) => (
           <button
@@ -446,7 +482,25 @@ export default function BarAiAdmin() {
             )}
           </tbody>
         </table>
-      </div>
-    </div>
+          </div>
+        )}
+      </section>
+      <style>{`
+        .bar-admin-console{min-height:100vh;background:#090d14 url("${barBackground}") center/cover fixed no-repeat;color:#e5e7eb;padding:24px 18px 56px}
+        .bar-admin-head,.bar-admin-tabs,.bar-admin-content{max-width:1240px;margin-left:auto;margin-right:auto}
+        .bar-admin-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 4px 18px}
+        .bar-admin-eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#34d399;margin-bottom:8px}
+        .bar-admin-head h1{font-size:clamp(25px,4vw,34px);margin:0 0 6px}
+        .bar-admin-head p{margin:0;color:#9ca3af;font-size:13px}
+        .bar-admin-logout{background:rgba(17,23,34,.9);border:1px solid #354052;border-radius:8px;color:#cbd5e1;padding:8px 12px;cursor:pointer}
+        .bar-admin-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:0 4px 16px}
+        .bar-admin-tabs button{border:1px solid #354052;border-radius:9px;background:rgba(17,23,34,.9);color:#cbd5e1;padding:10px 15px;font-size:13px;font-weight:650;cursor:pointer}
+        .bar-admin-tabs button.active{background:rgba(16,185,129,.2);border-color:#10b981;color:#6ee7b7}
+        .bar-admin-content{min-width:0}
+        .bar-admin-direct{max-width:960px;margin:0 auto;padding:18px;background:rgba(9,13,20,.88);border:1px solid #2b3545;border-radius:12px}
+        .bar-admin-content>.bat-page,.bar-admin-content>.inventory-module,.bar-admin-content>.bau-page{max-width:100%;margin-left:auto;margin-right:auto}
+        @media(max-width:600px){.bar-admin-console{padding:14px 10px 36px;background-attachment:scroll;background-position:center top}.bar-admin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bar-admin-tabs button{padding:10px 5px;font-size:12px}.bar-admin-head{align-items:flex-start}}
+      `}</style>
+    </main>
   )
 }

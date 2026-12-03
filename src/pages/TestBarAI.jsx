@@ -57,7 +57,7 @@ const EXAMPLES = [
   "Quali prodotti hanno una ricetta con più ingredienti?",
 ];
 
-export default function TestBarAI() {
+export default function TestBarAI({ externalToken = null, embedded = false } = {}) {
   const { i18n } = useTranslation();
   const audioRef = useRef(null);
   const audioUrlRef = useRef("");
@@ -112,9 +112,9 @@ export default function TestBarAI() {
     setTtsLoading(true);
     setTtsError("");
     try {
-      const token = window.sessionStorage.getItem(LELES_TOKEN_KEY);
+      const token = externalToken || window.sessionStorage.getItem(LELES_TOKEN_KEY);
       if (!token) {
-        throw new Error("Accedi prima a Leles Admin: serve la sessione Google per autorizzare il TTS.");
+        throw new Error("Accedi a Bar AI Admin con Google per autorizzare il TTS.");
       }
 
       const language = String(
@@ -241,9 +241,9 @@ export default function TestBarAI() {
     setSttLoading(true);
     setSttError("");
     try {
-      const token = window.sessionStorage.getItem(LELES_TOKEN_KEY);
+      const token = externalToken || window.sessionStorage.getItem(LELES_TOKEN_KEY);
       if (!token) {
-        throw new Error("Accedi prima a Leles Admin: serve la sessione Google per usare la trascrizione.");
+        throw new Error("Accedi a Bar AI Admin con Google per usare la trascrizione.");
       }
       const language = String(
         i18n.resolvedLanguage || i18n.language || document.documentElement.lang || "en"
@@ -345,11 +345,11 @@ export default function TestBarAI() {
     <main className="bat-page">
       <header className="bat-header">
         <div>
-          <p className="bat-eyebrow">BAR AI · SANDBOX</p>
-          <h1>Ricette e ingredienti</h1>
-          <p className="bat-subtitle">Test tramite l'endpoint già esistente <code>/api/bar-ai/ask/</code>.</p>
+          <p className="bat-eyebrow">{embedded ? "BAR AI · ASSISTENTE" : "BAR AI · SANDBOX"}</p>
+          <h1>{embedded ? "Assistente Bar AI" : "Ricette e ingredienti"}</h1>
+          <p className="bat-subtitle">{embedded ? "Interroga i dati operativi del locale con linguaggio naturale." : "Test tramite l'endpoint già esistente /api/bar-ai/ask/."}</p>
         </div>
-        <a className="bat-back" href="/test6">Apri Test6 →</a>
+        {!embedded && <a className="bat-back" href="/test6">Apri Test6 →</a>}
       </header>
 
       <section className="bat-notice">
