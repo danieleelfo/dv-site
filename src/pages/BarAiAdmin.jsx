@@ -367,7 +367,7 @@ export default function BarAiAdmin() {
         ))}
       </nav>
       <section className="bar-admin-content">
-        {activeSection === 'current' && <TestBarAI externalToken={idToken} />}
+        {activeSection === 'current' && <TestBarAI externalToken={idToken} embedded />}
         {activeSection === 'inventory' && <InventoryDashboard externalToken={idToken} />}
         {activeSection === 'recipes' && <Test6 key="admin-recipes" externalToken={idToken} initialTab="recipes" hideTabs hideHeader />}
         {activeSection === 'ingredients' && <Test6 key="admin-ingredients" externalToken={idToken} initialTab="ingredients" hideTabs hideHeader />}
