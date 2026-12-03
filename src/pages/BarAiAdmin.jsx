@@ -364,7 +364,6 @@ export default function BarAiAdmin() {
     <main className="bar-admin-console">
       <header className="bar-admin-head">
         <div>
-          <div className="bar-admin-eyebrow">BAR AI · OPERATIONS</div>
           <h1>Bar AI Console</h1>
           <p>Assistente, magazzino e gestione operativa del database.</p>
         </div>
@@ -506,7 +505,7 @@ export default function BarAiAdmin() {
         .bar-admin-head,.bar-admin-tabs,.bar-admin-content{max-width:1240px;margin-left:auto;margin-right:auto}
         .bar-admin-head{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 4px 18px}
         .bar-admin-eyebrow{font-size:10px;letter-spacing:.16em;font-weight:800;color:#34d399;margin-bottom:8px}
-        .bar-admin-head h1{font-size:clamp(25px,4vw,34px);margin:0 0 6px}
+        .bar-admin-head h1{font-size:clamp(25px,4vw,34px);margin:0 0 6px;color:#34d399}
         .bar-admin-head p{margin:0;color:#9ca3af;font-size:13px}
         .bar-admin-logout{background:rgba(17,23,34,.9);border:1px solid #354052;border-radius:8px;color:#cbd5e1;padding:8px 12px;cursor:pointer}
         .bar-admin-tabs{display:flex;gap:8px;flex-wrap:wrap;padding:0 4px 16px}
