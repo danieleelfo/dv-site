@@ -371,7 +371,7 @@ export default function BarAiAdmin() {
         {activeSection === 'inventory' && <InventoryDashboard externalToken={idToken} />}
         {activeSection === 'recipes' && <Test6 key="admin-recipes" externalToken={idToken} initialTab="recipes" hideTabs hideHeader />}
         {activeSection === 'ingredients' && <Test6 key="admin-ingredients" externalToken={idToken} initialTab="ingredients" hideTabs hideHeader />}
-        {activeSection === 'business' && <Test6 key="admin-business" externalToken={idToken} initialTab="suppliers" hideTabs hideHeader allowedTabs={['suppliers', 'orders', 'orderitems']} />}
+        {activeSection === 'business' && <Test6 key="admin-business" externalToken={idToken} initialTab="suppliers" hideHeader allowedTabs={['suppliers', 'orders', 'orderitems']} />}
         {activeSection === 'direct' && (
           <div className="bar-admin-direct">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
