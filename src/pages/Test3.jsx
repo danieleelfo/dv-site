@@ -152,7 +152,7 @@ const TABS = {
     singular: "ricetta",
     cols: [
       { k: "recipe_id", label: "ID", ro: true },
-      { k: "product_id", label: "Prodotto", type: "optselect", optKey: "products", optLabel: (p) => "#" + p.ProductID + " · " + p.Category },
+      { k: "product_id", label: "Prodotto", type: "optselect", optKey: "products", optLabel: (p) => p.product_name || p.ProductName || p.name || p.Category || "Prodotto" },
       { k: "ingredient_id", label: "Ingrediente", type: "optselect", optKey: "ingredients", optLabel: (i) => i.name },
       { k: "quantity_per_serving", label: "Qtà/porzione", type: "number" },
     ],
@@ -591,7 +591,7 @@ export default function Test3() {
                             <option value="">- scegli -</option>
                             {opts.products.map((p) => (
                               <option key={p.ProductID} value={p.ProductID}>
-                                #{p.ProductID} · {p.Category} (€{p.Price})
+                                {p.product_name || p.ProductName || p.name || p.Category} (€{p.Price})
                               </option>
                             ))}
                           </select>
