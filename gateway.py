@@ -4414,6 +4414,34 @@ async def story_get(
     return meta
 
 
+@app.get("/api/admin/stories/{story_id}/scenes/{job_id}/image")
+async def story_scene_image(
+    story_id: str,
+    job_id: str,
+    authorization: str | None = Header(None),
+):
+    """Serve un'immagine solo se appartiene a una scena della storia autorizzata."""
+    meta = _story_load(story_id)
+    _story_access(authorization, meta)
+
+    if not re.fullmatch(r"[0-9a-f-]{36}", job_id):
+        raise HTTPException(status_code=400, detail="job_id non valido.")
+
+    scene_ids = {
+        str(scene.get("job_id") or "")
+        for scene in (meta.get("scenes") or [])
+        if isinstance(scene, dict)
+    }
+    if job_id not in scene_ids:
+        raise HTTPException(status_code=404, detail="Immagine non trovata.")
+
+    image_path = os.path.join(IMAGE_HISTORY_DIR, f"{job_id}.png")
+    if not os.path.isfile(image_path):
+        raise HTTPException(status_code=404, detail="Immagine non trovata.")
+
+    return FileResponse(image_path, media_type="image/png")
+
+
 @app.get("/api/admin/stories/{story_id}/audio")
 async def story_audio(
     story_id: str,
