@@ -2874,6 +2874,9 @@ IMAGE_MODEL_URL = os.environ.get(
     "http://127.0.0.1:7860",
 ).rstrip("/")
 
+# Passa owner_chat_id a GraDV solo dopo il deploy della versione Lite compatibile.
+GRADV_PASS_OWNER_CHAT_ID = os.environ.get("GRADV_PASS_OWNER_CHAT_ID", "").strip().lower() in {"1", "true", "yes", "on"}
+
 IMAGE_GENERATION_TIMEOUT = 900.0
 IMAGE_MAX_PROMPT_CHARS = 12000
 # Tutte le dimensioni (larghezze E altezze) della griglia
@@ -3057,7 +3060,7 @@ async def _image_gradio_generate(
                     seed,
                     False,  # Seed esplicito: non richiedere un altro seed casuale.
                     steps,
-                    str(owner_chat_id or ""),
+                    *([str(owner_chat_id or "")] if GRADV_PASS_OWNER_CHAT_ID else []),
                 ]
             },
         )
