@@ -513,7 +513,7 @@ export default function BarAiAdmin() {
         .bar-admin-content{min-width:0}
         .bar-admin-direct{max-width:960px;margin:0 auto;padding:18px;background:rgba(9,13,20,.88);border:1px solid #2b3545;border-radius:12px}
         .bar-admin-content>.bat-page,.bar-admin-content>.inventory-module,.bar-admin-content>.bau-page{max-width:100%;margin-left:auto;margin-right:auto}
-        @media(max-width:600px){.bar-admin-console{padding:14px 10px 36px;background-attachment:scroll;background-position:center top}.bar-admin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bar-admin-tabs button{padding:10px 5px;font-size:12px}.bar-admin-head{align-items:flex-start}}
+        @media(max-width:600px){.bar-admin-console{padding:14px 10px 36px;background-attachment:scroll;background-position:center top}.bar-admin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bar-admin-tabs button{padding:10px 5px;font-size:12px}.bar-admin-head{align-items:center}.bar-admin-head>div{min-width:0;flex:1}.bar-admin-head h1{white-space:nowrap;font-size:clamp(16px,4.8vw,22px);line-height:1.15;margin-bottom:6px}.bar-admin-logout{flex-shrink:0}}
       `}</style>
     </main>
   )
