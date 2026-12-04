@@ -12,7 +12,7 @@ from fastapi import APIRouter, Header, HTTPException, Query
 from fastapi.responses import Response
 
 
-def build_gradv_archive_router(verify_admin_token):
+def build_gradv_archive_router(verify_super_token, get_owner_chat_id, is_admin_email):
     router = APIRouter(prefix="/api/gradv/archive", tags=["gradv-archive"])
 
     def db_path() -> Path:
@@ -40,13 +40,31 @@ def build_gradv_archive_router(verify_admin_token):
         q: str = Query("", max_length=500),
         authorization: str | None = Header(None),
     ):
-        verify_admin_token(authorization)
+        email = verify_super_token(authorization)
+        is_admin = bool(is_admin_email(email))
+        owner_chat_id = None if is_admin else get_owner_chat_id(email)
+        if not is_admin and owner_chat_id is None:
+            raise HTTPException(status_code=403, detail="Nessun chat_id personale configurato per questo account.")
+
         offset = (page - 1) * page_size
-        where = "WHERE prompt LIKE ?" if q.strip() else ""
-        params = [f"%{q.strip()}%"] if q.strip() else []
+        clauses = []
+        params = []
+        if not is_admin:
+            clauses.append("owner_chat_id = ?")
+            params.append(owner_chat_id)
+        if q.strip():
+            clauses.append("prompt LIKE ?")
+            params.append(f"%{q.strip()}%")
+        where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
 
         try:
             with connect() as conn:
+                columns = {row[1] for row in conn.execute("PRAGMA table_info(images)")}
+                if "owner_chat_id" not in columns:
+                    if not is_admin:
+                        return {"items": [], "total": 0, "page": page, "page_size": page_size, "pages": 1}
+                    where = "WHERE prompt LIKE ?" if q.strip() else ""
+                    params = [f"%{q.strip()}%"] if q.strip() else []
                 total = conn.execute(
                     f"SELECT COUNT(*) FROM images {where}", params
                 ).fetchone()[0]
@@ -89,13 +107,26 @@ def build_gradv_archive_router(verify_admin_token):
         thumbnail: bool = False,
         authorization: str | None = Header(None),
     ):
-        verify_admin_token(authorization)
+        email = verify_super_token(authorization)
+        is_admin = bool(is_admin_email(email))
+        owner_chat_id = None if is_admin else get_owner_chat_id(email)
+        if not is_admin and owner_chat_id is None:
+            raise HTTPException(status_code=403, detail="Nessun chat_id personale configurato per questo account.")
         try:
             with connect() as conn:
-                row = conn.execute(
-                    "SELECT image_data FROM images WHERE id = ?",
-                    (image_id,),
-                ).fetchone()
+                columns = {row[1] for row in conn.execute("PRAGMA table_info(images)")}
+                if "owner_chat_id" in columns:
+                    row = conn.execute(
+                        "SELECT image_data, owner_chat_id FROM images WHERE id = ?",
+                        (image_id,),
+                    ).fetchone()
+                    if row and not is_admin and row[1] != owner_chat_id:
+                        row = None
+                else:
+                    row = conn.execute(
+                        "SELECT image_data FROM images WHERE id = ?",
+                        (image_id,),
+                    ).fetchone() if is_admin else None
         except sqlite3.Error as exc:
             raise HTTPException(status_code=500, detail=f"Errore lettura GraDV DB: {exc}")
 
