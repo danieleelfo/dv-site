@@ -332,9 +332,23 @@ app.include_router(
     build_gradv_proc_router(verify_admin_token)
 )
 
-# PERSONAGGI — CRUD personaggi (nome, descrizione, foto) per le storie
+# PERSONAGGI — CRUD con ownership per account (Admin globale, Super personale).
+# La callback risolve il chat_id permanente dell'account; non usa mai quello
+# temporaneo della singola sessione/Fresh Context.
+def _personaggi_access(authorization: str | None) -> tuple[str, bool, int | None]:
+    email = verify_super_token(authorization)
+    is_admin = email in ADMIN_ALLOWED_EMAILS
+    owner_chat_id = _get_story_chat_id(email)
+    if not is_admin and owner_chat_id is None:
+        raise HTTPException(
+            status_code=403,
+            detail="Nessun chat_id personale configurato per questo account.",
+        )
+    return email, is_admin, owner_chat_id
+
+
 app.include_router(
-    build_personaggi_router(verify_admin_token, get_connection)
+    build_personaggi_router(_personaggi_access, get_connection)
 )
 
 # NEWS DRAFT — bozza articolo AI News (Test7): translate + publish
