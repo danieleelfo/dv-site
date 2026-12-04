@@ -326,7 +326,7 @@ app.include_router(
 app.include_router(
     build_gradv_archive_router(
         verify_super_token,
-        lambda email: _get_story_chat_id(email),
+        lambda email: _get_image_history_owner_chat_id(email),
         lambda email: email in ADMIN_ALLOWED_EMAILS,
     )
 )
@@ -3561,7 +3561,7 @@ async def image_create_job(
 ):
     # Demo: gli utenti demo attivi (users.json) possono generare.
     email = verify_user_token(authorization)
-    owner_chat_id = _get_story_chat_id(email)
+    owner_chat_id = _get_image_history_owner_chat_id(email)
     user_record = next((u for u in _load_demo_users() if (u.get("email") or "").strip().lower() == email and u.get("active")), None)
     if user_record and user_record.get("super") and owner_chat_id is None:
         raise HTTPException(status_code=403, detail="Configura il chat_id personale prima di generare immagini.")
@@ -3689,7 +3689,7 @@ async def image_img2img(
     polling di /api/image/jobs (GET jobs/{id} + jobs/{id}/result).
     """
     email = verify_user_token(authorization)
-    owner_chat_id = _get_story_chat_id(email)
+    owner_chat_id = _get_image_history_owner_chat_id(email)
     user_record = next((u for u in _load_demo_users() if (u.get("email") or "").strip().lower() == email and u.get("active")), None)
     if user_record and user_record.get("super") and owner_chat_id is None:
         raise HTTPException(status_code=403, detail="Configura il chat_id personale prima di generare immagini.")
@@ -3998,7 +3998,7 @@ async def image_history_list(
     """
     email = verify_super_token(authorization)
     is_admin = email in ADMIN_ALLOWED_EMAILS
-    owner_chat_id = None if is_admin else _get_story_chat_id(email)
+    owner_chat_id = None if is_admin else _get_image_history_owner_chat_id(email)
     if not is_admin and owner_chat_id is None:
         raise HTTPException(status_code=403, detail="Nessun chat_id personale configurato per questo account.")
 
@@ -4053,7 +4053,7 @@ async def image_history_image(
     """
     email = verify_super_token(authorization)
     is_admin = email in ADMIN_ALLOWED_EMAILS
-    owner_chat_id = None if is_admin else _get_story_chat_id(email)
+    owner_chat_id = None if is_admin else _get_image_history_owner_chat_id(email)
     if not is_admin and owner_chat_id is None:
         raise HTTPException(status_code=403, detail="Nessun chat_id personale configurato per questo account.")
 
@@ -5725,6 +5725,29 @@ def _get_story_chat_id(email: str) -> int | None:
     except (TypeError, ValueError):
         return None
     return chat_id if chat_id > 0 else None
+
+def _get_image_history_owner_chat_id(email: str) -> int | None:
+    """Return a personal chat ID only when it is unique across active accounts."""
+    chat_id = _get_story_chat_id(email)
+    if chat_id is None:
+        return None
+
+    for admin_email, admin_chat_id in ADMIN_USER_CHAT_IDS.items():
+        if admin_email != email and admin_chat_id == chat_id:
+            return None
+
+    for user in _load_demo_users():
+        user_email = (user.get("email") or "").strip().lower()
+        if user_email == email or not user.get("active"):
+            continue
+        try:
+            other_chat_id = int(user.get("chat_id"))
+        except (TypeError, ValueError):
+            continue
+        if other_chat_id == chat_id:
+            return None
+
+    return chat_id
 
 
 @app.get("/api/users/me")
