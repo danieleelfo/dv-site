@@ -2,7 +2,7 @@
 // API CONTRACTS (contratti API del gateway)
 // Pagina statica di documentazione: nessuna chiamata al backend
 // oltre alla verifica del login Google. Nessuna modifica backend.
-// Dati verificati su gateway.py e router registrati (1 dicembre 2026).
+// Dati verificati su gateway.py e router registrati (4 dicembre 2026).
 // ============================================================
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -346,19 +346,22 @@ const GROUPS = [
       {
         method: "POST", path: "/api/admin/stories", auth: true,
         summary: "Salva una storia completata",
-        request: "JSON: prompt, text, agent, language, audio_filename (opzionale), narrator_model (opzionale), story_bible (opzionale), scenes[]",
+        request: "JSON: prompt, text, agent, chat_id (opzionale: ID sessione effettivo), language, audio_filename (opzionale), narrator_model (opzionale), story_bible (opzionale), scenes[]",
         response: '{ "story_id": "...", "status": "ok", "has_audio": true|false }',
+        notes: "Admin: accesso globale. Super: salva con owner_email e chat_id permanente ricavati dal token/registro utenti; chat_id nel body identifica la sessione narrativa, non il proprietario.",
       },
       {
         method: "GET", path: "/api/admin/stories", auth: true,
         summary: "Elenca le storie salvate",
         request: "—",
+        notes: "Admin vede tutte le storie; Super vede soltanto quelle con owner_email e owner_chat_id corrispondenti al proprio account.",
         response: '{ "items": [{ "story_id", "created_at", "prompt", "agent", "has_audio", "scene_count" }], "max": ... }',
       },
       {
         method: "GET", path: "/api/admin/stories/{story_id}", auth: true,
         summary: "Recupera il dettaglio completo di una storia",
         request: "—",
+        notes: "Accesso Admin globale o Super limitato alle storie del proprio account; le storie legacy senza metadati proprietario restano Admin-only.",
         response: '{ "story_id", "created_at", "prompt", "text", "agent", "language", "has_audio", "narrator_model", "story_bible", "scenes": [...] }',
       },
       {
@@ -367,6 +370,13 @@ const GROUPS = [
         request: "JSON: prompt, text, agent, language, narrator_model (opzionale), story_bible (opzionale), scenes[]",
         response: '{ "story_id": "...", "status": "ok", "has_audio", "scene_count" }',
         notes: "Mantiene l’audio già salvato.",
+      },
+      {
+        method: "GET", path: "/api/admin/stories/{story_id}/scenes/{job_id}/image", auth: true,
+        summary: "Recupera un’immagine di scena appartenente alla storia autorizzata",
+        request: "— (job_id UUID presente in scenes[] della storia)",
+        response: "image/png (FileResponse)",
+        notes: "Admin globale o Super proprietario della storia; il gateway verifica che job_id appartenga effettivamente a quella storia.",
       },
       {
         method: "GET", path: "/api/admin/stories/{story_id}/audio", auth: true,
@@ -447,9 +457,29 @@ const GROUPS = [
     ],
   },
   {
+    id: "translation", label: "Translation", icon: "文",
+    note: "Proxy autenticato per traduzioni testuali tramite Leles; non modifica file o contenuti del sito.",
+    endpoints: [
+      {
+        method: "POST", path: "/api/admin/translate", auth: true,
+        summary: "Traduce un testo tramite il servizio Leles",
+        request: '{ "text": "<testo>", "target_language": "<lingua>" }',
+        response: '{ "translation": "<testo tradotto>" }',
+        notes: "Solo Admin. Authorization: Bearer <google_id_token>. 400 se il testo è vuoto; 502 se Leles non è raggiungibile.",
+      },
+    ],
+  },
+  {
     id: "improve", label: "Improve", icon: "✎",
     note: "api.note.improve",
     endpoints: [
+      {
+        method: "GET", path: "/api/improve/logs", auth: true,
+        summary: "Legge le ultime righe di un log da una allowlist di servizi e file",
+        request: "?service=<servizio>&log=<file>&lines=300 (1–1000)",
+        response: '{ "service", "service_label", "log", "label", "filename", "exists", "content", "lines", "truncated" }',
+        notes: "Solo file predefiniti; percorsi arbitrari non ammessi. I segreti vengono oscurati.",
+      },
       {
         method: "GET", path: "/api/improve/files", auth: true,
         summary: "api.ep.impFiles",
@@ -459,6 +489,13 @@ const GROUPS = [
         method: "GET", path: "/api/improve/file", auth: true,
         summary: "api.ep.impFile",
         request: '?path=...', response: '{ ...contenuto... }',
+      },
+      {
+        method: "POST", path: "/api/improve/transfer", auth: true,
+        summary: "Copia o sposta un file tra root autorizzate",
+        request: '{ "mode": "copy|move", "src_root", "src_path", "dst_root", "dst_path" }',
+        response: '{ "mode", "src": { "root", "path" }, "dst": { "root", "path" }, "bytes" }',
+        notes: "Non sovrascrive destinazioni esistenti. Lo spostamento è consentito soltanto dalle root ammesse (es. Incoming).",
       },
       {
         method: "POST", path: "/api/improve/save", auth: true,
@@ -558,7 +595,7 @@ const GROUPS = [
   },
   {
     id: "personaggi", label: "Personaggi", icon: "🎭",
-    note: "CRUD dei personaggi usati dalle storie; dati su PostgreSQL e foto nella cartella PERSONAGGI_DIR. Tutte le route richiedono Google ID token admin.",
+    note: "CRUD dei personaggi usati dalle storie; dati su PostgreSQL e foto nella cartella PERSONAGGI_DIR. Admin ha accesso globale; Super può leggere, creare, aggiornare ed eliminare soltanto i personaggi associati alla propria email e al proprio chat_id permanente. Le righe legacy senza proprietario restano Admin-only.",
     endpoints: [
       {
         method: "GET", path: "/api/admin/personaggi", auth: true,
