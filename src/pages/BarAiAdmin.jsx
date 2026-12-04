@@ -352,9 +352,9 @@ export default function BarAiAdmin() {
   // --- UI PRINCIPALE ------------------------------------------------------
   const sections = [
     { id: 'current', label: t('barTest.assistant') },
-    { id: 'inventory', label: 'Magazzino' },
-    { id: 'recipes', label: 'Ricette' },
-    { id: 'ingredients', label: 'Ingredienti' },
+    { id: 'inventory', label: t('barTest.inventory') },
+    { id: 'recipes', label: t('barTest.recipes') },
+    { id: 'ingredients', label: t('barTest.ingredients') },
     { id: 'business', label: t('barTest.business') },
     { id: 'direct', label: t('barTest.direct') },
   ]
