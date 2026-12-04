@@ -1808,7 +1808,7 @@
     "quantity": "Quantity",
     "unitCost": "Unit cost €",
     "orderRows": "Order items",
-    "direct": "Direct management",
+    "direct": "Data editor",
     "assistant": "Assistant",
     "inventory": "Inventory",
     "recipes": "Recipes",
