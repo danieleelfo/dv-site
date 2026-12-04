@@ -76,7 +76,7 @@ export default function InventoryDashboard({ externalToken = null } = {}) {
 
       <div className="inv-demo-warning">ⓘ {t("demoNote")}</div>
 
-      <nav className="inv-nav" aria-label="Sezioni Magazzino">
+      <nav className="inv-nav" aria-label={t("inventoryNavAria")}>
         {SECTIONS.map((item) => (
           <button key={item.id} type="button" className={section === item.id ? "selected" : ""} onClick={() => setSection(item.id)}>
             {item.label}
@@ -110,7 +110,7 @@ export default function InventoryDashboard({ externalToken = null } = {}) {
       </>}
 
       {section === "stock" && <section className="inv-panel">
-        <div className="inv-panel-title"><div><span className="inv-kicker">GIACENZE</span><h3>{t("available")}</h3></div></div>
+        <div className="inv-panel-title"><div><span className="inv-kicker">{t("stockLevels").toUpperCase()}</span><h3>{t("available")}</h3></div></div>
         <p className="inv-muted">{t("linked")}</p>
         <Test6 key="inventory-live" initialTab="inventory" hideTabs hideHeader externalToken={externalToken} />
       </section>}
@@ -118,7 +118,7 @@ export default function InventoryDashboard({ externalToken = null } = {}) {
       {section === "consumption" && <section className="inv-panel">
         <span className="inv-kicker">{t("theoretical")}</span><h3>{t("salesRecipes")}</h3>
         <p className="inv-muted">{t("consumptionText")}</p>
-        <div className="inv-placeholder-grid"><div><small>{t("salesSource")}</small><strong>{t("connect")}</strong></div><div><small>{t("bill")}</small><strong>Ricette Bar_AI</strong></div><div><small>{t("period")}</small><strong>{t("dayWeekMonth")}</strong></div></div>
+        <div className="inv-placeholder-grid"><div><small>{t("salesSource")}</small><strong>{t("connect")}</strong></div><div><small>{t("bill")}</small><strong>{t("barRecipes")}</strong></div><div><small>{t("period")}</small><strong>{t("dayWeekMonth")}</strong></div></div>
       </section>}
 
       {section === "needs" && <section className="inv-panel">
@@ -128,7 +128,7 @@ export default function InventoryDashboard({ externalToken = null } = {}) {
       </section>}
 
       {section === "forecast" && <section className="inv-panel">
-        <span className="inv-kicker">{t("future")}</span><h3>Previsioni di consumo</h3>
+        <span className="inv-kicker">{t("future")}</span><h3>{t("consumptionForecast")}</h3>
         <p className="inv-muted">{t("forecastText")}</p>
         <div className="inv-placeholder-grid"><div><small>{t("horizon")}</small><strong>7 / 14 / 30 giorni</strong></div><div><small>{t("model")}</small><strong>{t("define")}</strong></div><div><small>{t("reliability")}</small><strong>{t("measure")}</strong></div></div>
       </section>}

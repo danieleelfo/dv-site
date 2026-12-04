@@ -1921,6 +1921,22 @@
     "sandboxSubtitle": "Receptes i ingredients",
     "testLink": "Obre Test6 →",
     "generatedDetails": "Detall",
-    "genericLocale": "Local {{id}}"
+    "genericLocale": "Local {{id}}",
+    "consoleSubtitle": "Assistent, inventari i gestió operativa de les dades.",
+    "sections": "Seccions de Bar AI",
+    "preservedEditor": "Editor original conservat",
+    "edit": "Edita",
+    "delete": "Elimina",
+    "coverageLabel": "Cobertura",
+    "inventorySubtitle": "Nivells d'estoc, consum i planificació de reposició.",
+    "questionPlaceholder": "Pregunta sobre vendes, estoc, receptes o proveïdors…",
+    "noData": "No hi ha dades disponibles",
+    "demoCategories": "Categories de demostració",
+    "add": "Afegeix",
+    "choose": "Tria",
+    "dbNote": "Nota de la base de dades",
+    "inventoryNavAria": "Seccions del magatzem",
+    "barRecipes": "Receptes de Bar AI",
+    "consumptionForecast": "Previsió de consum"
   }
 }

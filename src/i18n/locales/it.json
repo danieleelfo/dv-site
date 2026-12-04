@@ -1921,6 +1921,22 @@
     "sandboxSubtitle": "Ricette e ingredienti",
     "testLink": "Apri Test6 →",
     "generatedDetails": "Dettaglio",
-    "genericLocale": "Locale {{id}}"
+    "genericLocale": "Locale {{id}}",
+    "consoleSubtitle": "Assistente, magazzino e gestione operativa dei dati.",
+    "sections": "Sezioni Bar AI",
+    "preservedEditor": "Editor originale mantenuto",
+    "edit": "Modifica",
+    "delete": "Elimina",
+    "coverageLabel": "Copertura",
+    "inventorySubtitle": "Giacenze, consumi e pianificazione dei riordini.",
+    "questionPlaceholder": "Chiedi informazioni su vendite, giacenze, ricette o fornitori…",
+    "noData": "Nessun dato disponibile",
+    "demoCategories": "Categorie dimostrative",
+    "add": "Aggiungi",
+    "choose": "Scegli",
+    "dbNote": "Nota sul database",
+    "inventoryNavAria": "Sezioni magazzino",
+    "barRecipes": "Ricette Bar AI",
+    "consumptionForecast": "Previsione dei consumi"
   }
 }

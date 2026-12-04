@@ -1931,6 +1931,12 @@
     "inventorySubtitle": "Inventory levels, consumption and replenishment planning.",
     "questionPlaceholder": "Ask about sales, stock, recipes or suppliers…",
     "noData": "No data available",
-    "demoCategories": "Demo categories"
+    "demoCategories": "Demo categories",
+    "add": "Add",
+    "choose": "Choose",
+    "dbNote": "Database note",
+    "inventoryNavAria": "Inventory sections",
+    "barRecipes": "Bar AI recipes",
+    "consumptionForecast": "Consumption forecast"
   }
 }

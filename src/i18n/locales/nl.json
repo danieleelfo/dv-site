@@ -1921,6 +1921,22 @@
     "sandboxSubtitle": "Recepten en ingrediënten",
     "testLink": "Open Test6 →",
     "generatedDetails": "Details",
-    "genericLocale": "Vestiging {{id}}"
+    "genericLocale": "Vestiging {{id}}",
+    "consoleSubtitle": "Assistent, voorraad en operationeel gegevensbeheer.",
+    "sections": "Bar AI-secties",
+    "preservedEditor": "Oorspronkelijke editor behouden",
+    "edit": "Bewerken",
+    "delete": "Verwijderen",
+    "coverageLabel": "Dekking",
+    "inventorySubtitle": "Voorraadniveaus, verbruik en aanvulplanning.",
+    "questionPlaceholder": "Vraag over verkoop, voorraad, recepten of leveranciers…",
+    "noData": "Geen gegevens beschikbaar",
+    "demoCategories": "Democategorieën",
+    "add": "Toevoegen",
+    "choose": "Kiezen",
+    "dbNote": "Databankenotitie",
+    "inventoryNavAria": "Voorraadsecties",
+    "barRecipes": "Bar AI-recepten",
+    "consumptionForecast": "Verbruiksprognose"
   }
 }

@@ -1921,6 +1921,22 @@
     "sandboxSubtitle": "Recettes et ingrédients",
     "testLink": "Ouvrir Test6 →",
     "generatedDetails": "Détails",
-    "genericLocale": "Établissement {{id}}"
+    "genericLocale": "Établissement {{id}}",
+    "consoleSubtitle": "Assistant, stocks et gestion opérationnelle des données.",
+    "sections": "Sections de Bar AI",
+    "preservedEditor": "Éditeur d’origine conservé",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "coverageLabel": "Couverture",
+    "inventorySubtitle": "Niveaux de stock, consommation et planification du réapprovisionnement.",
+    "questionPlaceholder": "Question sur les ventes, les stocks, les recettes ou les fournisseurs…",
+    "noData": "Aucune donnée disponible",
+    "demoCategories": "Catégories de démonstration",
+    "add": "Ajouter",
+    "choose": "Choisir",
+    "dbNote": "Note sur la base de données",
+    "inventoryNavAria": "Sections du stock",
+    "barRecipes": "Recettes Bar AI",
+    "consumptionForecast": "Prévision de consommation"
   }
 }
