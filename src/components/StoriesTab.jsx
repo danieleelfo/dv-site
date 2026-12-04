@@ -159,6 +159,7 @@ export default function StoriesTab({ idToken }) {
   // (l'agente non vede le storie precedenti e non ricicla i personaggi).
   // Se spento, usa l'ID persistente dell'account (risolto server-side per utenti autenticati).
   const [freshStory, setFreshStory] = useState(false);
+  const [accountChatId, setAccountChatId] = useState(null);
   // Personaggio fisso della creazione (fase 2/3): nome+descrizione entrano
   // nel prompt dell'agente e del planner, la foto guida le scene via img2img.
   const [storyPersId, setStoryPersId] = useState("");
@@ -204,6 +205,24 @@ export default function StoriesTab({ idToken }) {
   const [listError, setListError] = useState("");
 
   const objectUrlsRef = useRef([]);
+
+  // Recupera il chat_id personale dal gateway; il proprietario effettivo
+  // viene comunque sempre determinato lato server dal token Google.
+  useEffect(() => {
+    if (!idToken) {
+      setAccountChatId(null);
+      return;
+    }
+    let cancelled = false;
+    apiJson(idToken, "/api/users/me", {}, 30000)
+      .then((data) => {
+        if (!cancelled) setAccountChatId(Number(data.chat_id) > 0 ? Number(data.chat_id) : null);
+      })
+      .catch(() => {
+        if (!cancelled) setAccountChatId(null);
+      });
+    return () => { cancelled = true; };
+  }, [idToken]);
 
   // Timer dei secondi di elaborazione dell'immagine corrente.
   const [imgStart, setImgStart] = useState(null);
@@ -355,7 +374,8 @@ export default function StoriesTab({ idToken }) {
               src = trackUrl(
                 await authBlobUrl(
                   idToken,
-                  "/api/image/history/" + encodeURIComponent(scene.job_id) + "/image"
+                  "/api/admin/stories/" + encodeURIComponent(item.story_id) +
+                    "/scenes/" + encodeURIComponent(scene.job_id) + "/image"
                 )
               );
             } catch (e) {
@@ -528,6 +548,7 @@ export default function StoriesTab({ idToken }) {
           prompt: prompt.trim(),
           text: storyText,
           agent: storyAgent,
+          chat_id: Number(storyData.chat_id || (freshStory ? chatId : accountChatId || chatId)),
           audio_filename: audioFilename,
           language: storyLang,
           narrator_model: storyModel,
