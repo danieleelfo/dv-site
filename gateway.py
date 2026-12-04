@@ -326,7 +326,7 @@ app.include_router(
 app.include_router(
     build_gradv_archive_router(
         verify_super_token,
-        _get_story_chat_id,
+        lambda email: _get_story_chat_id(email),
         lambda email: email in ADMIN_ALLOWED_EMAILS,
     )
 )
