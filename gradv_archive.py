@@ -120,7 +120,7 @@ def build_gradv_archive_router(verify_super_token, get_owner_chat_id, is_admin_e
                         "SELECT image_data, owner_chat_id FROM images WHERE id = ?",
                         (image_id,),
                     ).fetchone()
-                    if row and not is_admin and row[1] != owner_chat_id:
+                    if row and not is_admin and str(row[1]) != str(owner_chat_id):
                         row = None
                 else:
                     row = conn.execute(
