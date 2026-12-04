@@ -1937,6 +1937,9 @@
     "dbNote": "Databankenotitie",
     "inventoryNavAria": "Voorraadsecties",
     "barRecipes": "Bar AI-recepten",
-    "consumptionForecast": "Verbruiksprognose"
+    "consumptionForecast": "Verbruiksprognose",
+    "assistantEyebrow": "BAR AI · ASSISTENT",
+    "sandboxEyebrow": "BAR AI · TESTOMGEVING",
+    "assistantTitle": "Bar AI-assistent"
   }
 }

@@ -1937,6 +1937,9 @@
     "dbNote": "Nota de la base de dades",
     "inventoryNavAria": "Seccions del magatzem",
     "barRecipes": "Receptes de Bar AI",
-    "consumptionForecast": "Previsió de consum"
+    "consumptionForecast": "Previsió de consum",
+    "assistantEyebrow": "BAR AI · ASSISTENT",
+    "sandboxEyebrow": "BAR AI · PROVES",
+    "assistantTitle": "Assistent de Bar AI"
   }
 }

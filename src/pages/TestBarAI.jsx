@@ -340,8 +340,8 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
     <main className="bat-page">
       <header className="bat-header">
         <div>
-          <p className="bat-eyebrow">{embedded ? "BAR AI · ASSISTENTE" : "BAR AI · SANDBOX"}</p>
-          <h1>{embedded ? "Assistente Bar AI" : tr("sandboxSubtitle")}</h1>
+          <p className="bat-eyebrow">{embedded ? tr("assistantEyebrow") : tr("sandboxEyebrow")}</p>
+          <h1>{embedded ? tr("assistantTitle") : tr("sandboxSubtitle")}</h1>
           <p className="bat-subtitle">{embedded ? tr("embeddedSubtitle") : tr("sandbox")}</p>
         </div>
         {!embedded && <a className="bat-back" href="/test6">{tr("testLink")}</a>}
@@ -349,7 +349,7 @@ export default function TestBarAI({ externalToken = null, embedded = false } = {
 
       <section className="bat-notice">
         <strong>{tr("reading")}</strong>
-        <span>Questa pagina usa solo /ask, che consente query SELECT/WITH. Puoi esplorare ricette, ingredienti e magazzino, ma non aggiungere o modificare righe da qui.</span>
+        <span>{tr("readOnly")}</span>
       </section>
 
       <section className="bat-panel">

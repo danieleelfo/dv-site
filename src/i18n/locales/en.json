@@ -1937,6 +1937,9 @@
     "dbNote": "Database note",
     "inventoryNavAria": "Inventory sections",
     "barRecipes": "Bar AI recipes",
-    "consumptionForecast": "Consumption forecast"
+    "consumptionForecast": "Consumption forecast",
+    "assistantEyebrow": "BAR AI · ASSISTANT",
+    "sandboxEyebrow": "BAR AI · SANDBOX",
+    "assistantTitle": "Bar AI Assistant"
   }
 }
