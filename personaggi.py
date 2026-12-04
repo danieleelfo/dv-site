@@ -9,7 +9,7 @@ Le foto vivono in PERSONAGGI_DIR (default: cartella "personaggi"
 accanto a gateway.py), upload diretto dal frontend. Nessun legame
 con history.db di GraDV: archivio indipendente.
 
-Rotte (tutte Google auth via verify_admin_token):
+Rotte (Admin globale; Super limitato al proprio account/chat_id permanente):
     GET    /api/admin/personaggi              lista
     POST   /api/admin/personaggi              crea (multipart: nome, descrizione, image)
     PUT    /api/admin/personaggi/{id}         aggiorna (campi opzionali)
@@ -242,9 +242,14 @@ def build_personaggi_router(personaggi_access, get_connection):
                     params.append(new_filename)
 
                 if updates:
-                    params.append(personaggio_id)
+                    if is_admin:
+                        where_sql = "id = %s"
+                        params.append(personaggio_id)
+                    else:
+                        where_sql = "id = %s AND owner_email = %s AND owner_chat_id = %s"
+                        params.extend([personaggio_id, email, owner_chat_id])
                     cur.execute(
-                        "UPDATE personaggi SET " + ", ".join(updates) + " WHERE id = %s",
+                        "UPDATE personaggi SET " + ", ".join(updates) + " WHERE " + where_sql,
                         params,
                     )
                     conn.commit()
@@ -272,7 +277,13 @@ def build_personaggi_router(personaggi_access, get_connection):
                 if not row:
                     raise HTTPException(status_code=404, detail="Personaggio non trovato.")
                 filename = row[0]
-                cur.execute("DELETE FROM personaggi WHERE id = %s", (personaggio_id,))
+                if is_admin:
+                    cur.execute("DELETE FROM personaggi WHERE id = %s", (personaggio_id,))
+                else:
+                    cur.execute(
+                        "DELETE FROM personaggi WHERE id = %s AND owner_email = %s AND owner_chat_id = %s",
+                        (personaggio_id, email, owner_chat_id),
+                    )
                 conn.commit()
         finally:
             conn.close()
