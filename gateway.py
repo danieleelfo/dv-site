@@ -665,7 +665,12 @@ async def chat_router(req: ChatRequest, authorization: str | None = Header(None)
                 )
 
             try:
-                return response.json()
+                result = response.json()
+                if req.agent in ("Story Whisper", "Night Story") and isinstance(result, dict):
+                    # Il frontend può associare la storia salvata alla sessione
+                    # narrativa realmente usata, anche con Nuovo contesto.
+                    result["chat_id"] = resolved_chat_id
+                return result
             except ValueError as exc:
                 raise HTTPException(
                     status_code=502,
@@ -4058,6 +4063,9 @@ class StorySaveRequest(BaseModel):
     prompt: str = ""
     text: str = ""
     agent: str = "Story Whisper"
+    # Chat ID effettivamente usato dalla sessione narrativa (può essere
+    # temporaneo quando fresh_context=True); il proprietario è risolto dal token.
+    chat_id: int | None = None
     audio_filename: str = ""
     language: str = "it"
     scenes: list[StoryScene] = []
@@ -4133,6 +4141,41 @@ def _story_load(story_id: str) -> dict:
         return json.load(f)
 
 
+def _story_access(
+    authorization: str | None,
+    meta: dict | None = None,
+) -> tuple[str, bool, int | None]:
+    """
+    Admin: accesso globale.
+    Super: accesso solo alle storie associate alla sua email e al suo chat_id
+    permanente. Il chat_id della singola sessione resta un dato separato.
+    """
+    email = verify_super_token(authorization)
+    is_admin = email in ADMIN_ALLOWED_EMAILS
+    owner_chat_id = _get_story_chat_id(email)
+
+    if not is_admin and owner_chat_id is None:
+        raise HTTPException(
+            status_code=403,
+            detail="Nessun chat_id personale configurato per questo account.",
+        )
+
+    if meta is not None and not is_admin:
+        try:
+            stored_owner_chat_id = int(meta.get("owner_chat_id"))
+        except (TypeError, ValueError):
+            stored_owner_chat_id = None
+
+        if (
+            (meta.get("owner_email") or "").strip().lower() != email
+            or stored_owner_chat_id != owner_chat_id
+        ):
+            # 404 evita di rivelare l'esistenza di storie appartenenti ad altri.
+            raise HTTPException(status_code=404, detail="Storia non trovata.")
+
+    return email, is_admin, owner_chat_id
+
+
 @app.post("/api/admin/stories")
 async def story_save(
     req: StorySaveRequest,
@@ -4145,7 +4188,12 @@ async def story_save(
     /tts/{filename}) e copiato in STORY_HISTORY_DIR, così sopravvive
     alla pulizia dei file temporanei dell'agente.
     """
-    verify_admin_token(authorization)
+    owner_email, is_admin, owner_chat_id = _story_access(authorization)
+    session_chat_id = req.chat_id or owner_chat_id
+    if session_chat_id is not None and (
+        isinstance(session_chat_id, bool) or int(session_chat_id) <= 0
+    ):
+        raise HTTPException(status_code=422, detail="chat_id di sessione non valido.")
 
     story_id = str(uuid.uuid4())
     audio_saved = False
@@ -4190,6 +4238,9 @@ async def story_save(
     meta = {
         "story_id": story_id,
         "created_at": time.time(),
+        "owner_email": owner_email,
+        "owner_chat_id": owner_chat_id,
+        "chat_id": int(session_chat_id) if session_chat_id is not None else None,
         "prompt": req.prompt,
         "text": req.text,
         "agent": req.agent,
@@ -4234,7 +4285,7 @@ async def story_list(
     authorization: str | None = Header(None),
 ):
     """Elenco delle storie salvate, dalla più recente."""
-    verify_admin_token(authorization)
+    owner_email, is_admin, owner_chat_id = _story_access(authorization)
 
     items = []
 
@@ -4267,6 +4318,17 @@ async def story_list(
                 ) as f:
                     data = json.load(f)
 
+                if not is_admin:
+                    try:
+                        stored_owner_chat_id = int(data.get("owner_chat_id"))
+                    except (TypeError, ValueError):
+                        stored_owner_chat_id = None
+                    if (
+                        (data.get("owner_email") or "").strip().lower() != owner_email
+                        or stored_owner_chat_id != owner_chat_id
+                    ):
+                        continue
+
                 items.append(
                     {
                         "story_id": data.get("story_id"),
@@ -4293,12 +4355,15 @@ async def story_update(
     authorization: str | None = Header(None),
 ):
     """Aggiorna testo/metadati e illustrazioni senza riscaricare o perdere l'audio."""
-    verify_admin_token(authorization)
     existing = _story_load(story_id)
+    _story_access(authorization, existing)
 
     meta = {
         "story_id": story_id,
         "created_at": existing.get("created_at", time.time()),
+        "owner_email": existing.get("owner_email"),
+        "owner_chat_id": existing.get("owner_chat_id"),
+        "chat_id": existing.get("chat_id"),
         "prompt": req.prompt,
         "text": req.text,
         "agent": req.agent,
@@ -4344,8 +4409,37 @@ async def story_get(
     authorization: str | None = Header(None),
 ):
     """Dettaglio completo di una storia (testo + scene con job_id)."""
-    verify_admin_token(authorization)
-    return _story_load(story_id)
+    meta = _story_load(story_id)
+    _story_access(authorization, meta)
+    return meta
+
+
+@app.get("/api/admin/stories/{story_id}/scenes/{job_id}/image")
+async def story_scene_image(
+    story_id: str,
+    job_id: str,
+    authorization: str | None = Header(None),
+):
+    """Serve un'immagine solo se appartiene a una scena della storia autorizzata."""
+    meta = _story_load(story_id)
+    _story_access(authorization, meta)
+
+    if not re.fullmatch(r"[0-9a-f-]{36}", job_id):
+        raise HTTPException(status_code=400, detail="job_id non valido.")
+
+    scene_ids = {
+        str(scene.get("job_id") or "")
+        for scene in (meta.get("scenes") or [])
+        if isinstance(scene, dict)
+    }
+    if job_id not in scene_ids:
+        raise HTTPException(status_code=404, detail="Immagine non trovata.")
+
+    image_path = os.path.join(IMAGE_HISTORY_DIR, f"{job_id}.png")
+    if not os.path.isfile(image_path):
+        raise HTTPException(status_code=404, detail="Immagine non trovata.")
+
+    return FileResponse(image_path, media_type="image/png")
 
 
 @app.get("/api/admin/stories/{story_id}/audio")
@@ -4354,9 +4448,8 @@ async def story_audio(
     authorization: str | None = Header(None),
 ):
     """Serve l'audio TTS persistito della storia (audio/ogg)."""
-    verify_admin_token(authorization)
-
-    _story_load(story_id)
+    meta = _story_load(story_id)
+    _story_access(authorization, meta)
 
     audio_path = os.path.join(STORY_HISTORY_DIR, f"{story_id}.ogg")
 
@@ -4400,8 +4493,8 @@ async def story_comic_pdf(
     """
     import sys
 
-    verify_admin_token(authorization)
     meta = _story_load(story_id)
+    _story_access(authorization, meta)
 
     layout = (req.layout or "pages").strip().lower()
     if layout not in ("pages", "collage", "strip"):
@@ -4469,9 +4562,8 @@ async def story_delete(
     authorization: str | None = Header(None),
 ):
     """Elimina una storia (metadati + audio)."""
-    verify_admin_token(authorization)
-
-    _story_load(story_id)
+    meta = _story_load(story_id)
+    _story_access(authorization, meta)
 
     for suffix in (".json", ".ogg"):
         try:
