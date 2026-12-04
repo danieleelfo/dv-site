@@ -9,7 +9,7 @@ Le foto vivono in PERSONAGGI_DIR (default: cartella "personaggi"
 accanto a gateway.py), upload diretto dal frontend. Nessun legame
 con history.db di GraDV: archivio indipendente.
 
-Rotte (tutte Google auth via verify_admin_token):
+Rotte (Admin globale; Super limitato al proprio account/chat_id permanente):
     GET    /api/admin/personaggi              lista
     POST   /api/admin/personaggi              crea (multipart: nome, descrizione, image)
     PUT    /api/admin/personaggi/{id}         aggiorna (campi opzionali)
@@ -51,9 +51,18 @@ def _ensure_table(get_connection):
                     nome TEXT NOT NULL,
                     descrizione TEXT NOT NULL DEFAULT '',
                     filename TEXT NOT NULL DEFAULT '',
+                    owner_email TEXT,
+                    owner_chat_id BIGINT,
                     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
                 )
                 """
+            )
+            # Migrazione idempotente per la tabella già esistente.
+            cur.execute("ALTER TABLE personaggi ADD COLUMN IF NOT EXISTS owner_email TEXT")
+            cur.execute("ALTER TABLE personaggi ADD COLUMN IF NOT EXISTS owner_chat_id BIGINT")
+            cur.execute(
+                "CREATE INDEX IF NOT EXISTS idx_personaggi_owner "
+                "ON personaggi (owner_email, owner_chat_id)"
             )
         conn.commit()
     finally:
@@ -95,24 +104,36 @@ def _unlink_image(filename):
             pass
 
 
-def build_personaggi_router(verify_admin_token, get_connection):
+def build_personaggi_router(personaggi_access, get_connection):
     router = APIRouter(prefix="/api/admin/personaggi", tags=["personaggi"])
 
     @router.get("")
     async def list_personaggi(authorization: str | None = Header(None)):
-        verify_admin_token(authorization)
+        email, is_admin, owner_chat_id = personaggi_access(authorization)
         _ensure_table(get_connection)
         conn = get_connection()
         try:
             with conn.cursor() as cur:
-                cur.execute(
-                    """
-                    SELECT id, nome, descrizione, (filename <> '') AS has_image,
-                           EXTRACT(EPOCH FROM created_at)::int AS created_at
-                    FROM personaggi
-                    ORDER BY id DESC
-                    """
-                )
+                if is_admin:
+                    cur.execute(
+                        """
+                        SELECT id, nome, descrizione, (filename <> '') AS has_image,
+                               EXTRACT(EPOCH FROM created_at)::int AS created_at
+                        FROM personaggi
+                        ORDER BY id DESC
+                        """
+                    )
+                else:
+                    cur.execute(
+                        """
+                        SELECT id, nome, descrizione, (filename <> '') AS has_image,
+                               EXTRACT(EPOCH FROM created_at)::int AS created_at
+                        FROM personaggi
+                        WHERE owner_email = %s AND owner_chat_id = %s
+                        ORDER BY id DESC
+                        """,
+                        (email, owner_chat_id),
+                    )
                 rows = cur.fetchall()
         finally:
             conn.close()
@@ -136,7 +157,7 @@ def build_personaggi_router(verify_admin_token, get_connection):
         descrizione: str = Form(""),
         image: UploadFile | None = File(None),
     ):
-        verify_admin_token(authorization)
+        email, is_admin, owner_chat_id = personaggi_access(authorization)
         _ensure_table(get_connection)
 
         nome = (nome or "").strip()
@@ -156,8 +177,13 @@ def build_personaggi_router(verify_admin_token, get_connection):
         try:
             with conn.cursor() as cur:
                 cur.execute(
-                    "INSERT INTO personaggi (nome, descrizione, filename) VALUES (%s, %s, %s) RETURNING id",
-                    (nome, descrizione, filename),
+                    """
+                    INSERT INTO personaggi
+                        (nome, descrizione, filename, owner_email, owner_chat_id)
+                    VALUES (%s, %s, %s, %s, %s)
+                    RETURNING id
+                    """,
+                    (nome, descrizione, filename, email, owner_chat_id),
                 )
                 row_id = cur.fetchone()[0]
             conn.commit()
@@ -173,14 +199,20 @@ def build_personaggi_router(verify_admin_token, get_connection):
         descrizione: str | None = Form(None),
         image: UploadFile | None = File(None),
     ):
-        verify_admin_token(authorization)
+        email, is_admin, owner_chat_id = personaggi_access(authorization)
         _ensure_table(get_connection)
         old_filename = None
         new_filename = None
         conn = get_connection()
         try:
             with conn.cursor() as cur:
-                cur.execute("SELECT filename FROM personaggi WHERE id = %s", (personaggio_id,))
+                if is_admin:
+                    cur.execute("SELECT filename FROM personaggi WHERE id = %s", (personaggio_id,))
+                else:
+                    cur.execute(
+                        "SELECT filename FROM personaggi WHERE id = %s AND owner_email = %s AND owner_chat_id = %s",
+                        (personaggio_id, email, owner_chat_id),
+                    )
                 row = cur.fetchone()
                 if not row:
                     raise HTTPException(status_code=404, detail="Personaggio non trovato.")
@@ -210,9 +242,14 @@ def build_personaggi_router(verify_admin_token, get_connection):
                     params.append(new_filename)
 
                 if updates:
-                    params.append(personaggio_id)
+                    if is_admin:
+                        where_sql = "id = %s"
+                        params.append(personaggio_id)
+                    else:
+                        where_sql = "id = %s AND owner_email = %s AND owner_chat_id = %s"
+                        params.extend([personaggio_id, email, owner_chat_id])
                     cur.execute(
-                        "UPDATE personaggi SET " + ", ".join(updates) + " WHERE id = %s",
+                        "UPDATE personaggi SET " + ", ".join(updates) + " WHERE " + where_sql,
                         params,
                     )
                     conn.commit()
@@ -224,17 +261,29 @@ def build_personaggi_router(verify_admin_token, get_connection):
 
     @router.delete("/{personaggio_id}")
     async def delete_personaggio(personaggio_id: int, authorization: str | None = Header(None)):
-        verify_admin_token(authorization)
+        email, is_admin, owner_chat_id = personaggi_access(authorization)
         _ensure_table(get_connection)
         conn = get_connection()
         try:
             with conn.cursor() as cur:
-                cur.execute("SELECT filename FROM personaggi WHERE id = %s", (personaggio_id,))
+                if is_admin:
+                    cur.execute("SELECT filename FROM personaggi WHERE id = %s", (personaggio_id,))
+                else:
+                    cur.execute(
+                        "SELECT filename FROM personaggi WHERE id = %s AND owner_email = %s AND owner_chat_id = %s",
+                        (personaggio_id, email, owner_chat_id),
+                    )
                 row = cur.fetchone()
                 if not row:
                     raise HTTPException(status_code=404, detail="Personaggio non trovato.")
                 filename = row[0]
-                cur.execute("DELETE FROM personaggi WHERE id = %s", (personaggio_id,))
+                if is_admin:
+                    cur.execute("DELETE FROM personaggi WHERE id = %s", (personaggio_id,))
+                else:
+                    cur.execute(
+                        "DELETE FROM personaggi WHERE id = %s AND owner_email = %s AND owner_chat_id = %s",
+                        (personaggio_id, email, owner_chat_id),
+                    )
                 conn.commit()
         finally:
             conn.close()
@@ -243,11 +292,18 @@ def build_personaggi_router(verify_admin_token, get_connection):
 
     @router.get("/{personaggio_id}/image")
     async def get_personaggio_image(personaggio_id: int, authorization: str | None = Header(None)):
-        verify_admin_token(authorization)
+        email, is_admin, owner_chat_id = personaggi_access(authorization)
+        _ensure_table(get_connection)
         conn = get_connection()
         try:
             with conn.cursor() as cur:
-                cur.execute("SELECT filename FROM personaggi WHERE id = %s", (personaggio_id,))
+                if is_admin:
+                    cur.execute("SELECT filename FROM personaggi WHERE id = %s", (personaggio_id,))
+                else:
+                    cur.execute(
+                        "SELECT filename FROM personaggi WHERE id = %s AND owner_email = %s AND owner_chat_id = %s",
+                        (personaggio_id, email, owner_chat_id),
+                    )
                 row = cur.fetchone()
         finally:
             conn.close()
