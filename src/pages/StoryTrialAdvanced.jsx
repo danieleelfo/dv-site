@@ -33,6 +33,7 @@ export default function StoryTrialAdvanced({ token, chatId, role, initialAgent =
   const [agent, setAgent] = useState(initialAgent)
   const [activeChatId, setActiveChatId] = useState(chatId)
   const [freshContext, setFreshContext] = useState(false)
+  useEffect(() => { setActiveChatId(chatId); setFreshContext(false) }, [agent, chatId])
   const [language, setLanguage] = useState(() => ADV_LANGS[initialAgent]?.some(x => x[0] === initialLang) ? initialLang : 'it')
   const [prompt, setPrompt] = useState('')
   const [wantsTts, setWantsTts] = useState(true)
