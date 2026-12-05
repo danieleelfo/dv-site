@@ -577,8 +577,10 @@ class ChatRequest(BaseModel):
     # character resta specifico di Night Story.
     model: str | None = None
     character: str | None = None
-    # A fresh context disables retrieval for the first turn only.
+    # A fresh context is an isolated conversation and disables retrieval on its first turn.
     fresh_context: bool = False
+    # Explicit retrieval switch; saving the current exchange remains enabled.
+    use_memory: bool = True
 
 
 # Whitelist per il selettore modello/character via /api/chat.
@@ -723,7 +725,7 @@ async def chat_router(req: ChatRequest, authorization: str | None = Header(None)
         "chat_id": resolved_chat_id,
     }
     if req.agent in ("Story Whisper", "Night Story"):
-        payload["use_memory"] = not req.fresh_context
+        payload["use_memory"] = bool(req.use_memory and not req.fresh_context)
 
     # Selettore modello (es. Night Story): inoltrato solo se valido.
     if req.model:
@@ -894,7 +896,10 @@ async def chat_router_audio(
                     },
                 )
 
-            return response.json()
+            result = response.json()
+            if agent in ("Story Whisper", "Night Story") and isinstance(result, dict):
+                result["chat_id"] = resolved_chat_id
+            return result
 
         except HTTPException:
             raise
