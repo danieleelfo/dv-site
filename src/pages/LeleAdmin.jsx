@@ -766,6 +766,7 @@ export default function LeleAdmin() {
     setImageBusy(true)
     try {
       jobId = await createImageJob(idToken, imagePrompt)
+      setPrompt((current) => current.trim() === imagePrompt ? '' : current)
 
       const result = await waitForImageResult(idToken, jobId, {
         onProgress: (status, elapsed) => {
@@ -960,7 +961,6 @@ export default function LeleAdmin() {
     const imgMatch = raw.match(/^immagina\s+(.+)$/i)
     if (imgMatch) {
       if (!idToken || imageBusy) return
-      setPrompt('')
       await runImage(imgMatch[1].trim())
       return
     }
