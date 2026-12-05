@@ -324,7 +324,11 @@ app.include_router(
 
 # GraDV Archive — catalogo read-only delle immagini in history.db
 app.include_router(
-    build_gradv_archive_router(verify_super_token)
+    build_gradv_archive_router(
+        verify_super_token,
+        lambda email: _get_image_history_owner_chat_id(email),
+        lambda email: email in ADMIN_ALLOWED_EMAILS,
+    )
 )
 
 # GraDV PROC — start/stop/restart del processo GraDV (UI + model server)
@@ -2870,6 +2874,9 @@ IMAGE_MODEL_URL = os.environ.get(
     "http://127.0.0.1:7860",
 ).rstrip("/")
 
+# Passa owner_chat_id a GraDV solo dopo il deploy della versione Lite compatibile.
+GRADV_PASS_OWNER_CHAT_ID = os.environ.get("GRADV_PASS_OWNER_CHAT_ID", "").strip().lower() in {"1", "true", "yes", "on"}
+
 IMAGE_GENERATION_TIMEOUT = 900.0
 IMAGE_MAX_PROMPT_CHARS = 12000
 # Tutte le dimensioni (larghezze E altezze) della griglia
@@ -3025,6 +3032,7 @@ async def _image_gradio_generate(
     height: int,
     steps: int,
     seed: int,
+    owner_chat_id: int | None = None,
 ) -> dict:
     """
     Invoca direct_generate tramite l'API GraDV.
@@ -3052,6 +3060,7 @@ async def _image_gradio_generate(
                     seed,
                     False,  # Seed esplicito: non richiedere un altro seed casuale.
                     steps,
+                    *([str(owner_chat_id or "")] if GRADV_PASS_OWNER_CHAT_ID else []),
                 ]
             },
         )
@@ -3264,6 +3273,7 @@ async def _image_gradio_img2img(
     seed: int,
     image_b64: str,
     strength: float,
+    owner_chat_id: int | None = None,
 ) -> dict:
     """
     Come _image_gradio_generate, ma verso l'endpoint direct_img2img:
@@ -3297,6 +3307,7 @@ async def _image_gradio_img2img(
                     steps,
                     handle,
                     strength,
+                    *([str(owner_chat_id or "")] if GRADV_PASS_OWNER_CHAT_ID else []),
                 ]
             },
         )
@@ -3465,6 +3476,7 @@ async def _image_run_job(
     seed: int,
     image_base64: str = "",
     strength: float = 0.5,
+    owner_chat_id: int | None = None,
 ) -> None:
     job = IMAGE_JOBS.get(job_id)
     if job is None:
@@ -3498,6 +3510,7 @@ async def _image_run_job(
                     seed=actual_seed,
                     image_b64=image_base64,
                     strength=strength,
+                    owner_chat_id=owner_chat_id,
                 )
             else:
                 result = await _image_gradio_generate(
@@ -3506,6 +3519,7 @@ async def _image_run_job(
                     height=height,
                     steps=steps,
                     seed=actual_seed,
+                    owner_chat_id=owner_chat_id,
                 )
 
             job["result"] = result
@@ -3522,6 +3536,7 @@ async def _image_run_job(
                 seed=result["seed"],
                 image_base64=result["image_base64"],
                 strength=strength if image_base64 else None,
+                owner_chat_id=owner_chat_id,
             )
 
     except asyncio.CancelledError:
@@ -3549,6 +3564,10 @@ async def image_create_job(
 ):
     # Demo: gli utenti demo attivi (users.json) possono generare.
     email = verify_user_token(authorization)
+    owner_chat_id = _get_image_history_owner_chat_id(email)
+    user_record = next((u for u in _load_demo_users() if (u.get("email") or "").strip().lower() == email and u.get("active")), None)
+    if user_record and user_record.get("super") and owner_chat_id is None:
+        raise HTTPException(status_code=403, detail="Configura il chat_id personale prima di generare immagini.")
     prompt = req.prompt.strip()
 
     if not prompt:
@@ -3623,6 +3642,7 @@ async def image_create_job(
     IMAGE_JOBS[job_id] = {
         "job_id": job_id,
         "owner": email,
+        "owner_chat_id": owner_chat_id,
         "status": "QUEUED",
         "message": "Generazione accodata.",
         "error": None,
@@ -3641,6 +3661,7 @@ async def image_create_job(
             height=req.height,
             steps=req.steps,
             seed=req.seed,
+            owner_chat_id=owner_chat_id,
         )
     )
 
@@ -3671,6 +3692,10 @@ async def image_img2img(
     polling di /api/image/jobs (GET jobs/{id} + jobs/{id}/result).
     """
     email = verify_user_token(authorization)
+    owner_chat_id = _get_image_history_owner_chat_id(email)
+    user_record = next((u for u in _load_demo_users() if (u.get("email") or "").strip().lower() == email and u.get("active")), None)
+    if user_record and user_record.get("super") and owner_chat_id is None:
+        raise HTTPException(status_code=403, detail="Configura il chat_id personale prima di generare immagini.")
 
     prompt = prompt.strip()
 
@@ -3759,6 +3784,7 @@ async def image_img2img(
     IMAGE_JOBS[job_id] = {
         "job_id": job_id,
         "owner": email,
+        "owner_chat_id": owner_chat_id,
         "status": "QUEUED",
         "message": "Modifica immagine accodata.",
         "error": None,
@@ -3778,6 +3804,7 @@ async def image_img2img(
             seed=seed,
             image_base64=init_b64,
             strength=strength,
+            owner_chat_id=owner_chat_id,
         )
     )
 
@@ -3869,6 +3896,7 @@ def _image_save_history(
     seed: int,
     image_base64: str,
     strength: float | None = None,
+    owner_chat_id: int | None = None,
 ) -> None:
     """
     Salva su disco il risultato di una generazione (PNG + JSON).
@@ -3891,6 +3919,7 @@ def _image_save_history(
             "height": height,
             "steps": steps,
             "seed": seed,
+            "owner_chat_id": owner_chat_id,
             "created_at": time.time(),
         }
 
@@ -3970,7 +3999,11 @@ async def image_history_list(
     Restituisce i metadati delle generazioni salvate,
     dalla più recente alla più vecchia.
     """
-    verify_super_token(authorization)
+    email = verify_super_token(authorization)
+    is_admin = email in ADMIN_ALLOWED_EMAILS
+    owner_chat_id = None if is_admin else _get_image_history_owner_chat_id(email)
+    if not is_admin and owner_chat_id is None:
+        raise HTTPException(status_code=403, detail="Nessun chat_id personale configurato per questo account.")
 
     items = []
 
@@ -4001,7 +4034,9 @@ async def image_history_list(
                     os.path.join(IMAGE_HISTORY_DIR, filename),
                     encoding="utf-8",
                 ) as f:
-                    items.append(json.load(f))
+                    meta = json.load(f)
+                    if is_admin or meta.get("owner_chat_id") == owner_chat_id:
+                        items.append(meta)
             except Exception:
                 continue
 
@@ -4019,13 +4054,27 @@ async def image_history_image(
     """
     Restituisce il PNG di una generazione salvata.
     """
-    verify_super_token(authorization)
+    email = verify_super_token(authorization)
+    is_admin = email in ADMIN_ALLOWED_EMAILS
+    owner_chat_id = None if is_admin else _get_image_history_owner_chat_id(email)
+    if not is_admin and owner_chat_id is None:
+        raise HTTPException(status_code=403, detail="Nessun chat_id personale configurato per questo account.")
 
     if not re.fullmatch(r"[0-9a-f-]{36}", job_id):
         raise HTTPException(
             status_code=400,
             detail="job_id non valido.",
         )
+
+    meta_path = os.path.join(IMAGE_HISTORY_DIR, f"{job_id}.json")
+    if not is_admin:
+        try:
+            with open(meta_path, encoding="utf-8") as f:
+                meta = json.load(f)
+        except (OSError, ValueError):
+            raise HTTPException(status_code=404, detail="Immagine non trovata.")
+        if meta.get("owner_chat_id") != owner_chat_id:
+            raise HTTPException(status_code=404, detail="Immagine non trovata.")
 
     image_path = os.path.join(IMAGE_HISTORY_DIR, f"{job_id}.png")
 
@@ -5679,6 +5728,29 @@ def _get_story_chat_id(email: str) -> int | None:
     except (TypeError, ValueError):
         return None
     return chat_id if chat_id > 0 else None
+
+def _get_image_history_owner_chat_id(email: str) -> int | None:
+    """Return a personal chat ID only when it is unique across active accounts."""
+    chat_id = _get_story_chat_id(email)
+    if chat_id is None:
+        return None
+
+    for admin_email, admin_chat_id in ADMIN_USER_CHAT_IDS.items():
+        if admin_email != email and admin_chat_id == chat_id:
+            return None
+
+    for user in _load_demo_users():
+        user_email = (user.get("email") or "").strip().lower()
+        if user_email == email or not user.get("active"):
+            continue
+        try:
+            other_chat_id = int(user.get("chat_id"))
+        except (TypeError, ValueError):
+            continue
+        if other_chat_id == chat_id:
+            return None
+
+    return chat_id
 
 
 @app.get("/api/users/me")
