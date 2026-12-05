@@ -188,6 +188,7 @@ export default function StoryTrial() {
       if(!r.ok)throw new Error('HTTP '+r.status)
       const data=await r.json(),answer=String(data.answer||data.content||'').trim()
       if(Number.isSafeInteger(Number(data.chat_id))&&Number(data.chat_id)>0)setChatId(Number(data.chat_id))
+      setFresh(false)
       if(!answer)throw new Error(t('storyTrial.noReply'))
       setStory(answer)
       const rawAudio=[data.audio_filename,data.audio_path,data.audio].find(value=>typeof value==='string'&&value.trim())||''
