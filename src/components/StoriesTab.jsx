@@ -520,7 +520,7 @@ export default function StoriesTab({ idToken }) {
             language: storyLang,
             model: storyModel,
             fresh_context: freshStory,
-            character: toNightStoryCharacter(storyGenre),
+            ...(storyAgent === NS_AGENT && { character: toNightStoryCharacter(storyGenre) }),
           }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
