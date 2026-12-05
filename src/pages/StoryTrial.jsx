@@ -49,6 +49,7 @@ export default function StoryTrial() {
   const [prompt,setPrompt] = useState('')
   const [audio,setAudio] = useState(true)
   const [fresh,setFresh] = useState(false)
+  const [useMemory,setUseMemory] = useState(true)
   const [busy,setBusy] = useState(false)
   const [elapsed,setElapsed] = useState(0)
   const [story,setStory] = useState('')
@@ -133,7 +134,7 @@ export default function StoryTrial() {
     const selected=AGENT_LANGS[agent].find(x=>x[0]===lang)
     try{
       const r=await fetch(API+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},signal:controller.signal,
-        body:JSON.stringify({agent,prompt:(audio?'audio e testo ':'')+'Write the story in '+selected[3]+'. '+prompt.trim(),chat_id:chatId,language:lang,fresh_context:fresh,use_memory:!fresh})})
+        body:JSON.stringify({agent,prompt:(audio?'audio e testo ':'')+'Write the story in '+selected[3]+'. '+prompt.trim(),chat_id:chatId,language:lang,fresh_context:fresh,use_memory:useMemory&&!fresh})})
       if(!r.ok)throw new Error('HTTP '+r.status)
       const data=await r.json(),answer=String(data.answer||'').trim()
       if(Number.isSafeInteger(Number(data.chat_id))&&Number(data.chat_id)>0)setChatId(Number(data.chat_id))
@@ -184,7 +185,7 @@ export default function StoryTrial() {
       form.append('wants_tts',audio?'true':'false')
       form.append('chat_id',String(chatId))
       form.append('fresh_context',fresh?'true':'false')
-      form.append('use_memory',fresh?'false':'true')
+      form.append('use_memory',useMemory&&!fresh?'true':'false')
       const r=await fetch(API+'/api/chat/audio',{method:'POST',headers:{Authorization:'Bearer '+token},body:form})
       if(!r.ok)throw new Error('HTTP '+r.status)
       const data=await r.json(),answer=String(data.answer||data.content||'').trim()
@@ -257,6 +258,7 @@ export default function StoryTrial() {
       <div><div style={styles.label}>{t('storyTrial.ideas')}</div><div style={styles.row}>{IDEAS.map(k=><button key={k} type="button" disabled={busy} onClick={()=>setPrompt(t('storyTrial.'+k))} style={styles.small}>{t('storyTrial.'+k)}</button>)}</div></div>
       <div><label htmlFor="story-trial-prompt" style={styles.label}>{t('storyTrial.promptLabel')}</label><textarea id="story-trial-prompt" value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder={t('storyTrial.promptPlaceholder')} rows={3} maxLength={600} disabled={busy} style={styles.textarea}/></div>
       <label style={{display:'flex',alignItems:'center',gap:8,color:'#e2e8f0'}}><input type="checkbox" checked={audio} onChange={e=>setAudio(e.target.checked)} disabled={busy}/>🔊 {t('storyTrial.withAudio')}</label>
+      <label style={{display:'flex',alignItems:'center',gap:8,color:'#e2e8f0'}}><input type="checkbox" checked={useMemory} onChange={e=>setUseMemory(e.target.checked)} disabled={busy}/>{t('storyTrial.useMemory', { defaultValue: 'Use previous memory' })}</label>
       <label style={{display:'flex',alignItems:'center',gap:8,color:'#e2e8f0'}}><input type="checkbox" checked={fresh} onChange={e=>setFresh(e.target.checked)} disabled={busy}/>{t('storyTrial.freshStory')}</label>
       <div style={{...styles.row,gap:8}}>
         <button type="submit" disabled={busy||recording||!prompt.trim()} style={{...styles.primary,flex:'1 1 auto',...(busy||recording||!prompt.trim()?{opacity:.5,cursor:'not-allowed'}:{})}}>{busy?t('storyTrial.writing'):'✨ '+t('storyTrial.tell')}</button>
