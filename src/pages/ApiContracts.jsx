@@ -105,14 +105,14 @@ const GROUPS = [
       {
         method: "POST", path: "/api/chat", auth: "optional",
         summary: "Chat testuale verso un agente (Lele, Bar AI, Story Whisper, Night Story)",
-        request: 'Content-Type: application/json\nAuthorization: Bearer <google_id_token>   // per memoria personale dei due agenti Story\n\n{\n  "agent": "Lele I | Bar_AI demo | Story Whisper | Night Story",\n  "prompt": "...",\n  "chat_id": 1010101010,          // ignorato per gli agenti Story se c\'è Bearer (risolto server-side)\n  "language": "en",\n  "fresh_context": false,         // Story Whisper e Night Story: true = nuovo chat_id monouso\n  "model": "mistral",             // modello narratore (Story Whisper e Night Story)\n  "character": "random"           // opzionale (Night Story)\n}',
+        request: 'Content-Type: application/json\nAuthorization: Bearer <google_id_token>   // per memoria personale dei due agenti Story\n\n{\n  "agent": "Lele I | Bar_AI demo | Story Whisper | Night Story",\n  "prompt": "...",\n  "chat_id": 1010101010,          // ignorato per gli agenti Story se c\'è Bearer (risolto server-side)\n  "language": "en",\n  "fresh_context": false,         // true = crea una sessione isolata, restituisce chat_id da riusare\n  "use_memory": true,              // false = non legge turni precedenti, ma salva questo scambio\n  "model": "mistral",             // modello narratore (Story Whisper e Night Story)\n  "character": "random"           // opzionale (Night Story)\n}',
         response: "{ ...risposta JSON dell'agente... }",
-        notes: "Story Whisper e Night Story: con Bearer il chat_id è risolto server-side da users.json / ADMIN_USER_CHAT_IDS (_get_story_chat_id); se manca → 403. fresh_context=true genera un chat_id random monouso per entrambi. Senza Bearer si usa chat_id del body, ma gli ID riservati ad account attivi sono vietati (403). Le API Night Story richiedono un chat_id positivo. Altri agenti: chat_id del body inoltrato così com'è.",
+        notes: "Story Whisper e Night Story: con Bearer il chat_id personale è risolto server-side; un chat_id Fresh Context viene creato e registrato per email+agente, poi riutilizzato (scadenza 30 giorni). La risposta include il chat_id effettivo. fresh_context=true crea la sessione e forza use_memory=false al primo turno. use_memory=false salta il recupero dei turni precedenti ma non il salvataggio del nuovo scambio. Senza Bearer restano le regole legacy e gli ID riservati sono vietati.",
       },
       {
         method: "POST", path: "/api/chat/audio", auth: "optional",
         summary: "api.ep.chatAudio",
-        request: 'Content-Type: multipart/form-data\n\naudio:      <file webm/ogg>\nagent:      "Story Whisper" | "Night Story"\nchat_id:    1010101010\nlanguage:   "en"\nmodel:      "mistral" (opzionale)\nfresh_context: false (opzionale)',
+        request: 'Content-Type: multipart/form-data\n\naudio:      <file webm/ogg>\nagent:      "Story Whisper" | "Night Story"\nchat_id:    1010101010\nlanguage:   "en"\nmodel:      "mistral" (opzionale)\nfresh_context: false (opzionale)\nuse_memory:   true (opzionale; false salta solo la lettura memoria)',
         response: '{ ...trascrizione + risposta... }',
         notes: "api.nt.chatAudio",
       },

@@ -226,6 +226,81 @@ def get_connection():
     return psycopg2.connect(**config)
 
 
+# Fresh Story contexts are owned by the verified account and agent.
+_story_context_table_ready = False
+
+
+def _ensure_story_context_table():
+    global _story_context_table_ready
+    if _story_context_table_ready:
+        return
+    conn = get_connection()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                cur.execute("""
+                    CREATE TABLE IF NOT EXISTS story_context_sessions (
+                        chat_id BIGINT PRIMARY KEY,
+                        email TEXT NOT NULL,
+                        agent TEXT NOT NULL,
+                        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                        expires_at TIMESTAMPTZ NOT NULL DEFAULT (now() + interval '30 days')
+                    )
+                """)
+                cur.execute("""
+                    CREATE INDEX IF NOT EXISTS idx_story_context_owner
+                    ON story_context_sessions (email, agent, expires_at)
+                """)
+        _story_context_table_ready = True
+    finally:
+        conn.close()
+
+
+def _create_story_context(email: str, agent: str) -> int:
+    _ensure_story_context_table()
+    conn = get_connection()
+    try:
+        with conn:
+            with conn.cursor() as cur:
+                for _ in range(5):
+                    chat_id = random.randint(1_000_000_000, 9_999_999_999)
+                    try:
+                        cur.execute(
+                            "INSERT INTO story_context_sessions (chat_id, email, agent) VALUES (%s, %s, %s)",
+                            (chat_id, email, agent),
+                        )
+                        return chat_id
+                    except psycopg2.IntegrityError:
+                        conn.rollback()
+                raise HTTPException(status_code=503, detail="Unable to allocate a fresh Story context.")
+    finally:
+        conn.close()
+
+
+def _resolve_story_context(email: str, agent: str, requested_chat_id: int | None) -> int:
+    personal_chat_id = _get_story_chat_id(email)
+    if requested_chat_id is None or requested_chat_id == personal_chat_id:
+        if personal_chat_id is None:
+            raise HTTPException(status_code=403, detail=f"{agent} requires a personal chat_id.")
+        return personal_chat_id
+
+    _ensure_story_context_table()
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                """SELECT 1 FROM story_context_sessions
+                   WHERE chat_id = %s AND email = %s AND agent = %s
+                     AND expires_at > now()""",
+                (requested_chat_id, email, agent),
+            )
+            if not cur.fetchone():
+                raise HTTPException(status_code=403, detail="Story context does not belong to this account or has expired.")
+        return requested_chat_id
+    finally:
+        conn.close()
+
+
 # --------------------------------------------------------------------------
 # LOGIN LOG — chi si collega e quando (Postgres, tabella login_log)
 # --------------------------------------------------------------------------
@@ -430,7 +505,10 @@ async def forward_to_agent(
                     },
                 )
 
-            return response.json()
+            result = response.json()
+            if agent in ("Story Whisper", "Night Story") and isinstance(result, dict):
+                result["chat_id"] = resolved_chat_id
+            return result
 
         except HTTPException:
             raise
@@ -499,8 +577,10 @@ class ChatRequest(BaseModel):
     # character resta specifico di Night Story.
     model: str | None = None
     character: str | None = None
-    # Story-agent context is resolved server-side from the verified identity.
+    # A fresh context is an isolated conversation and disables retrieval on its first turn.
     fresh_context: bool = False
+    # Explicit retrieval switch; saving the current exchange remains enabled.
+    use_memory: bool = True
 
 
 # Whitelist per il selettore modello/character via /api/chat.
@@ -613,11 +693,9 @@ async def chat_router(req: ChatRequest, authorization: str | None = Header(None)
         if authorization and authorization.startswith("Bearer "):
             user_email = verify_user_token(authorization)
             if req.fresh_context:
-                resolved_chat_id = random.randint(1_000_000_000, 9_999_999_999)
+                resolved_chat_id = _create_story_context(user_email, req.agent)
             else:
-                resolved_chat_id = _get_story_chat_id(user_email)
-                if resolved_chat_id is None:
-                    raise HTTPException(status_code=403, detail=f"{req.agent} requires a unique numeric chat_id assigned to this account.")
+                resolved_chat_id = _resolve_story_context(user_email, req.agent, req.chat_id)
         else:
             if req.fresh_context or req.chat_id is None:
                 resolved_chat_id = random.randint(1_000_000_000, 9_999_999_999)
@@ -646,6 +724,8 @@ async def chat_router(req: ChatRequest, authorization: str | None = Header(None)
         "language": req.language,
         "chat_id": resolved_chat_id,
     }
+    if req.agent in ("Story Whisper", "Night Story"):
+        payload["use_memory"] = bool(req.use_memory and not req.fresh_context)
 
     # Selettore modello (es. Night Story): inoltrato solo se valido.
     if req.model:
@@ -726,6 +806,7 @@ async def chat_router_audio(
     language: str = Form("en"),
     model: str | None = Form(None),
     fresh_context: bool = Form(False),
+    use_memory: bool = Form(True),
     wants_tts: bool = Form(False),
     authorization: str | None = Header(None),
 ):
@@ -755,11 +836,9 @@ async def chat_router_audio(
         if authorization and authorization.startswith("Bearer "):
             user_email = verify_user_token(authorization)
             if fresh_context:
-                resolved_chat_id = random.randint(1_000_000_000, 9_999_999_999)
+                resolved_chat_id = _create_story_context(user_email, agent)
             else:
-                resolved_chat_id = _get_story_chat_id(user_email)
-                if resolved_chat_id is None:
-                    raise HTTPException(status_code=403, detail=f"{agent} requires a unique numeric chat_id assigned to this account.")
+                resolved_chat_id = _resolve_story_context(user_email, agent, chat_id)
         else:
             if fresh_context or chat_id is None:
                 resolved_chat_id = random.randint(1_000_000_000, 9_999_999_999)
@@ -793,6 +872,8 @@ async def chat_router_audio(
                 "chat_id": str(resolved_chat_id),
                 "language": language,
             }
+            if agent in ("Story Whisper", "Night Story"):
+                data["use_memory"] = "false" if fresh_context or not use_memory else "true"
             if wants_tts and agent in ("Story Whisper", "Night Story"):
                 data["wants_tts"] = "true"
             if model and agent in ("Story Whisper", "Night Story"):
@@ -815,7 +896,10 @@ async def chat_router_audio(
                     },
                 )
 
-            return response.json()
+            result = response.json()
+            if agent in ("Story Whisper", "Night Story") and isinstance(result, dict):
+                result["chat_id"] = resolved_chat_id
+            return result
 
         except HTTPException:
             raise
