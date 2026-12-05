@@ -565,31 +565,44 @@ export default function StoriesTab({ idToken }) {
       // 2. Pianificazione scene STATELESS (planStoryScenes condivisa:
       //    lotti di 3, retry + repair, fallback mistral → qwen2.5).
       // ------------------------------------------------------
-      // Art direction come nel box LeleAdmin: kids filter per Story
-      // Whisper, genere per Night Story, stile extra libero.
+      // Explicit user visual style wins over automatic genre/kids art direction.
+      // This only affects image planning, never the narrative prompt from step 1.
       const kidsMode = storyAgent === STORY_AGENT && storyKids;
       const genre = storyAgent === NS_AGENT ? String(storyGenre || "Random").trim() : "";
-      const artDirection = kidsMode
-        ? "Every image prompt must enforce a colorful cartoon storybook illustration style suitable for young children: safe, wholesome, no violence, no scary or adult content, friendly rounded shapes, bright cheerful lighting. "
+      const lockedStyle = String(storyStyle || "").trim().slice(0, 500);
+      const automaticArtDirection = kidsMode
+        ? "Keep every scene safe and suitable for young children: wholesome content, no violence, no scary or adult content. "
         : genre
-          ? 'Every image prompt must follow an artistic illustration style that matches the story genre "' + genre + '" (mature audiences, never a children style). '
+          ? 'The story genre is "' + genre + '"; preserve its narrative themes without imposing a visual medium. '
           : "";
-      const styleExtra = storyStyle.trim()
+      const artDirection = (
+        lockedStyle
+          ? automaticArtDirection
+          : kidsMode
+            ? "Every image prompt must enforce a colorful cartoon storybook illustration style suitable for young children: safe, wholesome, no violence, no scary or adult content, friendly rounded shapes, bright cheerful lighting. "
+            : genre
+              ? 'Every image prompt must follow an artistic illustration style that matches the story genre "' + genre + '" (mature audiences, never a children style). '
+              : ""
+      ) +
+        stripClause(storyStrip) +
+        (storyPers
+          ? 'The recurring character "' + String(storyPers.nome || "").trim() + '"' +
+            (storyPers.descrizione ? " (" + String(storyPers.descrizione).slice(0, 300) + ")" : "") +
+            " must appear consistently and recognizably in every scene, keeping the same look. "
+          : "");
+      const styleExtra = !lockedStyle && storyStyle.trim()
         ? "Additional art direction from the user to apply to every scene: " + storyStyle.trim().slice(0, 500) + ". "
         : "";
       const planResult = await planStoryScenes({
         idToken,
         storyText,
         imageCount,
-        artDirection:
-          artDirection +
-          stripClause(storyStrip) +
-          (storyPers
-            ? 'The recurring character "' + String(storyPers.nome || "").trim() + '"' +
-              (storyPers.descrizione ? " (" + String(storyPers.descrizione).slice(0, 300) + ")" : "") +
-              " must appear consistently and recognizably in every scene, keeping the same look. "
-            : ""),
+        artDirection,
         styleExtra,
+        lockedStyle,
+        styleClause: lockedStyle
+          ? "The mandatory user-selected visual style is authoritative; do not introduce or mix any other visual style. "
+          : undefined,
         model: plannerModel,
         buildBible: true,
         consistencyCheck: true,
@@ -687,7 +700,8 @@ export default function StoriesTab({ idToken }) {
                 strength: persStrength,
               })
             : await createImageJob(idToken, scene.prompt, {
-                preset: kidsMode ? "sw_kids" : (genre ? "ns_free" : ""),
+                // The gateway preset can impose a conflicting visual medium.
+                preset: lockedStyle ? "" : (kidsMode ? "sw_kids" : (genre ? "ns_free" : "")),
                 width: fmtWidth,
                 height: fmtHeight,
                 steps: sceneSteps,
@@ -837,6 +851,7 @@ export default function StoriesTab({ idToken }) {
       const preset = regPreset || storyPreset(current.agent);
 
       // 1. Pianificazione scene con modello selezionabile.
+      const regStyleLock = String(regStyle || "").trim().slice(0, 500);
       const planResult = await planStoryScenes({
         idToken,
         storyText,
@@ -845,8 +860,11 @@ export default function StoriesTab({ idToken }) {
         buildBible: true,
         consistencyCheck: true,
         returnMetadata: true,
-        styleExtra: regStyle ? "Additional style requirements: " + regStyle.trim() + ". " : "",
-        styleClause: PRESET_CLAUSES[preset] || PRESET_CLAUSES.sw_kids,
+        styleExtra: regStyleLock ? "" : (regStyle ? "Additional style requirements: " + regStyle.trim() + ". " : ""),
+        lockedStyle: regStyleLock,
+        styleClause: regStyleLock
+          ? "The mandatory user-selected visual style is authoritative; do not introduce or mix any other visual style. "
+          : (PRESET_CLAUSES[preset] || PRESET_CLAUSES.sw_kids),
         model: regModel,
         onStatus: (s) => {
           if (s.kind === "batch") {
@@ -914,7 +932,7 @@ export default function StoriesTab({ idToken }) {
             .map(Number);
           const sceneSteps = Math.max(1, Math.min(15, Number(regSteps) || 5));
           const jobId = await createImageJob(idToken, scene.prompt, {
-            preset,
+            preset: regStyleLock ? "" : preset,
             width: fmtWidth,
             height: fmtHeight,
             steps: sceneSteps,
