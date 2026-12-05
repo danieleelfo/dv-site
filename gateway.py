@@ -3051,7 +3051,7 @@ async def _image_gradio_generate(
     async with httpx.AsyncClient(timeout=timeout) as client:
         # Avvia il lavoro GraDV.
         response = await client.post(
-            f"{IMAGE_MODEL_URL}/gradio_api/call/direct_generate",
+            f"{IMAGE_MODEL_URL}/gradio_api/call/{'direct_generate_owned' if GRADV_PASS_OWNER_CHAT_ID else 'direct_generate'}",
             json={
                 "data": [
                     prompt,
@@ -3296,7 +3296,7 @@ async def _image_gradio_img2img(
 
         # Avvia il lavoro GraDV.
         response = await client.post(
-            f"{IMAGE_MODEL_URL}/gradio_api/call/direct_img2img",
+            f"{IMAGE_MODEL_URL}/gradio_api/call/{'direct_img2img_owned' if GRADV_PASS_OWNER_CHAT_ID else 'direct_img2img'}",
             json={
                 "data": [
                     prompt,
