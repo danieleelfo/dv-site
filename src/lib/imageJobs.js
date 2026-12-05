@@ -527,6 +527,7 @@ export async function planStoryScenes({
   artDirection = "",
   styleExtra = "",
   styleClause,
+  lockedStyle = "",
   model,
   fallbackModels = PLANNER_FALLBACK_MODELS,
   onStatus = () => {},
@@ -539,7 +540,13 @@ export async function planStoryScenes({
   const models = [...new Set([model || "mistral", ...fallbackModels])].filter(Boolean);
   const plannedScenes = [];
   const triedModels = [];
-  let sharedStyle = "";
+  const requestedStyle = String(lockedStyle || "").trim().slice(0, 500);
+  // A user-selected style is authoritative from the first batch through
+  // repair and consistency correction; the planner cannot replace it.
+  let sharedStyle = requestedStyle
+    ? "MANDATORY USER-SELECTED VISUAL STYLE: " + requestedStyle +
+      ". Apply this exact visual style consistently to every image. Do not reinterpret, replace, blend, or switch to another visual style."
+    : "";
   let storyBible = suppliedBible ? normalizeStoryBible(suppliedBible) : null;
   const bibleWarnings = [];
   let activeModel = models[0] || "mistral";
