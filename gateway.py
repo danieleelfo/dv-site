@@ -3307,7 +3307,7 @@ async def _image_gradio_img2img(
                     steps,
                     handle,
                     strength,
-                    str(owner_chat_id or ""),
+                    *([str(owner_chat_id or "")] if GRADV_PASS_OWNER_CHAT_ID else []),
                 ]
             },
         )
