@@ -315,6 +315,7 @@ export default function LeleAdmin() {
   )
   const [hasWorkspace, setHasWorkspace] = useState(Boolean(idToken))
   const [pendingAdminJob, setPendingAdminJob] = useState(null)
+  const [pendingImageJob, setPendingImageJob] = useState(null)
   const [authError, setAuthError] = useState('')
   const [gsiReady, setGsiReady] = useState(false)
 
@@ -408,6 +409,32 @@ export default function LeleAdmin() {
       .finally(() => { if (!cancelled) setIsLoading(false) })
     return () => { cancelled = true }
   }, [idToken, pendingAdminJob])
+
+  useEffect(() => {
+    if (!idToken || !pendingImageJob) return
+    let cancelled = false
+    waitForImageResult(idToken, pendingImageJob.jobId)
+      .then((result) => {
+        if (cancelled) return
+        const b64 = String(result.image_base64 || '').replace(/^data:image\\/png;base64,/i, '')
+        setHistory((items) => items.map((item) =>
+          item.id === pendingImageJob.id
+            ? { ...item, ms: Date.now() - pendingImageJob.startedAt, text: t('lele.img.done', { seed: result.seed ?? '?' }), img: 'data:image/png;base64,' + b64, err: undefined }
+            : item
+        ))
+        setPendingImageJob(null)
+      })
+      .catch((err) => {
+        if (cancelled) return
+        if (err.status === 401) { handleAuthError(err); return }
+        setHistory((items) => items.map((item) =>
+          item.id === pendingImageJob.id ? { ...item, err: err.message || String(err) } : item
+        ))
+        setPendingImageJob(null)
+        if (err.status === 403) handleAuthError(err)
+      })
+    return () => { cancelled = true }
+  }, [idToken, pendingImageJob])
 
   const [activeGroup, setActiveGroup] = useState(COMMAND_GROUPS[0].id)
   const [search, setSearch] = useState('')
@@ -734,11 +761,12 @@ export default function LeleAdmin() {
 
   async function runImage(imagePrompt) {
     const t0 = Date.now()
+    let jobId = null
     const entry = { id: t0, cmd: 'immagina ' + imagePrompt, at: t0, ms: 0, text: t('lele.img.started') }
     setHistory((h) => [entry, ...h].slice(0, 30))
     setImageBusy(true)
     try {
-      const jobId = await createImageJob(idToken, imagePrompt)
+      jobId = await createImageJob(idToken, imagePrompt)
 
       const result = await waitForImageResult(idToken, jobId, {
         onProgress: (status, elapsed) => {
@@ -767,6 +795,7 @@ export default function LeleAdmin() {
       )
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
+        if (err.jobId || jobId) setPendingImageJob({ jobId: err.jobId || jobId, id: t0, prompt: imagePrompt, startedAt: t0 })
         handleAuthError(err)
         return
       }
