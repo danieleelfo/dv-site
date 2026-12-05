@@ -78,23 +78,45 @@ export async function apiJson(idToken, path, init = {}, timeoutMs = 310000) {
 
   const data = await request(path, requestInit);
   if (!isAdminChat || !data?.job_id) return data;
+  return pollAdminChatJob(idToken, data.job_id, { request });
+}
 
+export async function pollAdminChatJob(idToken, jobId, options = {}) {
+  const request = options.request || (async (url, init = {}, timeoutMs = 310000) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(`${API}${url}`, {
+        ...init,
+        headers: { ...(init.headers || {}), Authorization: `Bearer ${idToken}` },
+        signal: controller.signal,
+      });
+      if (res.status === 401 || res.status === 403) {
+        const err = new Error(res.status === 401
+          ? "Sessione scaduta, effettua di nuovo il login."
+          : "Accesso non autorizzato per questo account Google. 🏴‍☠️");
+        err.status = res.status;
+        throw err;
+      }
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status}: ${res.statusText}`);
+        err.status = res.status;
+        throw err;
+      }
+      return await res.json();
+    } finally { clearTimeout(timer); }
+  });
   const deadline = Date.now() + 2 * 60 * 60 * 1000;
   let pollingErrors = 0;
   while (Date.now() < deadline) {
     await new Promise((resolve) => setTimeout(resolve, 1500));
     let status;
     try {
-      status = await request(
-        `/api/admin/chat/jobs/${encodeURIComponent(data.job_id)}`,
-        { method: "GET" },
-        20000
-      );
+      status = await request(`/api/admin/chat/jobs/${encodeURIComponent(jobId)}`, { method: "GET" }, 20000);
       pollingErrors = 0;
     } catch (err) {
-      // Mobile networks and background tabs can briefly drop a poll.
-      // Keep the server-side job alive and retry; auth/job errors stay terminal.
-      if (err.status === 401 || err.status === 403 || err.status === 404) throw err;
+      if (err.status === 401 || err.status === 403) { err.jobId = jobId; throw err; }
+      if (err.status === 404) throw err;
       pollingErrors += 1;
       if (pollingErrors >= 20) throw err;
       await new Promise((resolve) => setTimeout(resolve, Math.min(10000, pollingErrors * 1000)));
@@ -102,15 +124,12 @@ export async function apiJson(idToken, path, init = {}, timeoutMs = 310000) {
     }
     if (status.status === "completed") return status.result;
     if (status.status === "failed") {
-      const message = typeof status.error === "string"
-        ? status.error
-        : JSON.stringify(status.error || "Errore durante l'elaborazione Leles.");
-      const err = new Error(message);
+      const err = new Error(typeof status.error === "string" ? status.error : JSON.stringify(status.error || "Errore durante l'elaborazione Leles."));
       err.status = status.status_code || 500;
       throw err;
     }
   }
-  throw new Error("La richiesta Leles è ancora in elaborazione. La connessione di controllo è scaduta; il job potrebbe essere ancora attivo sul server.");
+  throw new Error("La richiesta Leles è ancora in elaborazione. Il job potrebbe essere ancora attivo sul server.");
 }
 // Blob con auth header -> objectURL (per <audio> e <img> privati).
 export async function authBlobUrl(idToken, path, timeoutMs = 60000) {
