@@ -133,7 +133,7 @@ export default function StoryTrial() {
     const selected=AGENT_LANGS[agent].find(x=>x[0]===lang)
     try{
       const r=await fetch(API+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},signal:controller.signal,
-        body:JSON.stringify({agent,prompt:(audio?'audio e testo ':'')+'Write the story in '+selected[3]+'. '+prompt.trim(),chat_id:chatId,language:lang,fresh_context:fresh})})
+        body:JSON.stringify({agent,prompt:(audio?'audio e testo ':'')+'Write the story in '+selected[3]+'. '+prompt.trim(),chat_id:chatId,language:lang,fresh_context:fresh,use_memory:!fresh})})
       if(!r.ok)throw new Error('HTTP '+r.status)
       const data=await r.json(),answer=String(data.answer||'').trim()
       if(Number.isSafeInteger(Number(data.chat_id))&&Number(data.chat_id)>0)setChatId(Number(data.chat_id))
@@ -184,6 +184,7 @@ export default function StoryTrial() {
       form.append('wants_tts',audio?'true':'false')
       form.append('chat_id',String(chatId))
       form.append('fresh_context',fresh?'true':'false')
+      form.append('use_memory',fresh?'false':'true')
       const r=await fetch(API+'/api/chat/audio',{method:'POST',headers:{Authorization:'Bearer '+token},body:form})
       if(!r.ok)throw new Error('HTTP '+r.status)
       const data=await r.json(),answer=String(data.answer||data.content||'').trim()
