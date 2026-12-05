@@ -134,6 +134,7 @@ export default function StoryTrial() {
         body:JSON.stringify({agent,prompt:(audio?'audio e testo ':'')+'Write the story in '+selected[3]+'. '+prompt.trim(),chat_id:chatId,language:lang,fresh_context:fresh})})
       if(!r.ok)throw new Error('HTTP '+r.status)
       const data=await r.json(),answer=String(data.answer||'').trim()
+      if(Number.isSafeInteger(Number(data.chat_id))&&Number(data.chat_id)>0)setChatId(Number(data.chat_id))
       if(!answer)throw new Error(t('storyTrial.noReply'))
       setStory(answer)
       const rawAudio = [data.audio_filename,data.audio_path,data.audio].find(value => typeof value === 'string' && value.trim()) || ''
@@ -183,6 +184,7 @@ export default function StoryTrial() {
       const r=await fetch(API+'/api/chat/audio',{method:'POST',headers:{Authorization:'Bearer '+token},body:form})
       if(!r.ok)throw new Error('HTTP '+r.status)
       const data=await r.json(),answer=String(data.answer||data.content||'').trim()
+      if(Number.isSafeInteger(Number(data.chat_id))&&Number(data.chat_id)>0)setChatId(Number(data.chat_id))
       if(!answer)throw new Error(t('storyTrial.noReply'))
       setStory(answer)
       const rawAudio=[data.audio_filename,data.audio_path,data.audio].find(value=>typeof value==='string'&&value.trim())||''
