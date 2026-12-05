@@ -1616,7 +1616,7 @@ export default function LeleAdmin() {
             )}
           </div>
         </div>
-        {!idToken && authError && <p className="lc-err lc-small">{authError}</p>}
+        {authError && <p className="lc-err lc-small">{authError}</p>}
 
         <div className="lc-grid">
           <main className="lc-main">
