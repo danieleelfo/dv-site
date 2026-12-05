@@ -34,6 +34,22 @@ import {
   waitForImageResult,
 } from "../lib/imageJobs";
 const STORY_AGENT = "Story Whisper";
+
+// Codici character attesi dal gateway/Night Story.
+// La normalizzazione rimuove gli accenti (es. "Osè" -> "ose")
+// mantenendo Random come valore esplicito e valido.
+function toNightStoryCharacter(genre) {
+  const value = String(genre || "Random")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "");
+  const allowed = new Set([
+    "random", "amore", "comico", "culturale",
+    "drammatica", "horror", "ose", "ricerca",
+  ]);
+  return allowed.has(value) ? value : "random";
+}
 const STRIP_MODES = [
   { value: "",  n: 1, labelKey: "img.layout.single" },
   { value: "2", n: 2, labelKey: "img.layout.sideBySide" },
@@ -504,6 +520,7 @@ export default function StoriesTab({ idToken }) {
             language: storyLang,
             model: storyModel,
             fresh_context: freshStory,
+            character: toNightStoryCharacter(storyGenre),
           }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}: ${res.statusText}`);
