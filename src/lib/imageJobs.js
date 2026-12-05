@@ -507,10 +507,15 @@ export async function waitForImageResult(
     const status = String(job.status || "").toLowerCase();
     const elapsed = Math.round((Date.now() - t0) / 1000);
     if (["completed", "complete", "succeeded", "success"].includes(status)) {
-      return await apiJson(
-        idToken,
-        "/api/image/jobs/" + encodeURIComponent(jobId) + "/result"
-      );
+      try {
+        return await apiJson(
+          idToken,
+          "/api/image/jobs/" + encodeURIComponent(jobId) + "/result"
+        );
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) err.jobId = jobId;
+        throw err;
+      }
     }
     if (["failed", "error", "cancelled", "canceled"].includes(status)) {
       throw new Error(job.error || job.message || "Generazione non riuscita.");
