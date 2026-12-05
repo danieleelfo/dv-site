@@ -461,7 +461,6 @@ export default function LeleAdmin() {
   }, [])
 
   useEffect(() => {
-    if (idToken) return
     let cancelled = false
     let attempts = 0
 
@@ -1630,18 +1629,12 @@ export default function LeleAdmin() {
         <div className="lc-top">
           <h1 className="lc-title">Leles Admin Console</h1>
           <div className="lc-session">
-            {idToken ? (
-              <>
-                <span className="lc-ellipsis">{profile?.email || t('lele.account')}</span>
-                <button type="button" className="lc-btn lc-btn--sm" onClick={() => logout()}>
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <span className="lc-ellipsis">{t('lele.err.session')}</span>
-                <div ref={buttonRef} className="lc-gbtn" />
-              </>
+            <span className="lc-ellipsis">{idToken ? (profile?.email || t('lele.account')) : t('lele.err.session')}</span>
+            <div ref={buttonRef} className="lc-gbtn" />
+            {idToken && (
+              <button type="button" className="lc-btn lc-btn--sm" onClick={() => logout()}>
+                Logout
+              </button>
             )}
           </div>
         </div>
