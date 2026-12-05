@@ -472,7 +472,10 @@ export async function fetchJobStatusWithRetry(
         timeoutMs
       );
     } catch (err) {
-      if (err.status === 401 || err.status === 403) throw err;
+      if (err.status === 401 || err.status === 403) {
+        err.jobId = jobId;
+        throw err;
+      }
       if (/^HTTP \d+/.test(err.message || "")) throw err;
       lastError = err;
       if (attempt < attempts) {
