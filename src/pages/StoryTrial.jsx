@@ -43,6 +43,7 @@ export default function StoryTrial() {
   const [role,setRole] = useState(() => readToken() ? 'loading' : 'none')
   const [email,setEmail] = useState('')
   const [chatId,setChatId] = useState(null)
+  const personalChatIdRef = useRef(null)
   const [agent,setAgent] = useState('Story Whisper')
   const [lang,setLang] = useState(() => AGENT_LANGS['Story Whisper'].some(x=>x[0]===String(i18n.language).slice(0,2)) ? String(i18n.language).slice(0,2) : 'it')
   const [prompt,setPrompt] = useState('')
@@ -86,7 +87,7 @@ export default function StoryTrial() {
       .then(d=>{
         if(!d?.email){setRole('none');setChatId(null);return}
         setEmail(d.email);setRole(d.role||'none')
-        const id=Number(d.chat_id);setChatId(Number.isSafeInteger(id)&&id>0?id:null)
+        const id=Number(d.chat_id);setChatId(Number.isSafeInteger(id)&&id>0?id:null);personalChatIdRef.current=Number.isSafeInteger(id)&&id>0?id:null
       })
       .catch(()=>{if(!controller.signal.aborted){setRole('none');setChatId(null)}})
     return ()=>controller.abort()
@@ -112,6 +113,7 @@ export default function StoryTrial() {
   },[token])
 
   useEffect(()=>{if(!busy)return;setElapsed(0);const id=setInterval(()=>setElapsed(x=>x+1),1000);return()=>clearInterval(id)},[busy])
+  useEffect(()=>{setChatId(personalChatIdRef.current);setFresh(false)},[agent])
   useEffect(()=>()=>abortRef.current?.abort(),[])
   useEffect(()=>()=> {
     streamRef.current?.getTracks().forEach(track=>track.stop())
@@ -135,6 +137,7 @@ export default function StoryTrial() {
       if(!r.ok)throw new Error('HTTP '+r.status)
       const data=await r.json(),answer=String(data.answer||'').trim()
       if(Number.isSafeInteger(Number(data.chat_id))&&Number(data.chat_id)>0)setChatId(Number(data.chat_id))
+      setFresh(false)
       if(!answer)throw new Error(t('storyTrial.noReply'))
       setStory(answer)
       const rawAudio = [data.audio_filename,data.audio_path,data.audio].find(value => typeof value === 'string' && value.trim()) || ''
