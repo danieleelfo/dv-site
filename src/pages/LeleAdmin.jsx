@@ -19,6 +19,7 @@ import {
   resultToDataUrl,
   unloadOllama,
   waitForImageResult,
+  pollAdminChatJob,
 } from '../lib/imageJobs'
 
 const adminJson = apiJson
@@ -312,6 +313,9 @@ export default function LeleAdmin() {
   const [profile, setProfile] = useState(() =>
     idToken ? decodeJwtPayload(idToken) : null
   )
+  const [hasWorkspace, setHasWorkspace] = useState(Boolean(idToken))
+  const [pendingAdminJob, setPendingAdminJob] = useState(null)
+  const [pendingImageJob, setPendingImageJob] = useState(null)
   const [authError, setAuthError] = useState('')
   const [gsiReady, setGsiReady] = useState(false)
 
@@ -377,6 +381,61 @@ export default function LeleAdmin() {
   const [isLoading, setIsLoading] = useState(false)
   const [history, setHistory] = useState([])
 
+  useEffect(() => {
+    if (!idToken || !pendingAdminJob) return
+    let cancelled = false
+    setIsLoading(true)
+    pollAdminChatJob(idToken, pendingAdminJob.jobId)
+      .then((data) => {
+        if (cancelled) return
+        const text = data?.answer || data?.error || data?.detail ||
+          (typeof data === 'string' ? data : JSON.stringify(data, null, 2))
+        setHistory((items) => items.map((item) =>
+          item.id === pendingAdminJob.id
+            ? { ...item, ms: Date.now() - pendingAdminJob.startedAt, text, err: undefined }
+            : item
+        ))
+        setPendingAdminJob(null)
+      })
+      .catch((err) => {
+        if (cancelled) return
+        if (err.status === 401) { handleAuthError(err); return }
+        setHistory((items) => items.map((item) =>
+          item.id === pendingAdminJob.id ? { ...item, err: err.message || String(err) } : item
+        ))
+        setPendingAdminJob(null)
+        if (err.status === 403) handleAuthError(err)
+      })
+      .finally(() => { if (!cancelled) setIsLoading(false) })
+    return () => { cancelled = true }
+  }, [idToken, pendingAdminJob])
+
+  useEffect(() => {
+    if (!idToken || !pendingImageJob) return
+    let cancelled = false
+    waitForImageResult(idToken, pendingImageJob.jobId)
+      .then((result) => {
+        if (cancelled) return
+        const b64 = String(result.image_base64 || '').replace(/^data:image\\/png;base64,/i, '')
+        setHistory((items) => items.map((item) =>
+          item.id === pendingImageJob.id
+            ? { ...item, ms: Date.now() - pendingImageJob.startedAt, text: t('lele.img.done', { seed: result.seed ?? '?' }), img: 'data:image/png;base64,' + b64, err: undefined }
+            : item
+        ))
+        setPendingImageJob(null)
+      })
+      .catch((err) => {
+        if (cancelled) return
+        if (err.status === 401) { handleAuthError(err); return }
+        setHistory((items) => items.map((item) =>
+          item.id === pendingImageJob.id ? { ...item, err: err.message || String(err) } : item
+        ))
+        setPendingImageJob(null)
+        if (err.status === 403) handleAuthError(err)
+      })
+    return () => { cancelled = true }
+  }, [idToken, pendingImageJob])
+
   const [activeGroup, setActiveGroup] = useState(COMMAND_GROUPS[0].id)
   const [search, setSearch] = useState('')
 
@@ -395,13 +454,13 @@ export default function LeleAdmin() {
     if (!idToken) return
     const email = decodeJwtPayload(idToken)?.email?.toLowerCase()
     if (!email || !ALLOWED_EMAILS.includes(email)) {
+      setHasWorkspace(false)
       logout(t('lele.err.unauth'))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
-    if (idToken) return
     let cancelled = false
     let attempts = 0
 
@@ -466,6 +525,7 @@ export default function LeleAdmin() {
 
     setAuthError('')
     setProfile(decoded)
+    setHasWorkspace(true)
     setIdToken(token)
     try {
       window.sessionStorage.setItem(TOKEN_STORAGE_KEY, token)
@@ -474,17 +534,22 @@ export default function LeleAdmin() {
   }
 
   function logout(message = '') {
+    // Clear authentication only; preserve the active page and its work.
     setIdToken(null)
     setProfile(null)
-    setHistory([])
-    setStatus({})
-    setPrompt('')
-    setArmed(false)
     setAuthError(message)
     try {
       window.sessionStorage.removeItem(TOKEN_STORAGE_KEY)
       window.google?.accounts?.id?.disableAutoSelect()
     } catch (e) {
+    }
+  }
+
+  function handleAuthError(err) {
+    if (err?.status === 401) {
+      logout(err.message || t('lele.err.session'))
+    } else if (err?.status === 403) {
+      setAuthError(err.message || t('lele.err.unauth'))
     }
   }
 
@@ -527,7 +592,7 @@ export default function LeleAdmin() {
         setStatus((s) => ({ ...s, [key]: { text } }))
       } catch (err) {
         if (err.status === 401 || err.status === 403) {
-          logout(err.message)
+          handleAuthError(err)
           break
         }
         setStatus((s) => ({ ...s, [key]: { err: err.message } }))
@@ -538,7 +603,7 @@ export default function LeleAdmin() {
       setGradv({ data })
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
-        logout(err.message)
+        handleAuthError(err)
         return
       }
       setGradv({ err: err.message || String(err) })
@@ -560,7 +625,7 @@ export default function LeleAdmin() {
       setGradvMsg(data?.detail || action + ' ok')
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
-        logout(err.message)
+        handleAuthError(err)
         return
       }
       setGradvMsg(err.message || String(err))
@@ -602,7 +667,7 @@ export default function LeleAdmin() {
       outcome = { text: await callAdmin(idToken, cmd) }
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
-        logout(err.message)
+        handleAuthError(err)
         return
       }
       outcome = { err: err.message }
@@ -634,7 +699,7 @@ export default function LeleAdmin() {
       outcome = { text: await callAdmin(idToken, cmd) }
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
-        logout(err.message)
+        handleAuthError(err)
         return
       }
       outcome = { err: err.message }
@@ -695,11 +760,13 @@ export default function LeleAdmin() {
 
   async function runImage(imagePrompt) {
     const t0 = Date.now()
+    let jobId = null
     const entry = { id: t0, cmd: 'immagina ' + imagePrompt, at: t0, ms: 0, text: t('lele.img.started') }
     setHistory((h) => [entry, ...h].slice(0, 30))
     setImageBusy(true)
     try {
-      const jobId = await createImageJob(idToken, imagePrompt)
+      jobId = await createImageJob(idToken, imagePrompt)
+      setPrompt((current) => current.trim() === imagePrompt ? '' : current)
 
       const result = await waitForImageResult(idToken, jobId, {
         onProgress: (status, elapsed) => {
@@ -728,7 +795,8 @@ export default function LeleAdmin() {
       )
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
-        logout(err.message)
+        if (err.jobId || jobId) setPendingImageJob({ jobId: err.jobId || jobId, id: t0, prompt: imagePrompt, startedAt: t0 })
+        handleAuthError(err)
         return
       }
       setHistory((h) =>
@@ -836,7 +904,7 @@ export default function LeleAdmin() {
       textareaRef.current?.focus()
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
-        logout(err.message)
+        handleAuthError(err)
         return
       }
       setPromptRecordError(err.message)
@@ -877,7 +945,7 @@ export default function LeleAdmin() {
       applyAudioReply(data, LELES_AGENT)
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
-        logout(err.message)
+        handleAuthError(err)
         return
       }
       setAudioError(err.message)
@@ -893,7 +961,6 @@ export default function LeleAdmin() {
     const imgMatch = raw.match(/^immagina\s+(.+)$/i)
     if (imgMatch) {
       if (!idToken || imageBusy) return
-      setPrompt('')
       await runImage(imgMatch[1].trim())
       return
     }
@@ -921,8 +988,8 @@ export default function LeleAdmin() {
       }
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
-        logout(err.message)
-        return
+        if (err.jobId) setPendingAdminJob({ jobId: err.jobId, id: t0, cmd, startedAt: t0 })
+        handleAuthError(err)
       }
       outcome = { err: err.message }
     } finally {
@@ -1185,7 +1252,7 @@ export default function LeleAdmin() {
           }
         } catch (err) {
           if (err.status === 401 || err.status === 403) {
-            logout(err.message)
+            handleAuthError(err)
             return
           }
           if (!sceneRetried.has(sceneNumber)) {
@@ -1211,7 +1278,7 @@ export default function LeleAdmin() {
       setStoryImageStatus(t('lele.story.allDone', { count: imageCount }))
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
-        logout(err.message)
+        handleAuthError(err)
         return
       }
       setStoryImageError(t('lele.story.stageError', { stage: imageStage, message: err.message || t('lele.story.unknownError') }))
@@ -1257,7 +1324,7 @@ export default function LeleAdmin() {
         return audioText(data)
       } catch (err) {
         if (err.status === 401 || err.status === 403) {
-          logout(err.message)
+          handleAuthError(err)
           return
         }
         setAudioError(err.message)
@@ -1354,7 +1421,7 @@ export default function LeleAdmin() {
       }
     } catch (err) {
       if (err.status === 401 || err.status === 403) {
-        logout(err.message)
+        handleAuthError(err)
         return
       }
       setAudioError(err.message)
@@ -1533,7 +1600,7 @@ export default function LeleAdmin() {
     </>
   )
 
-  if (!idToken) {
+  if (!idToken && !hasWorkspace) {
     return (
       <div className="lc-page">
         <style>{css}</style>
@@ -1562,12 +1629,16 @@ export default function LeleAdmin() {
         <div className="lc-top">
           <h1 className="lc-title">Leles Admin Console</h1>
           <div className="lc-session">
-            <span className="lc-ellipsis">{profile?.email || t('lele.account')}</span>
-            <button type="button" className="lc-btn lc-btn--sm" onClick={() => logout()}>
-              Logout
-            </button>
+            <span className="lc-ellipsis">{idToken ? (profile?.email || t('lele.account')) : t('lele.err.session')}</span>
+            <div ref={buttonRef} className="lc-gbtn" />
+            {idToken && (
+              <button type="button" className="lc-btn lc-btn--sm" onClick={() => logout()}>
+                Logout
+              </button>
+            )}
           </div>
         </div>
+        {authError && <p className="lc-err lc-small">{authError}</p>}
 
         <div className="lc-grid">
           <main className="lc-main">
