@@ -3083,8 +3083,9 @@ async def _image_gradio_generate(
             )
 
         # Attende il risultato senza mantenere aperta la richiesta del browser.
+        generate_endpoint = "direct_generate_owned" if GRADV_PASS_OWNER_CHAT_ID else "direct_generate"
         event_url = (
-            f"{IMAGE_MODEL_URL}/gradio_api/call/direct_generate/"
+            f"{IMAGE_MODEL_URL}/gradio_api/call/{generate_endpoint}/"
             f"{quote(str(event_id), safe='')}"
         )
 
@@ -3329,8 +3330,9 @@ async def _image_gradio_img2img(
                 f"GraDV non ha restituito event_id: {response.text[:1000]}"
             )
 
+        img2img_endpoint = "direct_img2img_owned" if GRADV_PASS_OWNER_CHAT_ID else "direct_img2img"
         event_url = (
-            f"{IMAGE_MODEL_URL}/gradio_api/call/direct_img2img/"
+            f"{IMAGE_MODEL_URL}/gradio_api/call/{img2img_endpoint}/"
             f"{quote(str(event_id), safe='')}"
         )
 
